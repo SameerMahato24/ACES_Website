@@ -1,59 +1,14 @@
-import { DatabaseSync } from 'node:sqlite';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DB_PATH = path.join(__dirname, 'aces.db');
+import pg from 'pg';
 
-export const db = new DatabaseSync(DB_PATH);
+const { Pool } = pg;
 
-db.exec(`
-  PRAGMA journal_mode = WAL;
-  PRAGMA foreign_keys = ON;
-
-  CREATE TABLE IF NOT EXISTS events (
-    id TEXT PRIMARY KEY,
-    slug TEXT UNIQUE NOT NULL,
-    title TEXT NOT NULL,
-    tagline TEXT NOT NULL,
-    theme TEXT NOT NULL,
-    date_label TEXT NOT NULL,
-    event_iso TEXT NOT NULL,
-    time_label TEXT NOT NULL,
-    venue TEXT NOT NULL,
-    capacity INTEGER NOT NULL DEFAULT 300,
-    category TEXT NOT NULL,
-    status TEXT NOT NULL,
-    priority INTEGER NOT NULL DEFAULT 1,
-    description TEXT NOT NULL,
-    highlights TEXT NOT NULL,
-    dress_code TEXT,
-    accent TEXT NOT NULL,
-    custom_fields TEXT NOT NULL
-  );
-
-  CREATE TABLE IF NOT EXISTS registrations (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    registration_code TEXT UNIQUE NOT NULL,
-    event_id TEXT NOT NULL,
-    event_title TEXT NOT NULL,
-    full_name TEXT NOT NULL,
-    email TEXT NOT NULL,
-    phone TEXT NOT NULL,
-    roll_number TEXT NOT NULL,
-    branch TEXT NOT NULL,
-    year_of_study TEXT NOT NULL,
-    extra_details TEXT NOT NULL DEFAULT '{}',
-    created_at TEXT NOT NULL DEFAULT (datetime('now')),
-    FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE,
-    UNIQUE(event_id, email)
-  );
-`);
-
-// Remove legacy placeholder events if superseded
-db.exec(`
-  DELETE FROM events WHERE id IN ('freshers-2027', 'art-festival-2027', 'codecraft-hackathon-2027');
-`);
+export const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.DATABASE_SSL === 'true'
+    ? { rejectUnauthorized: false }
+    : undefined,
+});
 
 const SEED_EVENTS = [
   {
@@ -72,20 +27,24 @@ const SEED_EVENTS = [
     priority: 1,
     description:
       "Get ready for an unforgettable afternoon of mirror-ball spotlights, upbeat music, fun icebreakers, Mr. & Ms. Freshers titles, and unforgettable memories welcoming the newest batch of Computer Engineering stars into the ACES family.",
-    highlights: JSON.stringify([
+    highlights: [
       'Spinning Disco Ball & Spotlight Dance Floor (3:00 PM – 5:00 PM)',
       'Mr. & Ms. Freshers Crown, Ramp Walk & Fun Rounds',
       'Live Anchoring, Talent Showcases & DJ Beats',
       'Interactive Senior–Junior Connect & Polaroid Booth',
-    ]),
+    ],
     dress_code: 'Party Glam / Midnight Neon Chic',
     accent: 'disco',
-    custom_fields: JSON.stringify([
+    custom_fields: [
       {
         name: 'participation_track',
         label: 'Participation Track',
         type: 'select',
-        options: ['Party Attendee', 'Mr. / Ms. Freshers Contender', 'Stage Performance (Dance / Singing / Skit)'],
+        options: [
+          'Party Attendee',
+          'Mr. / Ms. Freshers Contender',
+          'Stage Performance (Dance / Singing / Skit)',
+        ],
         required: true,
       },
       {
@@ -102,7 +61,7 @@ const SEED_EVENTS = [
         placeholder: 'e.g., High-energy Bollywood / EDM track',
         required: false,
       },
-    ]),
+    ],
   },
   {
     id: 'aces-aarambh',
@@ -120,7 +79,7 @@ const SEED_EVENTS = [
     priority: 2,
     description:
       'ACES AARAMBH brings art, esports, dance, software, hardware, photography, and filmmaking together in a festival of seven arenas. Explore KALAKRITI for live art, KURUKSHETRA for gaming, NRITYA for dance, KALPA for a hackathon, YANTRA for hardware models, DRISHTI for solo photography with a story behind every image, and DRISHYA for short films made by teams of up to three.',
-    highlights: JSON.stringify([
+    highlights: [
       'KALAKRITI - Painting Competition (Canvas & Live Art)',
       'KURUKSHETRA - Gaming Competition (Esports Arena)',
       'NRITYA - Dancing Competition (Solo, Duet & Crew)',
@@ -128,10 +87,10 @@ const SEED_EVENTS = [
       'YANTRA - Hardware Model Exhibition (IoT & Robotics)',
       'DRISHTI - Photography Competition (Solo; explain the meaning behind your photo)',
       'DRISHYA - Short Film Making Competition (Maximum 3 participants)',
-    ]),
+    ],
     dress_code: 'Fest Casual / Team Uniform',
     accent: 'aarambh',
-    custom_fields: JSON.stringify([
+    custom_fields: [
       {
         name: 'competition',
         label: 'Select AARAMBH Competition',
@@ -161,56 +120,130 @@ const SEED_EVENTS = [
         placeholder: 'e.g., Team Phoenix / Smart IoT Rover / Canvas Title',
         required: false,
       },
-    ]),
+    ],
   },
 ];
 
-const upsertEvent = db.prepare(`
-  INSERT INTO events (
-    id, slug, title, tagline, theme, date_label, event_iso, time_label, venue,
-    capacity, category, status, priority, description, highlights, dress_code, accent, custom_fields
-  ) VALUES (
-    @id, @slug, @title, @tagline, @theme, @date_label, @event_iso, @time_label, @venue,
-    @capacity, @category, @status, @priority, @description, @highlights, @dress_code, @accent, @custom_fields
-  )
-  ON CONFLICT(id) DO UPDATE SET
-    slug = excluded.slug,
-    title = excluded.title,
-    tagline = excluded.tagline,
-    theme = excluded.theme,
-    date_label = excluded.date_label,
-    event_iso = excluded.event_iso,
-    time_label = excluded.time_label,
-    venue = excluded.venue,
-    capacity = excluded.capacity,
-    category = excluded.category,
-    status = excluded.status,
-    priority = excluded.priority,
-    description = excluded.description,
-    highlights = excluded.highlights,
-    dress_code = excluded.dress_code,
-    accent = excluded.accent,
-    custom_fields = excluded.custom_fields
-`);
+export async function initDatabase() {
+  if (!process.env.DATABASE_URL) {
+    throw new Error('DATABASE_URL environment variable is not configured.');
+  }
 
-for (const ev of SEED_EVENTS) {
-  upsertEvent.run(ev);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS events (
+      id TEXT PRIMARY KEY,
+      slug TEXT UNIQUE NOT NULL,
+      title TEXT NOT NULL,
+      tagline TEXT NOT NULL,
+      theme TEXT NOT NULL,
+      date_label TEXT NOT NULL,
+      event_iso TEXT NOT NULL,
+      time_label TEXT NOT NULL,
+      venue TEXT NOT NULL,
+      capacity INTEGER NOT NULL DEFAULT 300,
+      category TEXT NOT NULL,
+      status TEXT NOT NULL,
+      priority INTEGER NOT NULL DEFAULT 1,
+      description TEXT NOT NULL,
+      highlights JSONB NOT NULL DEFAULT '[]'::jsonb,
+      dress_code TEXT,
+      accent TEXT NOT NULL,
+      custom_fields JSONB NOT NULL DEFAULT '[]'::jsonb
+    );
+
+    CREATE TABLE IF NOT EXISTS registrations (
+      id BIGSERIAL PRIMARY KEY,
+      registration_code TEXT UNIQUE NOT NULL,
+      event_id TEXT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+      event_title TEXT NOT NULL,
+      full_name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      phone TEXT NOT NULL,
+      roll_number TEXT NOT NULL,
+      branch TEXT NOT NULL,
+      year_of_study TEXT NOT NULL,
+      extra_details JSONB NOT NULL DEFAULT '{}'::jsonb,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE(event_id, email)
+    );
+  `);
+
+  await pool.query(`
+    DELETE FROM events
+    WHERE id IN (
+      'freshers-2027',
+      'art-festival-2027',
+      'codecraft-hackathon-2027'
+    )
+  `);
+
+  for (const event of SEED_EVENTS) {
+    await pool.query(
+      `
+        INSERT INTO events (
+          id, slug, title, tagline, theme, date_label, event_iso,
+          time_label, venue, capacity, category, status, priority,
+          description, highlights, dress_code, accent, custom_fields
+        )
+        VALUES (
+          $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
+          $11, $12, $13, $14, $15::jsonb, $16, $17, $18::jsonb
+        )
+        ON CONFLICT (id) DO UPDATE SET
+          slug = EXCLUDED.slug,
+          title = EXCLUDED.title,
+          tagline = EXCLUDED.tagline,
+          theme = EXCLUDED.theme,
+          date_label = EXCLUDED.date_label,
+          event_iso = EXCLUDED.event_iso,
+          time_label = EXCLUDED.time_label,
+          venue = EXCLUDED.venue,
+          capacity = EXCLUDED.capacity,
+          category = EXCLUDED.category,
+          status = EXCLUDED.status,
+          priority = EXCLUDED.priority,
+          description = EXCLUDED.description,
+          highlights = EXCLUDED.highlights,
+          dress_code = EXCLUDED.dress_code,
+          accent = EXCLUDED.accent,
+          custom_fields = EXCLUDED.custom_fields
+      `,
+      [
+        event.id,
+        event.slug,
+        event.title,
+        event.tagline,
+        event.theme,
+        event.date_label,
+        event.event_iso,
+        event.time_label,
+        event.venue,
+        event.capacity,
+        event.category,
+        event.status,
+        event.priority,
+        event.description,
+        JSON.stringify(event.highlights),
+        event.dress_code,
+        event.accent,
+        JSON.stringify(event.custom_fields),
+      ]
+    );
+  }
+
+  console.log('PostgreSQL database initialized successfully.');
 }
 
-export function getEventsWithCounts() {
-  const rows = db
-    .prepare(`
-      SELECT e.*, COUNT(r.id) as registered_count
-      FROM events e
-      LEFT JOIN registrations r ON r.event_id = e.id
-      GROUP BY e.id
-      ORDER BY e.priority ASC
-    `)
-    .all();
+export async function getEventsWithCounts() {
+  const result = await pool.query(`
+    SELECT
+      e.*,
+      COUNT(r.id)::int AS registered_count
+    FROM events e
+    LEFT JOIN registrations r ON r.event_id = e.id
+    GROUP BY e.id
+    ORDER BY e.priority ASC
+  `);
 
-  return rows.map((row) => ({
-    ...row,
-    highlights: JSON.parse(row.highlights || '[]'),
-    custom_fields: JSON.parse(row.custom_fields || '[]'),
-  }));
+  return result.rows;
 }
