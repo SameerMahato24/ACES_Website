@@ -200,9 +200,21 @@ export function requireRegistrationAuth(req, res, next) {
   });
 }
 
-export function verifyPassTokenForDownload(req, passNumber) {
+export function verifyPassTokenForDownload(req, passNumber, registration = null) {
   const adminClaims = getAdminAuth(req);
   if (adminClaims) return adminClaims;
+
+  const sig = String(req.query?.sig || '').trim().toUpperCase();
+  if (sig && registration) {
+    const expected = signPassVerificationCode(
+      registration.pass_number || registration.registration_code,
+      registration.competition_key || 'GENERAL',
+      registration.email
+    );
+    if (safeEqual(sig, expected)) {
+      return { role: 'pass_holder', sub: passNumber, via: 'sig' };
+    }
+  }
 
   const token = extractBearerToken(req) || String(req.query?.token || '');
   if (!token) return null;

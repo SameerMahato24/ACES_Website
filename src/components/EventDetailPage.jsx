@@ -644,13 +644,15 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
     if (event.id === 'aces-aarambh') defaults.competition = '';
     setExtraDetails(defaults);
     setConfirmed(null);
+    setConfirmationModalOpen(false);
     setError('');
     setShowAarambhIntro(event.id === 'aces-aarambh');
     const introTimer = event.id === 'aces-aarambh'
       ? window.setTimeout(() => setShowAarambhIntro(false), 3200)
       : undefined;
     return () => window.clearTimeout(introTimer);
-  }, [event]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [event.id]);
 
   const handleSelectAarambhCompetition = (comp) => {
     setExtraDetails((previous) => {
@@ -718,13 +720,14 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
         setError(data.error || 'Registration failed.');
         return;
       }
-      setConfirmed({ registration: data.registration, passToken: data.passToken });
+      const payload = { registration: data.registration, passToken: data.passToken };
+      setConfirmed(payload);
       setConfirmationModalOpen(true);
       setFullName('');
       setEmail('');
       setPhone('');
       setRollNumber('');
-      onRegistered?.();
+      onRegistered?.(payload);
     } catch {
       setError('Unable to reach ACES registration server.');
     } finally {

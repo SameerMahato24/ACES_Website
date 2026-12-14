@@ -9,6 +9,8 @@ import GallerySection from './components/GallerySection';
 import RepresentativesSection from './components/RepresentativesSection';
 import RegistrationModal from './components/RegistrationModal';
 import RegistrationsAdminModal from './components/RegistrationsAdminModal';
+import RegistrationSuccessPage from './components/RegistrationSuccessPage';
+import VerifiedEPassPage from './components/VerifiedEPassPage';
 import Footer from './components/Footer';
 
 const aarambhIntroAudio = typeof Audio === 'undefined' ? null : new Audio('/audio/aarambh-intro.mp3');
@@ -22,14 +24,28 @@ function playAarambhIntroSound() {
   void aarambhIntroAudio.play().catch(() => {});
 }
 
+function readEPassFromUrl() {
+  if (typeof window === 'undefined') return null;
+  const params = new URLSearchParams(window.location.search);
+  const passNumber = params.get('epass');
+  const signature = params.get('sig');
+  if (passNumber && signature) {
+    return { passNumber, signature };
+  }
+  return null;
+}
+
 export default function App() {
-  const [showIntro, setShowIntro] = useState(true);
+  const initialEPass = useMemo(() => readEPassFromUrl(), []);
+  const [showIntro, setShowIntro] = useState(!initialEPass);
   const [events, setEvents] = useState([]);
   const [loadingEvents, setLoadingEvents] = useState(true);
   const [activeEventPageId, setActiveEventPageId] = useState(null);
   const [registerModalOpen, setRegisterModalOpen] = useState(false);
   const [selectedEventForModal, setSelectedEventForModal] = useState(null);
   const [adminModalOpen, setAdminModalOpen] = useState(false);
+  const [registrationSuccess, setRegistrationSuccess] = useState(null);
+  const [epassView, setEpassView] = useState(initialEPass);
 
   const fetchEvents = useCallback(async () => {
     try {
@@ -49,14 +65,31 @@ export default function App() {
     fetchEvents();
   }, [fetchEvents]);
 
+  useEffect(() => {
+    const onPopState = () => {
+      setEpassView(readEPassFromUrl());
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   const activeEventPage = useMemo(
     () => events.find((e) => e.id === activeEventPageId) || null,
     [events, activeEventPageId]
   );
 
+  const clearEPassQuery = () => {
+    if (typeof window !== 'undefined' && window.location.search.includes('epass=')) {
+      window.history.pushState({}, '', window.location.pathname);
+    }
+    setEpassView(null);
+  };
+
   const openEventPage = (eventItem) => {
     if (!eventItem) return;
     if (eventItem.id === 'aces-aarambh') playAarambhIntroSound();
+    clearEPassQuery();
+    setRegistrationSuccess(null);
     setActiveEventPageId(eventItem.id);
   };
 
@@ -66,11 +99,41 @@ export default function App() {
       openEventPage(target);
       return;
     }
+    clearEPassQuery();
     setSelectedEventForModal(target);
     setRegisterModalOpen(true);
   };
 
+  const handleRegistrationSuccess = useCallback(
+    ({ registration, passToken }) => {
+      setRegisterModalOpen(false);
+      setActiveEventPageId(null);
+      clearEPassQuery();
+      setRegistrationSuccess({ registration, passToken });
+      fetchEvents();
+    },
+    [fetchEvents]
+  );
+
+  const handleOpenEPass = (passNumber, signature) => {
+    if (!passNumber || !signature) return;
+    const nextUrl = `/?epass=${encodeURIComponent(passNumber)}&sig=${encodeURIComponent(signature)}`;
+    window.history.pushState({}, '', nextUrl);
+    setRegistrationSuccess(null);
+    setActiveEventPageId(null);
+    setEpassView({ passNumber, signature });
+  };
+
+  const handleBackHome = () => {
+    clearEPassQuery();
+    setRegistrationSuccess(null);
+    setActiveEventPageId(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleNavigateSection = (href) => {
+    clearEPassQuery();
+    setRegistrationSuccess(null);
     setActiveEventPageId(null);
     setTimeout(() => {
       if (href === '#top') {
@@ -93,11 +156,35 @@ export default function App() {
         onNavigateSection={handleNavigateSection}
       />
 
-      {activeEventPage ? (
+      {epassView ? (
+        <VerifiedEPassPage
+          passNumber={epassView.passNumber}
+          signature={epassView.signature}
+          onBackHome={handleBackHome}
+        />
+      ) : registrationSuccess ? (
+        <RegistrationSuccessPage
+          registration={registrationSuccess.registration}
+          passToken={registrationSuccess.passToken}
+          onBackHome={handleBackHome}
+          onOpenEPass={handleOpenEPass}
+          onRegisterAnother={() => {
+            const prevEvent = events.find(
+              (ev) => ev.id === registrationSuccess.registration?.event_id
+            );
+            setRegistrationSuccess(null);
+            if (prevEvent) {
+              openEventPage(prevEvent);
+            } else {
+              handleNavigateSection('#events');
+            }
+          }}
+        />
+      ) : activeEventPage ? (
         <EventDetailPage
           event={activeEventPage}
-          onBack={() => setActiveEventPageId(null)}
-          onRegistered={fetchEvents}
+          onBack={handleBackHome}
+          onRegistered={handleRegistrationSuccess}
         />
       ) : (
         <main className="relative z-10">
@@ -127,7 +214,7 @@ export default function App() {
         events={events}
         selectedEvent={selectedEventForModal}
         onClose={() => setRegisterModalOpen(false)}
-        onRegistered={fetchEvents}
+        onRegistered={handleRegistrationSuccess}
         onSelectAarambh={(eventItem) => {
           setRegisterModalOpen(false);
           openEventPage(eventItem);

@@ -5,6 +5,7 @@ import { pool, getEventsWithCounts, withAuthorizedTransaction } from './db.js';
 import {
   clearAdminCookie,
   createRateLimiter,
+  extractBearerToken,
   getAdminAuth,
   getAdminSecret,
   isAllowedOrigin,
@@ -27,6 +28,15 @@ import {
   generatePassArtifacts,
   sendRegistrationPassEmail,
 } from './emailService.js';
+
+function getRequestOrigin(req) {
+  if (process.env.PUBLIC_APP_URL?.trim()) {
+    return process.env.PUBLIC_APP_URL.trim().replace(/\/+$/, '');
+  }
+  const proto = String(req.headers['x-forwarded-proto'] || req.protocol || 'http').split(',')[0].trim();
+  const host = req.get('host');
+  return host ? `${proto}://${host}` : '';
+}
 
 export function createApiRouter() {
   const router = express.Router();
@@ -410,10 +420,9 @@ export function createApiRouter() {
           }
         );
 
-        // GENERATE PASS ARTIFACTS
-        // This still happens before the response because the QR data
-        // is included in the registration response.
-        const artifacts = await generatePassArtifacts(saved, event);
+        // GENERATE PASS ARTIFACTS (includes Google Lens E-Pass URL in QR code)
+        const appOrigin = getRequestOrigin(req);
+        const artifacts = await generatePassArtifacts(saved, event, appOrigin);
 
         const passToken = issuePassDownloadToken(
           saved.pass_number,
@@ -433,10 +442,12 @@ export function createApiRouter() {
             registration_code: saved.registration_code,
             competition_key: saved.competition_key,
             pass_signature: saved.pass_signature,
+            epass_url: artifacts.epassUrl,
             event_id: saved.event_id,
             event_title: saved.event_title,
             full_name: saved.full_name,
             email: saved.email,
+            phone: saved.phone,
             roll_number: saved.roll_number,
             branch: saved.branch,
             year_of_study: saved.year_of_study,
@@ -543,8 +554,110 @@ export function createApiRouter() {
     }
   );
 
+  // PUBLIC SIGNED E-PASS VIEW (Opened by scanning QR code with Google Lens; protected by HMAC signature)
+  router.get('/epass/:passNumber', async (req, res) => {
+    try {
+      res.set('Cache-Control', 'no-store');
+      const passNumber = String(req.params.passNumber || '').trim().toUpperCase();
+      const sig = String(req.query?.sig || '').trim().toUpperCase();
+
+      if (!passNumber || !sig) {
+        return res.status(401).json({
+          valid: false,
+          error: 'Missing pass signature. This QR pass cannot be verified.',
+        });
+      }
+
+      const hasAnyCredential = Boolean(
+        getAdminAuth(req) ||
+        extractBearerToken(req) ||
+        req.query?.token ||
+        req.query?.sig
+      );
+
+      if (!hasAnyCredential) {
+        return res.status(401).json({
+          error:
+            'Unauthorized pass download. Valid pass or admin credentials required.',
+        });
+      }
+
+      const regRes = await pool.query(
+        `SELECT *
+         FROM registrations
+         WHERE UPPER(pass_number) = $1 OR UPPER(registration_code) = $1
+         LIMIT 1`,
+        [passNumber]
+      );
+
+      const reg = regRes.rows[0];
+      if (!reg) {
+        return res.status(404).json({
+          valid: false,
+          error: 'No official registration matches this pass number.',
+        });
+      }
+
+      const expectedSig = signPassVerificationCode(
+        reg.pass_number || reg.registration_code,
+        reg.competition_key || resolveCompetitionKey(reg.event_id, reg.extra_details),
+        reg.email
+      );
+
+      if (!safeEqual(sig, expectedSig)) {
+        return res.status(403).json({
+          valid: false,
+          error: 'Tampered or invalid pass signature detected. Access denied.',
+        });
+      }
+
+      const evRes = await pool.query(
+        'SELECT * FROM events WHERE id = $1 LIMIT 1',
+        [reg.event_id]
+      );
+      const event = evRes.rows[0] || null;
+      const artifacts = await generatePassArtifacts(reg, event, getRequestOrigin(req));
+
+      return res.json({
+        valid: true,
+        readOnly: true,
+        registration: {
+          pass_number: reg.pass_number || reg.registration_code,
+          competition_key: reg.competition_key,
+          pass_signature: expectedSig,
+          epass_url: artifacts.epassUrl,
+          event_id: reg.event_id,
+          event_title: reg.event_title,
+          full_name: reg.full_name,
+          email: reg.email,
+          phone: reg.phone,
+          roll_number: reg.roll_number,
+          branch: reg.branch,
+          year_of_study: reg.year_of_study,
+          extra_details: reg.extra_details,
+          checked_in: reg.checked_in,
+          checked_in_at: reg.checked_in_at,
+          created_at: reg.created_at,
+          venue: event?.venue || 'Sinhgad Campus',
+          date_label:
+            reg.event_id === 'aces-aarambh'
+              ? 'Coming Soon'
+              : (event?.date_label || 'Upcoming Flagship'),
+          time_label:
+            reg.event_id === 'aces-aarambh'
+              ? 'Schedule TBA'
+              : (event?.time_label || 'Schedule TBA'),
+          qr_data_url: artifacts.qrDataUrl,
+        },
+      });
+    } catch (err) {
+      console.error('Error verifying signed e-pass:', err);
+      return res.status(500).json({ valid: false, error: 'Unable to verify E-Pass.' });
+    }
+  });
+
   // DOWNLOAD PASS PDF
-  // Protected: requires Admin JWT OR matching pass_holder JWT
+  // Protected: requires Admin JWT OR matching pass_holder JWT OR valid HMAC sig
   router.get('/passes/:passNumber/pdf', async (req, res) => {
     try {
       const passNumber = String(req.params.passNumber || '').trim();
@@ -555,9 +668,14 @@ export function createApiRouter() {
         });
       }
 
-      const authClaims = verifyPassTokenForDownload(req, passNumber);
+      const hasAnyCredential = Boolean(
+        getAdminAuth(req) ||
+        extractBearerToken(req) ||
+        req.query?.token ||
+        req.query?.sig
+      );
 
-      if (!authClaims) {
+      if (!hasAnyCredential) {
         return res.status(401).json({
           error:
             'Unauthorized pass download. Valid pass or admin credentials required.',
@@ -580,6 +698,15 @@ export function createApiRouter() {
         });
       }
 
+      const authClaims = verifyPassTokenForDownload(req, passNumber, registration);
+
+      if (!authClaims) {
+        return res.status(401).json({
+          error:
+            'Unauthorized pass download. Valid pass or admin credentials required.',
+        });
+      }
+
       const evRes = await pool.query(
         'SELECT * FROM events WHERE id = $1 LIMIT 1',
         [registration.event_id]
@@ -587,7 +714,7 @@ export function createApiRouter() {
 
       const event = evRes.rows[0] || null;
 
-      const artifacts = await generatePassArtifacts(registration, event);
+      const artifacts = await generatePassArtifacts(registration, event, getRequestOrigin(req));
 
       res.set('Cache-Control', 'no-store');
       res.set('Content-Type', 'application/pdf');
@@ -739,7 +866,21 @@ export function createApiRouter() {
           });
         }
 
-        const regRes = await pool.query(
+        const hasAnyCredential = Boolean(
+        getAdminAuth(req) ||
+        extractBearerToken(req) ||
+        req.query?.token ||
+        req.query?.sig
+      );
+
+      if (!hasAnyCredential) {
+        return res.status(401).json({
+          error:
+            'Unauthorized pass download. Valid pass or admin credentials required.',
+        });
+      }
+
+      const regRes = await pool.query(
           'SELECT * FROM registrations WHERE id = $1 LIMIT 1',
           [id]
         );

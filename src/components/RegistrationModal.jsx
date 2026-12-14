@@ -83,7 +83,8 @@ export default function RegistrationModal({ isOpen, events, selectedEvent, onClo
       setError('');
       setConfirmed(null);
     }
-  }, [isOpen, selectedEvent, events]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, selectedEvent?.id]);
 
   const handleEventChange = (nextId) => {
     setEventId(nextId);
@@ -127,12 +128,13 @@ export default function RegistrationModal({ isOpen, events, selectedEvent, onClo
         return;
       }
 
-      setConfirmed({ registration: data.registration, passToken: data.passToken });
+      const payload = { registration: data.registration, passToken: data.passToken };
+      setConfirmed(payload);
       setFullName('');
       setEmail('');
       setPhone('');
       setRollNumber('');
-      onRegistered?.();
+      onRegistered?.(payload);
     } catch {
       setError('Network error while connecting to ACES registration database.');
     } finally {

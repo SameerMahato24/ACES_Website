@@ -181,17 +181,18 @@ async function sendViaSmtp({ to, subject, html, qrBuffer, pdfBuffer, passNumber,
   return { messageId: info.messageId || null };
 }
 
-export async function generatePassArtifacts(registration, event) {
+export async function generatePassArtifacts(registration, event, appOrigin = '') {
   const theme = getPassTheme(
     registration.event_id,
     registration.extra_details,
     registration.competition_key
   );
-  const { signature, qrString } = buildPassQrPayload({
+  const { signature, epassUrl, qrString } = buildPassQrPayload({
     passNumber: registration.pass_number,
     eventId: registration.event_id,
     competitionKey: registration.competition_key,
     email: registration.email,
+    appOrigin,
   });
 
   const enrichedRegistration = {
@@ -210,6 +211,7 @@ export async function generatePassArtifacts(registration, event) {
   return {
     theme,
     signature: enrichedRegistration.pass_signature,
+    epassUrl,
     qrBuffer: qrAssets.pngBuffer,
     qrDataUrl: qrAssets.dataUrl,
     pdfBuffer,
@@ -234,6 +236,7 @@ export async function sendRegistrationPassEmail({ registration, event, artifacts
       event,
       theme: built.theme,
       qrCid,
+      epassUrl: built.epassUrl,
     });
 
     const competitionTitle = registration.extra_details?.competition || event?.title || registration.event_title;
