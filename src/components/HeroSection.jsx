@@ -70,8 +70,8 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister }
             </div>
             <div className="border-l border-white/10 px-4">
               <div className="text-[10px] font-medium tracking-[0.16em] text-slate-400 uppercase">Club wings</div>
-              <div className="mt-2 font-[family-name:var(--font-display)] text-xl font-semibold text-white sm:text-2xl">8 teams</div>
-              <div className="mt-1 text-xs text-slate-400">16 team heads</div>
+              <div className="mt-2 font-[family-name:var(--font-display)] text-xl font-semibold text-white sm:text-2xl">9 teams</div>
+              <div className="mt-1 text-xs text-slate-400">18 team heads</div>
             </div>
             <div className="border-l border-white/10 pl-4">
               <div className="text-[10px] font-medium tracking-[0.16em] text-slate-400 uppercase">AARAMBH</div>

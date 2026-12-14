@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import DiscoBall from './DiscoBall';
+import DigitalPassCard from './DigitalPassCard';
+import { authorizedRegistrationFetch } from '../utils/apiAuth';
 import {
   ArrowLeft,
   Clock,
@@ -18,6 +20,7 @@ import {
   Ticket,
   Loader2,
   ShieldCheck,
+  X,
 } from 'lucide-react';
 
 const AARAMBH_COMPETITIONS = [
@@ -630,6 +633,7 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [confirmed, setConfirmed] = useState(null);
+  const [confirmationModalOpen, setConfirmationModalOpen] = useState(false);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -696,9 +700,8 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
     setSubmitting(true);
     setError('');
     try {
-      const res = await fetch('/api/registrations', {
+      const res = await authorizedRegistrationFetch('/api/registrations', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           eventId: event.id,
           fullName,
@@ -715,7 +718,8 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
         setError(data.error || 'Registration failed.');
         return;
       }
-      setConfirmed(data.registration);
+      setConfirmed({ registration: data.registration, passToken: data.passToken });
+      setConfirmationModalOpen(true);
       setFullName('');
       setEmail('');
       setPhone('');
@@ -834,7 +838,7 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
         </div>
       )}
 
-      {/* Highlights + Embedded Full SQLite Registration Section */}
+      {/* Highlights + Embedded Full PostgreSQL Registration Section */}
       {(!isAarambh || selectedCompetition) ? (
       <div className={isAarambh ? 'mt-6' : 'mt-12 grid gap-8 lg:grid-cols-12'}>
         {!isAarambh && <div className="glass-panel rounded-3xl p-6 sm:p-8 lg:col-span-5">
@@ -862,56 +866,14 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
           className={`registration-panel rounded-3xl border p-6 sm:p-8 ${selectedCompetition ? selectedCompetition.border : 'border-cyan-400/25'} ${isAarambh ? 'w-full' : 'lg:col-span-7'}`}
         >
           {confirmed ? (
-            <div className="py-6 text-center">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-500/15 text-emerald-300">
-                <CheckCircle2 className="h-8 w-8" />
-              </div>
-              <h3 className="mt-4 font-[family-name:var(--font-display)] text-2xl font-bold text-white">
-                You&apos;re Officially Registered!
-              </h3>
-              <p className="mt-1 text-sm text-slate-400">
-                Saved directly to the ACES SQLite Registration Database.
-              </p>
-
-              <div className="mt-6 rounded-2xl border border-cyan-400/35 bg-slate-950/90 p-5 text-left">
-                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                  <span className="inline-flex items-center gap-2 font-mono text-xs font-bold text-cyan-300 uppercase">
-                    <Ticket className="h-4 w-4" /> ACES Digital Pass
-                  </span>
-                  <span className="rounded-lg bg-cyan-500/20 px-3 py-1 font-mono text-sm font-bold text-cyan-200">
-                    {confirmed.registration_code}
-                  </span>
-                </div>
-                <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-                  <div>
-                    <div className="text-[11px] text-slate-400 uppercase">Event</div>
-                    <div className="font-semibold text-white">{confirmed.event_title}</div>
-                  </div>
-                  <div>
-                    <div className="text-[11px] text-slate-400 uppercase">Student</div>
-                    <div className="font-semibold text-white">{confirmed.full_name}</div>
-                  </div>
-                  <div>
-                    <div className="text-[11px] text-slate-400 uppercase">Roll / PRN</div>
-                    <div className="font-mono text-slate-200">{confirmed.roll_number}</div>
-                  </div>
-                  <div>
-                    <div className="text-[11px] text-slate-400 uppercase">Branch &amp; Year</div>
-                    <div className="text-slate-200">
-                      {confirmed.branch} · {confirmed.year_of_study}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setConfirmed(null)}
-                className="mt-6 rounded-xl border border-cyan-400/40 bg-cyan-500/15 px-5 py-2.5 text-xs font-semibold text-cyan-200 cursor-pointer"
-              >
-                Register Another Participant
-              </button>
-            </div>
+            <DigitalPassCard
+              registration={confirmed.registration}
+              passToken={confirmed.passToken}
+              onRegisterAnother={() => {
+                setConfirmed(null);
+                setConfirmationModalOpen(false);
+              }}
+            />
           ) : (
             <form onSubmit={handleSubmit}>
               <div className="font-mono text-xs font-bold tracking-[0.2em] text-cyan-300 uppercase">
@@ -1083,7 +1045,7 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
               <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-1.5 text-xs text-slate-400">
                   <ShieldCheck className="h-4 w-4 text-cyan-400" />
-                  <span>Instant pass saved in ACES SQLite DB</span>
+                  <span>Instant pass saved &amp; emailed automatically</span>
                 </div>
                 <button
                   type="submit"
@@ -1113,6 +1075,47 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
           Choose an AARAMBH arena above. Its registration form will appear after you review the competition brief.
         </div>
       )}
+
+      <AnimatePresence>
+        {confirmationModalOpen && confirmed && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setConfirmationModalOpen(false)}
+            className="fixed inset-0 z-[95] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+          >
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Registration confirmation"
+              initial={{ opacity: 0, scale: 0.94, y: 16 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 10 }}
+              onClick={(evt) => evt.stopPropagation()}
+              className="registration-panel relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-emerald-400/40 p-6 sm:p-8"
+            >
+              <button
+                type="button"
+                onClick={() => setConfirmationModalOpen(false)}
+                aria-label="Close confirmation modal"
+                className="absolute top-5 right-5 rounded-full border border-slate-700 bg-slate-900/80 p-2 text-slate-300 transition hover:border-emerald-400/50 hover:text-white cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+              <DigitalPassCard
+                registration={confirmed.registration}
+                passToken={confirmed.passToken}
+                onRegisterAnother={() => {
+                  setConfirmationModalOpen(false);
+                  setConfirmed(null);
+                }}
+                onDone={() => setConfirmationModalOpen(false)}
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }

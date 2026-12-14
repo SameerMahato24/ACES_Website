@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, CheckCircle2, Loader2, Sparkles, ShieldCheck, Ticket } from 'lucide-react';
+import { X, Loader2, Sparkles, ShieldCheck } from 'lucide-react';
+import DigitalPassCard from './DigitalPassCard';
+import { authorizedRegistrationFetch } from '../utils/apiAuth';
 
 const BRANCH_OPTIONS = [
   'Computer Engineering (CE)',
@@ -106,9 +108,8 @@ export default function RegistrationModal({ isOpen, events, selectedEvent, onClo
     setError('');
 
     try {
-      const res = await fetch('/api/registrations', {
+      const res = await authorizedRegistrationFetch('/api/registrations', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           eventId: activeEvent.id,
           fullName,
@@ -126,7 +127,7 @@ export default function RegistrationModal({ isOpen, events, selectedEvent, onClo
         return;
       }
 
-      setConfirmed(data.registration);
+      setConfirmed({ registration: data.registration, passToken: data.passToken });
       setFullName('');
       setEmail('');
       setPhone('');
@@ -165,70 +166,12 @@ export default function RegistrationModal({ isOpen, events, selectedEvent, onClo
             </button>
 
             {confirmed ? (
-              /* Confirmation Digital Pass */
-              <div className="py-4 text-center">
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-500/15 text-emerald-300 shadow-[0_0_30px_rgba(52,211,153,0.25)]">
-                  <CheckCircle2 className="h-8 w-8" />
-                </div>
-                <h3 className="mt-4 font-[family-name:var(--font-heading)] text-2xl font-bold text-white">
-                  Registration Confirmed!
-                </h3>
-                <p className="mt-1 text-sm text-slate-400">
-                  Your spot has been stored in the official ACES Event Database.
-                </p>
-
-                <div className="mt-6 rounded-2xl border border-sky-400/30 bg-gradient-to-br from-slate-900 via-slate-950 to-sky-950/40 p-6 text-left">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
-                    <div className="flex items-center gap-2.5">
-                      <Ticket className="h-5 w-5 text-sky-400" />
-                      <span className="text-xs font-bold tracking-[0.2em] text-sky-300 uppercase">
-                        Official Digital Pass
-                      </span>
-                    </div>
-                    <span className="rounded-lg border border-sky-400/40 bg-sky-500/15 px-3 py-1 font-mono text-sm font-bold text-sky-200">
-                      {confirmed.registration_code}
-                    </span>
-                  </div>
-
-                  <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-                    <div>
-                      <div className="text-[11px] text-slate-400 uppercase">Event</div>
-                      <div className="font-semibold text-white">{confirmed.event_title}</div>
-                    </div>
-                    <div>
-                      <div className="text-[11px] text-slate-400 uppercase">Attendee</div>
-                      <div className="font-semibold text-white">{confirmed.full_name}</div>
-                    </div>
-                    <div>
-                      <div className="text-[11px] text-slate-400 uppercase">Roll / PRN</div>
-                      <div className="font-mono text-slate-200">{confirmed.roll_number}</div>
-                    </div>
-                    <div>
-                      <div className="text-[11px] text-slate-400 uppercase">Branch &amp; Year</div>
-                      <div className="text-slate-200">
-                        {confirmed.branch} · {confirmed.year_of_study}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-6 flex flex-wrap justify-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setConfirmed(null)}
-                    className="rounded-xl border border-slate-700 bg-slate-900 px-5 py-2.5 text-xs font-semibold text-slate-200 hover:border-sky-400/50 cursor-pointer"
-                  >
-                    Register Another Student
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    className="rounded-xl bg-gradient-to-r from-sky-400 to-cyan-300 px-6 py-2.5 text-xs font-bold text-slate-950 cursor-pointer"
-                  >
-                    Done
-                  </button>
-                </div>
-              </div>
+              <DigitalPassCard
+                registration={confirmed.registration}
+                passToken={confirmed.passToken}
+                onRegisterAnother={() => setConfirmed(null)}
+                onDone={onClose}
+              />
             ) : (
               /* Registration Form */
               <form onSubmit={handleSubmit}>
@@ -240,7 +183,7 @@ export default function RegistrationModal({ isOpen, events, selectedEvent, onClo
                   Reserve Your Entry Pass
                 </h3>
                 <p className="mt-1 text-xs text-slate-400">
-                  Data is saved directly to the ACES SQLite database for check-in &amp; verification.
+                  Data is saved securely to the ACES PostgreSQL database and your event pass is emailed automatically.
                 </p>
 
                 {error && (

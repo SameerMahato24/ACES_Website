@@ -1,4 +1,3 @@
-
 import pg from 'pg';
 
 const { Pool } = pg;
@@ -124,6 +123,29 @@ const SEED_EVENTS = [
   },
 ];
 
+export async function withAuthorizedTransaction(actorRole, fn) {
+  if (!actorRole || !['portal', 'admin', 'system'].includes(actorRole)) {
+    throw new Error('Unauthorized database actor role.');
+  }
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query("SELECT set_config('app.actor_role', $1, true)", [actorRole]);
+    const result = await fn(client);
+    await client.query('COMMIT');
+    return result;
+  } catch (err) {
+    try {
+      await client.query('ROLLBACK');
+    } catch (rollbackError) {
+      console.error('Database transaction rollback failed:', rollbackError);
+    }
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
 export async function initDatabase() {
   if (!process.env.DATABASE_URL) {
     throw new Error('DATABASE_URL environment variable is not configured.');
@@ -154,6 +176,9 @@ export async function initDatabase() {
     CREATE TABLE IF NOT EXISTS registrations (
       id BIGSERIAL PRIMARY KEY,
       registration_code TEXT UNIQUE NOT NULL,
+      pass_number TEXT UNIQUE,
+      competition_key TEXT NOT NULL DEFAULT 'GENERAL',
+      pass_signature TEXT,
       event_id TEXT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
       event_title TEXT NOT NULL,
       full_name TEXT NOT NULL,
@@ -163,9 +188,35 @@ export async function initDatabase() {
       branch TEXT NOT NULL,
       year_of_study TEXT NOT NULL,
       extra_details JSONB NOT NULL DEFAULT '{}'::jsonb,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-      UNIQUE(event_id, email)
+      email_status TEXT NOT NULL DEFAULT 'pending',
+      email_provider TEXT,
+      email_error TEXT,
+      email_sent_at TIMESTAMPTZ,
+      checked_in BOOLEAN NOT NULL DEFAULT FALSE,
+      checked_in_at TIMESTAMPTZ,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+  `);
+
+  // Idempotent migrations for existing tables
+  await pool.query(`
+    ALTER TABLE registrations ADD COLUMN IF NOT EXISTS pass_number TEXT;
+    ALTER TABLE registrations ADD COLUMN IF NOT EXISTS competition_key TEXT NOT NULL DEFAULT 'GENERAL';
+    ALTER TABLE registrations ADD COLUMN IF NOT EXISTS pass_signature TEXT;
+    ALTER TABLE registrations ADD COLUMN IF NOT EXISTS email_status TEXT NOT NULL DEFAULT 'pending';
+    ALTER TABLE registrations ADD COLUMN IF NOT EXISTS email_provider TEXT;
+    ALTER TABLE registrations ADD COLUMN IF NOT EXISTS email_error TEXT;
+    ALTER TABLE registrations ADD COLUMN IF NOT EXISTS email_sent_at TIMESTAMPTZ;
+    ALTER TABLE registrations ADD COLUMN IF NOT EXISTS checked_in BOOLEAN NOT NULL DEFAULT FALSE;
+    ALTER TABLE registrations ADD COLUMN IF NOT EXISTS checked_in_at TIMESTAMPTZ;
+
+    UPDATE registrations
+    SET pass_number = registration_code
+    WHERE pass_number IS NULL;
+
+    ALTER TABLE registrations DROP CONSTRAINT IF EXISTS registrations_event_id_email_key;
+    CREATE UNIQUE INDEX IF NOT EXISTS registrations_pass_number_unique_idx ON registrations (pass_number);
+    CREATE UNIQUE INDEX IF NOT EXISTS registrations_event_comp_email_idx ON registrations (event_id, competition_key, email);
   `);
 
   await pool.query(`

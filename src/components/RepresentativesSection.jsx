@@ -93,7 +93,7 @@ export default function RepresentativesSection() {
               { id: 'all', label: 'All Representatives' },
               { id: 'executives', label: 'Executive Council (5)' },
               { id: 'core', label: 'Core Team (5)' },
-              { id: 'teams', label: 'Club Heads (8 Teams)' },
+              { id: 'teams', label: 'Club Heads (9 Teams)' },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -124,7 +124,7 @@ export default function RepresentativesSection() {
             size="lg"
             onClick={() => setSelectedProfile({ ...FACULTY_COORDINATOR, group: 'Faculty Coordinator' })}
           />
-          <div>
+          <div className="flex-1">
             <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3 py-1 text-[10px] font-semibold tracking-[0.14em] text-cyan-200 uppercase">
               <GraduationCap className="h-3.5 w-3.5" /> Faculty Coordinator
             </div>
@@ -132,7 +132,9 @@ export default function RepresentativesSection() {
               {FACULTY_COORDINATOR.name}
             </h3>
             <p className="mt-1 text-sm text-slate-400">{FACULTY_COORDINATOR.department}</p>
-            <p className="mt-2 text-xs text-cyan-100/80">Select the portrait for a greeting and role note</p>
+            <blockquote className="mt-3 max-w-2xl border-l-2 border-cyan-400/40 pl-3.5 font-[family-name:var(--font-serif-accent)] text-lg leading-relaxed italic text-slate-200">
+              &ldquo;{FACULTY_COORDINATOR.quote}&rdquo;
+            </blockquote>
           </div>
         </motion.article>
 
@@ -188,6 +190,9 @@ export default function RepresentativesSection() {
                       </div>
                     </div>
 
+                    <blockquote className="mt-4 border-l-2 border-cyan-400/35 pl-3 font-[family-name:var(--font-serif-accent)] text-[16px] leading-relaxed italic text-slate-300">
+                      &ldquo;{member.quote}&rdquo;
+                    </blockquote>
                   </div>
 
                   <div className="mt-5 flex items-center justify-between border-t border-slate-800/80 pt-4">
@@ -254,6 +259,9 @@ export default function RepresentativesSection() {
                       </div>
                     </div>
 
+                    <blockquote className="mt-4 border-l-2 border-fuchsia-400/35 pl-3 font-[family-name:var(--font-serif-accent)] text-[16px] leading-relaxed italic text-slate-300">
+                      &ldquo;{member.quote}&rdquo;
+                    </blockquote>
                   </div>
 
                   <div className="mt-5 flex items-center justify-end border-t border-slate-800/80 pt-4">
@@ -265,7 +273,7 @@ export default function RepresentativesSection() {
           </div>
         )}
 
-        {/* 3. TEAM LEADERS (8 Teams × 2 Heads) */}
+        {/* 3. TEAM LEADERS (9 Teams × 2 Heads) */}
         {showTeams && (
           <div className="mt-16">
             <div className="flex items-center justify-between border-b border-slate-800/80 pb-4">
@@ -275,7 +283,7 @@ export default function RepresentativesSection() {
                 </div>
                 <div>
                   <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold text-white">
-                    3. Club Heads (8 Wings · 16 Heads)
+                    3. Club Heads (9 Wings · 18 Heads)
                   </h3>
                   <p className="text-xs text-slate-400">
                     Each team co-led by 2 dedicated Team Heads inspiring collaboration &amp; success
@@ -283,7 +291,7 @@ export default function RepresentativesSection() {
                 </div>
               </div>
               <span className="hidden rounded-full border border-cyan-400/25 bg-cyan-500/10 px-3 py-1 font-mono text-xs font-semibold text-cyan-300 sm:inline-block">
-                8 Teams · 16 Heads
+                9 Teams · 18 Heads
               </span>
             </div>
 
@@ -335,6 +343,9 @@ export default function RepresentativesSection() {
                               </div>
                             </div>
                           </div>
+                          <blockquote className="mt-3 border-l-2 border-cyan-400/30 pl-2.5 font-[family-name:var(--font-serif-accent)] text-[14px] leading-relaxed italic text-slate-300/90">
+                            &ldquo;{head.quote}&rdquo;
+                          </blockquote>
                         </div>
 
                         <div className="mt-3.5">
@@ -409,12 +420,17 @@ export default function RepresentativesSection() {
               </div>
 
               <div className="mt-7 border-t border-white/10 pt-6">
-                <div className="flex items-center gap-2 text-[10px] font-semibold tracking-[0.18em] text-amber-200/85 uppercase">
-                  <Quote className="h-4 w-4" /> A note for this role
+                <div className="flex items-start gap-3">
+                  <Quote className="mt-1 h-5 w-5 shrink-0 text-amber-200/75" />
+                  <div>
+                    <blockquote className="font-[family-name:var(--font-serif-accent)] text-xl leading-relaxed italic text-slate-100 sm:text-2xl">
+                      &ldquo;{selectedProfile.quote}&rdquo;
+                    </blockquote>
+                    <p className="mt-2 font-mono text-[11px] tracking-[0.14em] text-cyan-200/75 uppercase">
+                      {selectedProfile.role}
+                    </p>
+                  </div>
                 </div>
-                <blockquote className="mt-3 font-[family-name:var(--font-serif-accent)] text-xl leading-relaxed text-slate-100 sm:text-2xl">
-                  {selectedProfile.quote}
-                </blockquote>
               </div>
             </motion.div>
           </motion.div>

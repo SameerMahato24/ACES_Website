@@ -1,6 +1,41 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Database, Search, Download, Trash2, RefreshCw, LockKeyhole } from 'lucide-react';
+import {
+  X,
+  Database,
+  Search,
+  Download,
+  Trash2,
+  RefreshCw,
+  LockKeyhole,
+  ShieldCheck,
+  Mail,
+  Send,
+  FileDown,
+  CheckCircle2,
+} from 'lucide-react';
+
+function EmailStatusBadge({ status }) {
+  const styles = {
+    sent: 'border-emerald-400/35 bg-emerald-500/15 text-emerald-200',
+    failed: 'border-rose-400/35 bg-rose-500/15 text-rose-200',
+    not_configured: 'border-amber-400/35 bg-amber-500/15 text-amber-200',
+    pending: 'border-slate-600 bg-slate-800/80 text-slate-300',
+  };
+  const labels = {
+    sent: 'Email Sent',
+    failed: 'Email Failed',
+    not_configured: 'SMTP Unset',
+    pending: 'Pending',
+  };
+  const key = status || 'pending';
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${styles[key] || styles.pending}`}>
+      <Mail className="h-2.5 w-2.5" />
+      {labels[key] || key}
+    </span>
+  );
+}
 
 export default function RegistrationsAdminModal({ isOpen, events, onClose, onChanged }) {
   const [registrations, setRegistrations] = useState([]);
@@ -10,6 +45,12 @@ export default function RegistrationsAdminModal({ isOpen, events, onClose, onCha
   const [authenticated, setAuthenticated] = useState(false);
   const [adminToken, setAdminToken] = useState('');
   const [authError, setAuthError] = useState('');
+
+  const [verifyCode, setVerifyCode] = useState('');
+  const [verifyLoading, setVerifyLoading] = useState(false);
+  const [verifyResult, setVerifyResult] = useState(null);
+  const [verifyError, setVerifyError] = useState('');
+  const [resendingId, setResendingId] = useState(null);
 
   const checkSession = async () => {
     try {
@@ -52,6 +93,7 @@ export default function RegistrationsAdminModal({ isOpen, events, onClose, onCha
     await fetch('/api/admin/session', { method: 'DELETE' }).catch(() => {});
     setAuthenticated(false);
     setRegistrations([]);
+    setVerifyResult(null);
   };
 
   const loadRegistrations = async () => {
@@ -93,6 +135,55 @@ export default function RegistrationsAdminModal({ isOpen, events, onClose, onCha
     loadRegistrations();
   };
 
+  const handleVerifyPass = async (e, checkIn = false) => {
+    if (e) e.preventDefault();
+    if (!verifyCode.trim()) return;
+    setVerifyLoading(true);
+    setVerifyError('');
+    setVerifyResult(null);
+    try {
+      const res = await fetch('/api/passes/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ passNumber: verifyCode.trim(), checkIn }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setVerifyError(data.error || 'Pass verification failed.');
+        return;
+      }
+      setVerifyResult(data.registration);
+      if (checkIn) {
+        await loadRegistrations();
+      }
+    } catch {
+      setVerifyError('Unable to reach pass verification service.');
+    } finally {
+      setVerifyLoading(false);
+    }
+  };
+
+  const handleResendPass = async (id) => {
+    setResendingId(id);
+    try {
+      const res = await fetch(`/api/registrations/${id}/resend-pass`, {
+        method: 'POST',
+      });
+      const data = await res.json();
+      if (res.ok && data.registration) {
+        setRegistrations((prev) =>
+          prev.map((row) => (row.id === id ? data.registration : row))
+        );
+      } else {
+        await loadRegistrations();
+      }
+    } catch (err) {
+      console.error('Failed to resend pass:', err);
+    } finally {
+      setResendingId(null);
+    }
+  };
+
   const handleDelete = async (id) => {
     try {
       const res = await fetch(`/api/registrations/${id}`, { method: 'DELETE' });
@@ -108,26 +199,32 @@ export default function RegistrationsAdminModal({ isOpen, events, onClose, onCha
   const handleExportCsv = () => {
     if (registrations.length === 0) return;
     const headers = [
-      'Pass Code',
+      'Pass ID',
       'Event',
+      'Arena Key',
       'Full Name',
       'Email',
       'Phone',
       'Roll Number',
       'Branch',
       'Year',
+      'Email Status',
+      'Checked In',
       'Extra Details',
       'Registered At',
     ];
     const rows = registrations.map((r) => [
-      r.registration_code,
+      r.pass_number || r.registration_code,
       r.event_title,
+      r.competition_key || '',
       r.full_name,
       r.email,
       r.phone,
       r.roll_number,
       r.branch,
       r.year_of_study,
+      r.email_status || 'pending',
+      r.checked_in ? 'Yes' : 'No',
       JSON.stringify(r.extra_details || {}),
       r.created_at,
     ]);
@@ -157,34 +254,35 @@ export default function RegistrationsAdminModal({ isOpen, events, onClose, onCha
             initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
-            className="glass-panel relative flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-sky-400/30"
+            className="glass-panel relative flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-3xl border border-sky-400/30"
           >
-          {!authenticated && (
-            <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#020614]/95 p-6 backdrop-blur-xl">
-              <button type="button" onClick={onClose} aria-label="Close admin sign-in" className="absolute top-5 right-5 rounded-xl border border-slate-700 bg-slate-900 p-2 text-slate-300 hover:text-white">
-                <X className="h-4 w-4" />
-              </button>
-              <form onSubmit={handleAdminSignIn} className="w-full max-w-md rounded-3xl border border-sky-400/25 bg-slate-950/90 p-7 shadow-2xl sm:p-9">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-sky-400/30 bg-sky-500/10 text-sky-200">
-                  <LockKeyhole className="h-6 w-6" />
-                </div>
-                <h3 className="mt-5 text-center font-[family-name:var(--font-heading)] text-2xl font-bold text-white">Admin sign-in</h3>
-                <p className="mt-2 text-center text-sm leading-relaxed text-slate-400">Registration records are restricted to authorized ACES database administrators.</p>
-                <label htmlFor="aces-admin-token" className="mt-6 block text-xs font-semibold text-slate-300">Admin access token</label>
-                <input
-                  id="aces-admin-token"
-                  type="password"
-                  autoComplete="current-password"
-                  value={adminToken}
-                  onChange={(event) => setAdminToken(event.target.value)}
-                  required
-                  className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-white outline-none focus:border-sky-400"
-                />
-                {authError && <p role="alert" className="mt-3 text-xs leading-relaxed text-amber-200">{authError}</p>}
-                <button type="submit" className="mt-5 w-full rounded-xl bg-gradient-to-r from-cyan-300 to-sky-400 px-4 py-3 text-sm font-bold text-slate-950 transition hover:brightness-110">Unlock registrations</button>
-              </form>
-            </div>
-          )}
+            {!authenticated && (
+              <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#020614]/95 p-6 backdrop-blur-xl">
+                <button type="button" onClick={onClose} aria-label="Close admin sign-in" className="absolute top-5 right-5 rounded-xl border border-slate-700 bg-slate-900 p-2 text-slate-300 hover:text-white cursor-pointer">
+                  <X className="h-4 w-4" />
+                </button>
+                <form onSubmit={handleAdminSignIn} className="w-full max-w-md rounded-3xl border border-sky-400/25 bg-slate-950/90 p-7 shadow-2xl sm:p-9">
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-sky-400/30 bg-sky-500/10 text-sky-200">
+                    <LockKeyhole className="h-6 w-6" />
+                  </div>
+                  <h3 className="mt-5 text-center font-[family-name:var(--font-heading)] text-2xl font-bold text-white">Admin sign-in</h3>
+                  <p className="mt-2 text-center text-sm leading-relaxed text-slate-400">Registration records and pass verification are restricted to authorized ACES administrators.</p>
+                  <label htmlFor="aces-admin-token" className="mt-6 block text-xs font-semibold text-slate-300">Admin access token</label>
+                  <input
+                    id="aces-admin-token"
+                    type="password"
+                    autoComplete="current-password"
+                    value={adminToken}
+                    onChange={(event) => setAdminToken(event.target.value)}
+                    required
+                    className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-white outline-none focus:border-sky-400"
+                  />
+                  {authError && <p role="alert" className="mt-3 text-xs leading-relaxed text-amber-200">{authError}</p>}
+                  <button type="submit" className="mt-5 w-full rounded-xl bg-gradient-to-r from-cyan-300 to-sky-400 px-4 py-3 text-sm font-bold text-slate-950 transition hover:brightness-110 cursor-pointer">Unlock registrations</button>
+                </form>
+              </div>
+            )}
+
             {/* Header */}
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 px-6 py-5">
               <div className="flex items-center gap-3">
@@ -196,13 +294,17 @@ export default function RegistrationsAdminModal({ isOpen, events, onClose, onCha
                     ACES Event Registration Database
                   </h3>
                   <p className="text-xs text-slate-400">
-                    Live SQLite storage (`server/aces.db`) · {registrations.length} matching records
+                    Protected PostgreSQL Database · JWT Authenticated · {registrations.length} matching records
                   </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-2">
-                {authenticated && <button type="button" onClick={handleAdminSignOut} className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-300 hover:border-amber-300/50 hover:text-amber-100">Sign out</button>}
+                {authenticated && (
+                  <button type="button" onClick={handleAdminSignOut} className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-300 hover:border-amber-300/50 hover:text-amber-100 cursor-pointer">
+                    Sign out
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={handleExportCsv}
@@ -230,6 +332,60 @@ export default function RegistrationsAdminModal({ isOpen, events, onClose, onCha
               </div>
             </div>
 
+            {/* Pass Verification Bar */}
+            <div className="border-b border-slate-800/80 bg-slate-900/50 px-6 py-3">
+              <form onSubmit={(e) => handleVerifyPass(e, false)} className="flex flex-wrap items-center gap-2.5">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-cyan-300">
+                  <ShieldCheck className="h-4 w-4" />
+                  <span>Pass Verification:</span>
+                </div>
+                <input
+                  type="text"
+                  value={verifyCode}
+                  onChange={(e) => setVerifyCode(e.target.value)}
+                  placeholder="Enter pass ID (e.g. AAR-KLK-8492 or FRS-2026-3910)"
+                  className="min-w-[240px] flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 font-mono text-xs text-white uppercase placeholder:normal-case placeholder:text-slate-500 outline-none focus:border-cyan-400"
+                />
+                <button
+                  type="submit"
+                  disabled={verifyLoading}
+                  className="rounded-xl border border-cyan-400/40 bg-cyan-500/15 px-3.5 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25 cursor-pointer"
+                >
+                  Verify Pass
+                </button>
+                <button
+                  type="button"
+                  disabled={verifyLoading}
+                  onClick={() => handleVerifyPass(null, true)}
+                  className="rounded-xl bg-emerald-400/20 border border-emerald-400/40 px-3.5 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-400/30 cursor-pointer"
+                >
+                  Verify &amp; Check In
+                </button>
+              </form>
+
+              {verifyError && (
+                <div className="mt-2 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
+                  {verifyError}
+                </div>
+              )}
+
+              {verifyResult && (
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-400/35 bg-emerald-500/10 px-3.5 py-2 text-xs text-emerald-100">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-300" />
+                    <span>
+                      Valid Pass <strong className="font-mono">{verifyResult.pass_number}</strong> ·{' '}
+                      <strong>{verifyResult.full_name}</strong> ({verifyResult.roll_number}) ·{' '}
+                      {verifyResult.extra_details?.competition || verifyResult.event_title}
+                    </span>
+                  </div>
+                  <span className="rounded-full border border-emerald-400/40 bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-bold uppercase">
+                    {verifyResult.checked_in ? 'Checked In' : 'Not Checked In Yet'}
+                  </span>
+                </div>
+              )}
+            </div>
+
             {/* Filters */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 bg-slate-950/60 px-6 py-3.5">
               <select
@@ -252,7 +408,7 @@ export default function RegistrationsAdminModal({ isOpen, events, onClose, onCha
                     type="text"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search name, roll no., email, or pass code..."
+                    placeholder="Search name, roll no., email, or pass ID..."
                     className="w-full rounded-xl border border-slate-700 bg-slate-900 py-2 pr-3 pl-9 text-xs text-white placeholder:text-slate-500 outline-none focus:border-sky-400"
                   />
                 </div>
@@ -269,8 +425,7 @@ export default function RegistrationsAdminModal({ isOpen, events, onClose, onCha
             <div className="flex-1 overflow-auto p-6">
               {registrations.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-slate-800 py-16 text-center text-sm text-slate-400">
-                  No registrations found yet. Submit an event registration form to populate the
-                  database!
+                  No registrations found yet. Submit an event registration form to populate the database!
                 </div>
               ) : (
                 <div className="overflow-x-auto rounded-2xl border border-slate-800">
@@ -281,51 +436,82 @@ export default function RegistrationsAdminModal({ isOpen, events, onClose, onCha
                         <th className="px-4 py-3">Student</th>
                         <th className="px-4 py-3">Event</th>
                         <th className="px-4 py-3">Roll / Branch</th>
+                        <th className="px-4 py-3">Pass &amp; Email</th>
                         <th className="px-4 py-3">Preferences</th>
-                        <th className="px-4 py-3 text-right">Action</th>
+                        <th className="px-4 py-3 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-800/70 bg-slate-950/60">
-                      {registrations.map((row) => (
-                        <tr key={row.id} className="hover:bg-sky-500/5">
-                          <td className="px-4 py-3 font-mono font-bold text-sky-300">
-                            {row.registration_code}
-                          </td>
-                          <td className="px-4 py-3">
-                            <div className="font-semibold text-white">{row.full_name}</div>
-                            <div className="text-[11px] text-slate-400">
-                              {row.email} · {row.phone}
-                            </div>
-                          </td>
-                          <td className="px-4 py-3 text-slate-200">{row.event_title}</td>
-                          <td className="px-4 py-3">
-                            <div className="font-mono text-slate-200">{row.roll_number}</div>
-                            <div className="text-[11px] text-slate-400">
-                              {row.branch} · {row.year_of_study}
-                            </div>
-                          </td>
-                          <td className="px-4 py-3 text-[11px] text-slate-300">
-                            {Object.entries(row.extra_details || {})
-                              .filter(([, val]) => Boolean(val))
-                              .map(([key, val]) => (
-                                <div key={key}>
-                                  <span className="text-slate-500">{key.replace(/_/g, ' ')}:</span>{' '}
-                                  {String(val)}
-                                </div>
-                              ))}
-                          </td>
-                          <td className="px-4 py-3 text-right">
-                            <button
-                              type="button"
-                              onClick={() => handleDelete(row.id)}
-                              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/15 hover:text-rose-300 cursor-pointer"
-                              title="Delete entry"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
+                      {registrations.map((row) => {
+                        const passNo = row.pass_number || row.registration_code;
+                        return (
+                          <tr key={row.id} className="hover:bg-sky-500/5">
+                            <td className="px-4 py-3 font-mono font-bold text-sky-300">
+                              <div>{passNo}</div>
+                              {row.checked_in && (
+                                <span className="mt-1 inline-block rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[9px] font-semibold text-emerald-200 uppercase">
+                                  Checked In
+                                </span>
+                              )}
+                            </td>
+                            <td className="px-4 py-3">
+                              <div className="font-semibold text-white">{row.full_name}</div>
+                              <div className="text-[11px] text-slate-400">
+                                {row.email} · {row.phone}
+                              </div>
+                            </td>
+                            <td className="px-4 py-3 text-slate-200">{row.event_title}</td>
+                            <td className="px-4 py-3">
+                              <div className="font-mono text-slate-200">{row.roll_number}</div>
+                              <div className="text-[11px] text-slate-400">
+                                {row.branch} · {row.year_of_study}
+                              </div>
+                            </td>
+                            <td className="px-4 py-3">
+                              <EmailStatusBadge status={row.email_status} />
+                            </td>
+                            <td className="px-4 py-3 text-[11px] text-slate-300">
+                              {Object.entries(row.extra_details || {})
+                                .filter(([, val]) => Boolean(val))
+                                .map(([key, val]) => (
+                                  <div key={key}>
+                                    <span className="text-slate-500">{key.replace(/_/g, ' ')}:</span>{' '}
+                                    {String(val)}
+                                  </div>
+                                ))}
+                            </td>
+                            <td className="px-4 py-3 text-right">
+                              <div className="inline-flex items-center gap-1">
+                                <a
+                                  href={`/api/passes/${encodeURIComponent(passNo)}/pdf`}
+                                  download={`ACES-Pass-${passNo}.pdf`}
+                                  className="rounded-lg p-1.5 text-slate-400 transition hover:bg-sky-500/15 hover:text-sky-300"
+                                  title="Download Pass PDF"
+                                >
+                                  <FileDown className="h-3.5 w-3.5" />
+                                </a>
+                                <button
+                                  type="button"
+                                  disabled={resendingId === row.id}
+                                  onClick={() => handleResendPass(row.id)}
+                                  className="rounded-lg p-1.5 text-slate-400 transition hover:bg-emerald-500/15 hover:text-emerald-300 disabled:opacity-40 cursor-pointer"
+                                  title="Resend Pass Email"
+                                >
+                                  <Send className={`h-3.5 w-3.5 ${resendingId === row.id ? 'animate-pulse' : ''}`} />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDelete(row.id)}
+                                  className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/15 hover:text-rose-300 cursor-pointer"
+                                  title="Delete entry"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
