@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -7,7 +8,6 @@ import {
   Users,
   ArrowUpRight,
   X,
-  Quote,
   GraduationCap,
   UserRound,
 } from 'lucide-react';
@@ -18,6 +18,10 @@ import {
   CLUB_TEAMS,
   FACULTY_COORDINATOR,
 } from '../data/teamData';
+
+// =====================================================
+// MEMBER AVATAR
+// =====================================================
 
 function MemberAvatar({
   photo,
@@ -50,6 +54,10 @@ function MemberAvatar({
   );
 }
 
+// =====================================================
+// LINKEDIN BUTTON
+// =====================================================
+
 function LinkedInButton({ href, label = 'LinkedIn' }) {
   if (!href) return null;
 
@@ -68,23 +76,26 @@ function LinkedInButton({ href, label = 'LinkedIn' }) {
   );
 }
 
+// =====================================================
+// PROFILE CARD
+// =====================================================
+
 function ProfileCard({
   member,
   group,
   accent = 'cyan',
-  children,
-  footer,
+  onSelect,
 }) {
   return (
     <motion.article
       role="button"
       tabIndex={0}
-      aria-label={`View ${member.name}'s profile`}
-      onClick={() => children.onSelect()}
+      aria-label={`Open ${member.name}'s profile`}
+      onClick={onSelect}
       onKeyDown={(event) => {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
-          children.onSelect();
+          onSelect?.();
         }
       }}
       whileHover={{ y: -4 }}
@@ -114,24 +125,24 @@ function ProfileCard({
             {member.name}
           </h4>
 
-          <p className="text-xs text-slate-400">{member.badge}</p>
+          <p className="text-xs text-slate-400">
+            {member.badge}
+          </p>
         </div>
       </div>
 
-      <div className="mt-5 flex items-center justify-between border-t border-slate-800/80 pt-4">
+      <div className="mt-5 border-t border-slate-800/80 pt-4">
         <span className="font-mono text-[10px] tracking-wider text-slate-500 uppercase">
           {group}
         </span>
-
-        {footer || (
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-cyan-300">
-            View Profile <ArrowUpRight className="h-3.5 w-3.5" />
-          </span>
-        )}
       </div>
     </motion.article>
   );
 }
+
+// =====================================================
+// MAIN REPRESENTATIVES SECTION
+// =====================================================
 
 export default function RepresentativesSection() {
   const [activeTab, setActiveTab] = useState('all');
@@ -141,6 +152,7 @@ export default function RepresentativesSection() {
     setSelectedProfile({ ...member, group });
   };
 
+  // Close modal using Escape and prevent background scrolling
   useEffect(() => {
     if (!selectedProfile) return undefined;
 
@@ -235,10 +247,19 @@ export default function RepresentativesSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.5 }}
+          role="button"
+          tabIndex={0}
+          aria-label={`Open ${FACULTY_COORDINATOR.name}'s profile`}
           onClick={() =>
             openProfile(FACULTY_COORDINATOR, 'Faculty Coordinator')
           }
-          className="glass-panel mt-10 flex cursor-pointer flex-col items-center gap-5 rounded-3xl border border-cyan-400/25 p-6 text-center transition hover:border-cyan-300/50 sm:flex-row sm:text-left"
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              openProfile(FACULTY_COORDINATOR, 'Faculty Coordinator');
+            }
+          }}
+          className="glass-panel mt-10 flex cursor-pointer flex-col items-center gap-5 rounded-3xl border border-cyan-400/25 p-6 text-center transition hover:border-cyan-300/50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-200 sm:flex-row sm:text-left"
         >
           <MemberAvatar
             photo={FACULTY_COORDINATOR.photo}
@@ -258,10 +279,6 @@ export default function RepresentativesSection() {
 
             <p className="mt-1 text-sm text-slate-400">
               {FACULTY_COORDINATOR.department}
-            </p>
-
-            <p className="mt-3 text-xs font-semibold text-cyan-300">
-              Click to view full profile →
             </p>
           </div>
         </motion.article>
@@ -305,12 +322,10 @@ export default function RepresentativesSection() {
                     member={member}
                     group="Executive Council"
                     accent="cyan"
-                  >
-                    {{
-                      onSelect: () =>
-                        openProfile(member, 'Executive Council'),
-                    }}
-                  </ProfileCard>
+                    onSelect={() =>
+                      openProfile(member, 'Executive Council')
+                    }
+                  />
 
                   <div className="mt-3 flex justify-end">
                     <LinkedInButton href={member.linkedin} />
@@ -360,11 +375,8 @@ export default function RepresentativesSection() {
                     member={member}
                     group="Core Team"
                     accent="violet"
-                  >
-                    {{
-                      onSelect: () => openProfile(member, 'Core Team'),
-                    }}
-                  </ProfileCard>
+                    onSelect={() => openProfile(member, 'Core Team')}
+                  />
 
                   <div className="mt-3 flex justify-end">
                     <LinkedInButton href={member.linkedin} />
@@ -433,7 +445,7 @@ export default function RepresentativesSection() {
                         key={head.id}
                         role="button"
                         tabIndex={0}
-                        aria-label={`View ${head.name}'s profile`}
+                        aria-label={`Open ${head.name}'s profile`}
                         onClick={() =>
                           openProfile(head, `${team.name} Team`)
                         }
@@ -468,13 +480,9 @@ export default function RepresentativesSection() {
                           </div>
                         </div>
 
-                        <div className="mt-4 flex items-center justify-between border-t border-slate-800/80 pt-3">
+                        <div className="mt-4 border-t border-slate-800/80 pt-3">
                           <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500">
                             Team Head
-                          </span>
-
-                          <span className="text-xs font-semibold text-cyan-300">
-                            View Profile →
                           </span>
                         </div>
 
@@ -576,27 +584,13 @@ export default function RepresentativesSection() {
                 </div>
               </div>
 
-              {/* PERSONAL QUOTE - ONLY VISIBLE INSIDE PROFILE */}
+              {/* SIMPLE PERSONAL QUOTE */}
 
               {selectedProfile.quote && (
                 <div className="mt-7 border-t border-white/10 pt-6">
-                  <div className="flex items-start gap-3">
-                    <Quote className="mt-1 h-5 w-5 shrink-0 text-amber-200/75" />
-
-                    <div>
-                      <div className="mb-2 text-[10px] font-semibold tracking-[0.2em] text-amber-200/75 uppercase">
-                        Personal Message
-                      </div>
-
-                      <blockquote className="font-[family-name:var(--font-serif-accent)] text-xl leading-relaxed italic text-slate-100 sm:text-2xl">
-                        &ldquo;{selectedProfile.quote}&rdquo;
-                      </blockquote>
-
-                      <p className="mt-3 font-mono text-[11px] tracking-[0.14em] text-cyan-200/75 uppercase">
-                        {selectedProfile.role}
-                      </p>
-                    </div>
-                  </div>
+                  <blockquote className="text-center font-[family-name:var(--font-serif-accent)] text-xl leading-relaxed italic text-slate-100 sm:text-2xl">
+                    “{selectedProfile.quote}”
+                  </blockquote>
                 </div>
               )}
 
