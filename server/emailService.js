@@ -7,6 +7,8 @@ import {
   renderPassPdfBuffer,
 } from './passGenerator.js';
 
+const ACES_EMAIL = 'acesclub2425@gmail.com';
+
 function detectEmailProvider() {
   const forced = (process.env.EMAIL_PROVIDER || '').trim().toLowerCase();
   if (forced && ['resend', 'sendgrid', 'smtp'].includes(forced)) {
@@ -16,7 +18,8 @@ function detectEmailProvider() {
   if (process.env.SENDGRID_API_KEY?.trim()) return 'sendgrid';
   if (
     process.env.SMTP_HOST?.trim() ||
-    (process.env.GMAIL_USER?.trim() && process.env.GMAIL_APP_PASSWORD?.trim())
+    process.env.GMAIL_APP_PASSWORD?.trim() ||
+    process.env.ACES_GMAIL_APP_PASSWORD?.trim()
   ) {
     return 'smtp';
   }
@@ -24,12 +27,17 @@ function detectEmailProvider() {
 }
 
 function getFromAddress() {
-  return (
-    process.env.EMAIL_FROM?.trim() ||
+  const configuredFrom = process.env.EMAIL_FROM?.trim();
+  if (configuredFrom) return configuredFrom;
+  const user =
     process.env.SMTP_USER?.trim() ||
     process.env.GMAIL_USER?.trim() ||
-    'ACES Sinhgad <onboarding@resend.dev>'
-  );
+    ACES_EMAIL;
+  return `ACES Sinhgad <${user}>`;
+}
+
+function getReplyToAddress() {
+  return process.env.EMAIL_REPLY_TO?.trim() || ACES_EMAIL;
 }
 
 async function sendViaResend({ to, subject, html, qrBuffer, pdfBuffer, passNumber, qrCid }) {
@@ -46,6 +54,7 @@ async function sendViaResend({ to, subject, html, qrBuffer, pdfBuffer, passNumbe
     },
     body: JSON.stringify({
       from: getFromAddress(),
+      reply_to: getReplyToAddress(),
       to: [to],
       subject,
       html,
@@ -91,6 +100,7 @@ async function sendViaSendGrid({ to, subject, html, qrBuffer, pdfBuffer, passNum
     body: JSON.stringify({
       personalizations: [{ to: [{ email: to }] }],
       from,
+      reply_to: { email: getReplyToAddress(), name: 'ACES Sinhgad' },
       subject,
       content: [{ type: 'text/html', value: html }],
       attachments: [
@@ -120,10 +130,12 @@ async function sendViaSendGrid({ to, subject, html, qrBuffer, pdfBuffer, passNum
 }
 
 async function sendViaSmtp({ to, subject, html, qrBuffer, pdfBuffer, passNumber, qrCid }) {
-  const gmailUser = process.env.GMAIL_USER?.trim();
-  const gmailPass = process.env.GMAIL_APP_PASSWORD?.trim();
+  const gmailUser = process.env.GMAIL_USER?.trim() || ACES_EMAIL;
+  const gmailPass =
+    process.env.GMAIL_APP_PASSWORD?.trim() ||
+    process.env.ACES_GMAIL_APP_PASSWORD?.trim();
 
-  const transportConfig = gmailUser && gmailPass && !process.env.SMTP_HOST
+  const transportConfig = gmailPass && !process.env.SMTP_HOST
     ? {
       service: 'gmail',
       auth: { user: gmailUser, pass: gmailPass },
@@ -141,12 +153,13 @@ async function sendViaSmtp({ to, subject, html, qrBuffer, pdfBuffer, passNumber,
     };
 
   if (!transportConfig.service && !transportConfig.host) {
-    throw new Error('SMTP_HOST or GMAIL_USER/GMAIL_APP_PASSWORD is not configured.');
+    throw new Error('SMTP_HOST or GMAIL_APP_PASSWORD is not configured.');
   }
 
   const transporter = nodemailer.createTransport(transportConfig);
   const info = await transporter.sendMail({
     from: getFromAddress(),
+    replyTo: getReplyToAddress(),
     to,
     subject,
     html,

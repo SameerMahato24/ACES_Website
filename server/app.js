@@ -54,7 +54,7 @@ export function createApiRouter() {
       return res.status(403).json({ error: 'Cross-origin session request rejected.' });
     }
     res.set('Cache-Control', 'no-store');
-    const session = issuePortalSession(res);
+    const session = issuePortalSession(res, req);
     return res.json({
       authenticated: true,
       role: 'portal',
@@ -90,15 +90,15 @@ export function createApiRouter() {
       });
     }
 
-    issueAdminCookie(res);
+    issueAdminCookie(res, req);
     return res.json({ authenticated: true, role: 'admin' });
   };
   router.post('/admin/session', adminLoginLimiter, handleAdminLogin);
   router.post('/auth/admin/login', adminLoginLimiter, handleAdminLogin);
 
   // ADMIN LOGOUT
-  const handleAdminLogout = (_req, res) => {
-    clearAdminCookie(res);
+  const handleAdminLogout = (req, res) => {
+    clearAdminCookie(res, req);
     res.set('Cache-Control', 'no-store');
     return res.json({ authenticated: false });
   };

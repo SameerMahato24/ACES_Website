@@ -213,33 +213,40 @@ export function verifyPassTokenForDownload(req, passNumber) {
   return null;
 }
 
-export function issueAdminCookie(res) {
+function isHttpsRequest(req) {
+  if (!req) return false;
+  if (req.secure) return true;
+  const proto = String(req.headers?.['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
+  return proto === 'https';
+}
+
+export function issueAdminCookie(res, req) {
   const token = signJwt({ role: 'admin', sub: 'aces-admin' }, ADMIN_TTL_SECONDS);
-  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  const secure = isHttpsRequest(req) ? '; Secure' : '';
   res.append(
     'Set-Cookie',
-    `${ADMIN_COOKIE}=${encodeURIComponent(token)}; HttpOnly; SameSite=Strict; Path=/api; Max-Age=${ADMIN_TTL_SECONDS}${secure}`
+    `${ADMIN_COOKIE}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/api; Max-Age=${ADMIN_TTL_SECONDS}${secure}`
   );
   return token;
 }
 
-export function clearAdminCookie(res) {
-  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+export function clearAdminCookie(res, req) {
+  const secure = isHttpsRequest(req) ? '; Secure' : '';
   res.append(
     'Set-Cookie',
-    `${ADMIN_COOKIE}=; HttpOnly; SameSite=Strict; Path=/api; Max-Age=0${secure}`
+    `${ADMIN_COOKIE}=; HttpOnly; SameSite=Lax; Path=/api; Max-Age=0${secure}`
   );
 }
 
-export function issuePortalSession(res) {
+export function issuePortalSession(res, req) {
   const csrf = crypto.randomBytes(24).toString('hex');
   const token = signJwt({ role: 'portal', sub: 'participant-session', csrf }, PORTAL_TTL_SECONDS);
-  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  const secure = isHttpsRequest(req) ? '; Secure' : '';
   res.append(
     'Set-Cookie',
-    `${PORTAL_COOKIE}=${encodeURIComponent(token)}; HttpOnly; SameSite=Strict; Path=/api; Max-Age=${PORTAL_TTL_SECONDS}${secure}`
+    `${PORTAL_COOKIE}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/api; Max-Age=${PORTAL_TTL_SECONDS}${secure}`
   );
-  return { csrf, expiresIn: PORTAL_TTL_SECONDS };
+  return { token, csrf, expiresIn: PORTAL_TTL_SECONDS };
 }
 
 export function issuePassDownloadToken(passNumber, registrationId) {

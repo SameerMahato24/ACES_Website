@@ -1,8 +1,8 @@
-let cachedCsrfToken = null;
+let cachedSession = null;
 
 export async function ensurePortalSession(forceRefresh = false) {
-  if (cachedCsrfToken && !forceRefresh) {
-    return cachedCsrfToken;
+  if (cachedSession?.token && cachedSession?.csrf && !forceRefresh) {
+    return cachedSession;
   }
 
   const res = await fetch('/api/auth/session', {
@@ -16,25 +16,29 @@ export async function ensurePortalSession(forceRefresh = false) {
   }
 
   const data = await res.json();
-  cachedCsrfToken = data.csrf || '';
-  return cachedCsrfToken;
+  cachedSession = {
+    token: data.token || '',
+    csrf: data.csrf || '',
+  };
+  return cachedSession;
 }
 
 export async function authorizedRegistrationFetch(url, options = {}) {
-  const csrf = await ensurePortalSession();
+  const session = await ensurePortalSession();
 
-  const makeRequest = (token) =>
+  const makeRequest = (sess) =>
     fetch(url, {
       ...options,
       credentials: 'same-origin',
       headers: {
         'Content-Type': 'application/json',
         ...(options.headers || {}),
-        'X-ACES-CSRF': token,
+        ...(sess.token ? { Authorization: `Bearer ${sess.token}` } : {}),
+        ...(sess.csrf ? { 'X-ACES-CSRF': sess.csrf } : {}),
       },
     });
 
-  let res = await makeRequest(csrf);
+  let res = await makeRequest(session);
   if (res.status === 401) {
     const refreshed = await ensurePortalSession(true);
     res = await makeRequest(refreshed);

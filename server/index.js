@@ -13,6 +13,7 @@ async function startServer() {
   await initDatabase();
 
   const app = express();
+  app.set('trust proxy', 1);
 
   app.use('/api', createApiRouter());
   app.use(express.static(distDir));
