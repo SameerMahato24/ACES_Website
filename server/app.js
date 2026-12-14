@@ -1,5 +1,7 @@
+
 import express from 'express';
 import { pool, getEventsWithCounts, withAuthorizedTransaction } from './db.js';
+
 import {
   clearAdminCookie,
   createRateLimiter,
@@ -15,10 +17,12 @@ import {
   signPassVerificationCode,
   verifyPassTokenForDownload,
 } from './auth.js';
+
 import {
   generateUniquePassNumber,
   resolveCompetitionKey,
 } from './passGenerator.js';
+
 import {
   generatePassArtifacts,
   sendRegistrationPassEmail,
@@ -26,9 +30,10 @@ import {
 
 export function createApiRouter() {
   const router = express.Router();
+
   router.use(express.json({ limit: '64kb' }));
 
-  // Baseline API security headers
+  // BASELINE API SECURITY HEADERS
   router.use((_req, res, next) => {
     res.set('X-Content-Type-Options', 'nosniff');
     res.set('X-Frame-Options', 'DENY');
@@ -48,13 +53,18 @@ export function createApiRouter() {
     message: 'Too many registration requests from this network. Please try again shortly.',
   });
 
-  // PORTAL PARTICIPANT SESSION (Required for registration writes)
+  // PORTAL PARTICIPANT SESSION
   router.post('/auth/session', (req, res) => {
     if (!isAllowedOrigin(req)) {
-      return res.status(403).json({ error: 'Cross-origin session request rejected.' });
+      return res.status(403).json({
+        error: 'Cross-origin session request rejected.',
+      });
     }
+
     res.set('Cache-Control', 'no-store');
+
     const session = issuePortalSession(res, req);
+
     return res.json({
       authenticated: true,
       role: 'portal',
@@ -65,19 +75,24 @@ export function createApiRouter() {
   // ADMIN SESSION CHECK
   const handleAdminSessionCheck = (req, res) => {
     res.set('Cache-Control', 'no-store');
+
     const claims = getAdminAuth(req);
+
     return res.json({
       authenticated: Boolean(claims),
       configured: Boolean(getAdminSecret()),
     });
   };
+
   router.get('/admin/session', handleAdminSessionCheck);
   router.get('/auth/admin/session', handleAdminSessionCheck);
 
   // ADMIN LOGIN
   const handleAdminLogin = (req, res) => {
     res.set('Cache-Control', 'no-store');
+
     const adminSecret = getAdminSecret();
+
     if (!adminSecret) {
       return res.status(503).json({
         error: 'Admin access is not configured. Set ACES_ADMIN_TOKEN in environment variables.',
@@ -91,33 +106,44 @@ export function createApiRouter() {
     }
 
     issueAdminCookie(res, req);
-    return res.json({ authenticated: true, role: 'admin' });
+
+    return res.json({
+      authenticated: true,
+      role: 'admin',
+    });
   };
+
   router.post('/admin/session', adminLoginLimiter, handleAdminLogin);
   router.post('/auth/admin/login', adminLoginLimiter, handleAdminLogin);
 
   // ADMIN LOGOUT
   const handleAdminLogout = (req, res) => {
     clearAdminCookie(res, req);
+
     res.set('Cache-Control', 'no-store');
-    return res.json({ authenticated: false });
+
+    return res.json({
+      authenticated: false,
+    });
   };
+
   router.delete('/admin/session', handleAdminLogout);
   router.post('/auth/admin/logout', handleAdminLogout);
 
   // HEALTH CHECK
   router.get('/health', (_req, res) => {
-    res.json({
+    return res.json({
       ok: true,
       service: 'ACES Portal API',
       timestamp: new Date().toISOString(),
     });
   });
 
-  // GET EVENTS (Public read-only catalog)
+  // GET EVENTS
   router.get('/events', async (_req, res) => {
     try {
       const rows = await getEventsWithCounts();
+
       const events = rows.map(({ registered_count, ...event }) => (
         event.id === 'aces-aarambh'
           ? {
@@ -133,322 +159,484 @@ export function createApiRouter() {
       return res.json({ events });
     } catch (err) {
       console.error('Error fetching events:', err);
-      return res.status(500).json({ error: 'Failed to load events.' });
+
+      return res.status(500).json({
+        error: 'Failed to load events.',
+      });
     }
   });
 
-  // CREATE REGISTRATION (Protected by portal/admin JWT session + CSRF)
-  router.post('/registrations', requireRegistrationAuth, registrationLimiter, async (req, res) => {
-    try {
-      const {
-        eventId,
-        fullName,
-        email,
-        phone,
-        rollNumber,
-        branch,
-        yearOfStudy,
-        extraDetails = {},
-      } = req.body || {};
+  // CREATE REGISTRATION
+  // Protected by portal/admin JWT session + CSRF
+  router.post(
+    '/registrations',
+    requireRegistrationAuth,
+    registrationLimiter,
+    async (req, res) => {
+      try {
+        const {
+          eventId,
+          fullName,
+          email,
+          phone,
+          rollNumber,
+          branch,
+          yearOfStudy,
+          extraDetails = {},
+        } = req.body || {};
 
-      if (
-        !eventId ||
-        !fullName?.trim() ||
-        !email?.trim() ||
-        !phone?.trim() ||
-        !rollNumber?.trim() ||
-        !branch?.trim() ||
-        !yearOfStudy?.trim()
-      ) {
-        return res.status(400).json({
-          error: 'Please fill in all required student and contact fields.',
-        });
-      }
-
-      const emailNorm = email.trim().toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNorm)) {
-        return res.status(400).json({
-          error: 'Please enter a valid email address.',
-        });
-      }
-
-      const details =
-        extraDetails &&
-        typeof extraDetails === 'object' &&
-        !Array.isArray(extraDetails)
-          ? { ...extraDetails }
-          : {};
-
-      const { saved, event } = await withAuthorizedTransaction(req.auth.role, async (client) => {
-        const eventResult = await client.query(
-          'SELECT * FROM events WHERE id = $1 FOR UPDATE',
-          [eventId]
-        );
-        const targetEvent = eventResult.rows[0];
-        if (!targetEvent) {
-          const err = new Error('Selected event was not found.');
-          err.status = 404;
-          throw err;
+        // REQUIRED FIELD VALIDATION
+        if (
+          !eventId ||
+          !fullName?.trim() ||
+          !email?.trim() ||
+          !phone?.trim() ||
+          !rollNumber?.trim() ||
+          !branch?.trim() ||
+          !yearOfStudy?.trim()
+        ) {
+          return res.status(400).json({
+            error: 'Please fill in all required student and contact fields.',
+          });
         }
 
-        if (targetEvent.id === 'aces-aarambh') {
-          const competition = String(details.competition || '');
-          const mode = String(details.entry_mode || '');
+        const emailNorm = email.trim().toLowerCase();
 
-          const competitionOptions =
-            (targetEvent.custom_fields || [])
-              .find((field) => field.name === 'competition')
-              ?.options || [];
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNorm)) {
+          return res.status(400).json({
+            error: 'Please enter a valid email address.',
+          });
+        }
 
-          if (!competitionOptions.includes(competition)) {
-            const err = new Error('Choose an AARAMBH competition before registering.');
-            err.status = 400;
-            throw err;
-          }
+        const details =
+          extraDetails &&
+            typeof extraDetails === 'object' &&
+            !Array.isArray(extraDetails)
+            ? { ...extraDetails }
+            : {};
 
-          const allowedModes =
-            competition.startsWith('KALAKRITI') ||
-            competition.startsWith('DRISHTI')
-              ? ['Solo Entry']
-              : competition.startsWith('DRISHYA')
-                ? [
-                  'Solo Entry',
-                  'Duo (2 participants)',
-                  'Trio (3 participants)',
-                ]
-                : [
-                  'Solo Entry',
-                  'Duo (2 participants)',
-                  'Quad (4 participants)',
-                ];
+        // DATABASE TRANSACTION
+        const { saved, event } = await withAuthorizedTransaction(
+          req.auth.role,
+          async (client) => {
+            const eventResult = await client.query(
+              'SELECT * FROM events WHERE id = $1 FOR UPDATE',
+              [eventId]
+            );
 
-          if (!allowedModes.includes(mode)) {
-            const err = new Error('Choose a participation format available for this competition.');
-            err.status = 400;
-            throw err;
-          }
+            const targetEvent = eventResult.rows[0];
 
-          const participantCount = mode.startsWith('Duo')
-            ? 2
-            : mode.startsWith('Trio')
-              ? 3
-              : mode.startsWith('Quad')
-                ? 4
-                : 1;
-
-          for (let number = 2; number <= participantCount; number += 1) {
-            if (
-              !String(details[`participant_${number}_name`] || '').trim() ||
-              !String(details[`participant_${number}_roll_number`] || '').trim()
-            ) {
-              const err = new Error(`Enter a name and roll number for participant ${number}.`);
-              err.status = 400;
+            if (!targetEvent) {
+              const err = new Error('Selected event was not found.');
+              err.status = 404;
               throw err;
             }
+
+            // AARAMBH VALIDATION
+            if (targetEvent.id === 'aces-aarambh') {
+              const competition = String(details.competition || '');
+              const mode = String(details.entry_mode || '');
+
+              const competitionOptions =
+                (targetEvent.custom_fields || [])
+                  .find((field) => field.name === 'competition')
+                  ?.options || [];
+
+              if (!competitionOptions.includes(competition)) {
+                const err = new Error(
+                  'Choose an AARAMBH competition before registering.'
+                );
+                err.status = 400;
+                throw err;
+              }
+
+              const allowedModes =
+                competition.startsWith('KALAKRITI') ||
+                  competition.startsWith('DRISHTI')
+                  ? ['Solo Entry']
+                  : competition.startsWith('DRISHYA')
+                    ? [
+                      'Solo Entry',
+                      'Duo (2 participants)',
+                      'Trio (3 participants)',
+                    ]
+                    : [
+                      'Solo Entry',
+                      'Duo (2 participants)',
+                      'Quad (4 participants)',
+                    ];
+
+              if (!allowedModes.includes(mode)) {
+                const err = new Error(
+                  'Choose a participation format available for this competition.'
+                );
+                err.status = 400;
+                throw err;
+              }
+
+              const participantCount = mode.startsWith('Duo')
+                ? 2
+                : mode.startsWith('Trio')
+                  ? 3
+                  : mode.startsWith('Quad')
+                    ? 4
+                    : 1;
+
+              for (
+                let number = 2;
+                number <= participantCount;
+                number += 1
+              ) {
+                if (
+                  !String(details[`participant_${number}_name`] || '').trim() ||
+                  !String(details[`participant_${number}_roll_number`] || '').trim()
+                ) {
+                  const err = new Error(
+                    `Enter a name and roll number for participant ${number}.`
+                  );
+                  err.status = 400;
+                  throw err;
+                }
+              }
+
+              for (
+                let number = participantCount + 1;
+                number <= 4;
+                number += 1
+              ) {
+                delete details[`participant_${number}_name`];
+                delete details[`participant_${number}_roll_number`];
+              }
+            }
+
+            const competitionKey = resolveCompetitionKey(
+              targetEvent.id,
+              details
+            );
+
+            // CAPACITY CHECK
+            const countResult = await client.query(
+              'SELECT COUNT(*)::int AS total FROM registrations WHERE event_id = $1',
+              [eventId]
+            );
+
+            if (countResult.rows[0].total >= targetEvent.capacity) {
+              const err = new Error(
+                `Registrations for ${targetEvent.title} have reached full capacity (${targetEvent.capacity}).`
+              );
+              err.status = 409;
+              throw err;
+            }
+
+            // DUPLICATE REGISTRATION CHECK
+            const existing = await client.query(
+              `SELECT pass_number
+               FROM registrations
+               WHERE event_id = $1
+                 AND competition_key = $2
+                 AND email = $3`,
+              [eventId, competitionKey, emailNorm]
+            );
+
+            if (existing.rows.length > 0) {
+              const label = details.competition || targetEvent.title;
+
+              const err = new Error(
+                `This email is already registered for ${label}.`
+              );
+              err.status = 409;
+              throw err;
+            }
+
+            // GENERATE UNIQUE PASS NUMBER
+            const passNumber = await generateUniquePassNumber(
+              client,
+              targetEvent.id,
+              competitionKey
+            );
+
+            const passSignature = signPassVerificationCode(
+              passNumber,
+              competitionKey,
+              emailNorm
+            );
+
+            // SAVE REGISTRATION
+            const insertResult = await client.query(
+              `
+                INSERT INTO registrations (
+                  registration_code,
+                  pass_number,
+                  competition_key,
+                  pass_signature,
+                  event_id,
+                  event_title,
+                  full_name,
+                  email,
+                  phone,
+                  roll_number,
+                  branch,
+                  year_of_study,
+                  extra_details,
+                  email_status
+                )
+                VALUES (
+                  $1, $2, $3, $4, $5, $6, $7,
+                  $8, $9, $10, $11, $12, $13::jsonb, 'pending'
+                )
+                RETURNING *
+              `,
+              [
+                passNumber,
+                passNumber,
+                competitionKey,
+                passSignature,
+                targetEvent.id,
+                targetEvent.title,
+                fullName.trim(),
+                emailNorm,
+                phone.trim(),
+                rollNumber.trim().toUpperCase(),
+                branch.trim(),
+                yearOfStudy.trim(),
+                JSON.stringify(details),
+              ]
+            );
+
+            return {
+              saved: insertResult.rows[0],
+              event: targetEvent,
+            };
           }
+        );
 
-          for (let number = participantCount + 1; number <= 4; number += 1) {
-            delete details[`participant_${number}_name`];
-            delete details[`participant_${number}_roll_number`];
+        // GENERATE PASS ARTIFACTS
+        // This still happens before the response because the QR data
+        // is included in the registration response.
+        const artifacts = await generatePassArtifacts(saved, event);
+
+        const passToken = issuePassDownloadToken(
+          saved.pass_number,
+          saved.id
+        );
+
+        // RETURN REGISTRATION SUCCESS IMMEDIATELY
+        res.set('Cache-Control', 'no-store');
+
+        res.status(201).json({
+          message: 'Successfully Registered',
+          passToken,
+
+          registration: {
+            id: saved.id,
+            pass_number: saved.pass_number,
+            registration_code: saved.registration_code,
+            competition_key: saved.competition_key,
+            pass_signature: saved.pass_signature,
+            event_id: saved.event_id,
+            event_title: saved.event_title,
+            full_name: saved.full_name,
+            email: saved.email,
+            roll_number: saved.roll_number,
+            branch: saved.branch,
+            year_of_study: saved.year_of_study,
+            extra_details: saved.extra_details,
+            email_status: 'pending',
+            email_provider: null,
+            venue: event.venue,
+            date_label:
+              event.id === 'aces-aarambh'
+                ? 'Coming Soon'
+                : event.date_label,
+            time_label:
+              event.id === 'aces-aarambh'
+                ? 'Schedule TBA'
+                : event.time_label,
+            qr_data_url: artifacts.qrDataUrl,
+          },
+        });
+
+        // BACKGROUND EMAIL DELIVERY
+        // Do not await this task in the registration request.
+        void (async () => {
+          try {
+            const emailResult = await sendRegistrationPassEmail({
+              registration: saved,
+              event,
+              artifacts,
+            });
+
+            await pool.query(
+              `
+                UPDATE registrations
+                SET email_status = $1,
+                    email_provider = $2,
+                    email_error = $3,
+                    email_sent_at = CASE
+                      WHEN $1 = 'sent' THEN NOW()
+                      ELSE NULL
+                    END
+                WHERE id = $4
+              `,
+              [
+                emailResult.status,
+                emailResult.provider,
+                emailResult.error || null,
+                saved.id,
+              ]
+            );
+
+            console.log(
+              `Pass email for ${saved.pass_number}: ${emailResult.status}`
+            );
+          } catch (emailError) {
+            console.error(
+              'Background pass email error:',
+              emailError?.message || emailError
+            );
+
+            try {
+              await pool.query(
+                `
+                  UPDATE registrations
+                  SET email_status = 'failed',
+                      email_error = $1
+                  WHERE id = $2
+                `,
+                [
+                  String(
+                    emailError?.message || 'Email delivery failed.'
+                  ).slice(0, 300),
+                  saved.id,
+                ]
+              );
+            } catch (dbError) {
+              console.error(
+                'Failed to update email status:',
+                dbError?.message || dbError
+              );
+            }
           }
+        })();
+
+        return;
+      } catch (err) {
+        if (err.status) {
+          return res.status(err.status).json({
+            error: err.message,
+          });
         }
 
-        const competitionKey = resolveCompetitionKey(targetEvent.id, details);
-
-        const countResult = await client.query(
-          'SELECT COUNT(*)::int AS total FROM registrations WHERE event_id = $1',
-          [eventId]
-        );
-        if (countResult.rows[0].total >= targetEvent.capacity) {
-          const err = new Error(`Registrations for ${targetEvent.title} have reached full capacity (${targetEvent.capacity}).`);
-          err.status = 409;
-          throw err;
+        if (err.code === '23505') {
+          return res.status(409).json({
+            error:
+              'This email is already registered for this competition/event.',
+          });
         }
 
-        const existing = await client.query(
-          `SELECT pass_number
-           FROM registrations
-           WHERE event_id = $1 AND competition_key = $2 AND email = $3`,
-          [eventId, competitionKey, emailNorm]
-        );
+        console.error('Error creating registration:', err);
 
-        if (existing.rows.length > 0) {
-          const label = details.competition || targetEvent.title;
-          const err = new Error(`This email is already registered for ${label}.`);
-          err.status = 409;
-          throw err;
-        }
-
-        const passNumber = await generateUniquePassNumber(client, targetEvent.id, competitionKey);
-        const passSignature = signPassVerificationCode(passNumber, competitionKey, emailNorm);
-
-        const insertResult = await client.query(
-          `
-            INSERT INTO registrations (
-              registration_code,
-              pass_number,
-              competition_key,
-              pass_signature,
-              event_id,
-              event_title,
-              full_name,
-              email,
-              phone,
-              roll_number,
-              branch,
-              year_of_study,
-              extra_details,
-              email_status
-            )
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13::jsonb, 'pending')
-            RETURNING *
-          `,
-          [
-            passNumber,
-            passNumber,
-            competitionKey,
-            passSignature,
-            targetEvent.id,
-            targetEvent.title,
-            fullName.trim(),
-            emailNorm,
-            phone.trim(),
-            rollNumber.trim().toUpperCase(),
-            branch.trim(),
-            yearOfStudy.trim(),
-            JSON.stringify(details),
-          ]
-        );
-
-        return { saved: insertResult.rows[0], event: targetEvent };
-      });
-
-      // Generate pass visuals + PDF and send automated email immediately
-      const artifacts = await generatePassArtifacts(saved, event);
-      const emailResult = await sendRegistrationPassEmail({
-        registration: saved,
-        event,
-        artifacts,
-      });
-
-      await pool.query(
-        `
-          UPDATE registrations
-          SET email_status = $1,
-              email_provider = $2,
-              email_error = $3,
-              email_sent_at = CASE WHEN $1 = 'sent' THEN NOW() ELSE NULL END
-          WHERE id = $4
-        `,
-        [
-          emailResult.status,
-          emailResult.provider,
-          emailResult.error || null,
-          saved.id,
-        ]
-      );
-
-      const passToken = issuePassDownloadToken(saved.pass_number, saved.id);
-
-      res.set('Cache-Control', 'no-store');
-      return res.status(201).json({
-        message: 'Successfully Registered',
-        passToken,
-        registration: {
-          id: saved.id,
-          pass_number: saved.pass_number,
-          registration_code: saved.registration_code,
-          competition_key: saved.competition_key,
-          pass_signature: saved.pass_signature,
-          event_id: saved.event_id,
-          event_title: saved.event_title,
-          full_name: saved.full_name,
-          email: saved.email,
-          roll_number: saved.roll_number,
-          branch: saved.branch,
-          year_of_study: saved.year_of_study,
-          extra_details: saved.extra_details,
-          email_status: emailResult.status,
-          email_provider: emailResult.provider,
-          venue: event.venue,
-          date_label: event.id === 'aces-aarambh' ? 'Coming Soon' : event.date_label,
-          time_label: event.id === 'aces-aarambh' ? 'Schedule TBA' : event.time_label,
-          qr_data_url: artifacts.qrDataUrl,
-        },
-      });
-    } catch (err) {
-      if (err.status) {
-        return res.status(err.status).json({ error: err.message });
-      }
-      if (err.code === '23505') {
-        return res.status(409).json({
-          error: 'This email is already registered for this competition/event.',
+        return res.status(500).json({
+          error: 'Unable to save registration. Please try again.',
         });
       }
-      console.error('Error creating registration:', err);
-      return res.status(500).json({
-        error: 'Unable to save registration. Please try again.',
-      });
     }
-  });
+  );
 
-  // DOWNLOAD PASS PDF (Protected: requires Admin JWT OR matching pass_holder JWT)
+  // DOWNLOAD PASS PDF
+  // Protected: requires Admin JWT OR matching pass_holder JWT
   router.get('/passes/:passNumber/pdf', async (req, res) => {
     try {
       const passNumber = String(req.params.passNumber || '').trim();
+
       if (!passNumber) {
-        return res.status(400).json({ error: 'Pass number is required.' });
+        return res.status(400).json({
+          error: 'Pass number is required.',
+        });
       }
 
       const authClaims = verifyPassTokenForDownload(req, passNumber);
+
       if (!authClaims) {
         return res.status(401).json({
-          error: 'Unauthorized pass download. Valid pass or admin credentials required.',
+          error:
+            'Unauthorized pass download. Valid pass or admin credentials required.',
         });
       }
 
       const regRes = await pool.query(
-        'SELECT * FROM registrations WHERE pass_number = $1 OR registration_code = $1 LIMIT 1',
+        `SELECT *
+         FROM registrations
+         WHERE pass_number = $1 OR registration_code = $1
+         LIMIT 1`,
         [passNumber]
       );
+
       const registration = regRes.rows[0];
+
       if (!registration) {
-        return res.status(404).json({ error: 'Event pass not found.' });
+        return res.status(404).json({
+          error: 'Event pass not found.',
+        });
       }
 
-      const evRes = await pool.query('SELECT * FROM events WHERE id = $1 LIMIT 1', [registration.event_id]);
+      const evRes = await pool.query(
+        'SELECT * FROM events WHERE id = $1 LIMIT 1',
+        [registration.event_id]
+      );
+
       const event = evRes.rows[0] || null;
 
       const artifacts = await generatePassArtifacts(registration, event);
+
       res.set('Cache-Control', 'no-store');
       res.set('Content-Type', 'application/pdf');
-      res.set('Content-Disposition', `attachment; filename="ACES-Pass-${registration.pass_number}.pdf"`);
+      res.set(
+        'Content-Disposition',
+        `attachment; filename="ACES-Pass-${registration.pass_number}.pdf"`
+      );
+
       return res.send(artifacts.pdfBuffer);
     } catch (err) {
       console.error('Error generating pass PDF:', err);
-      return res.status(500).json({ error: 'Failed to generate pass PDF.' });
+
+      return res.status(500).json({
+        error: 'Failed to generate pass PDF.',
+      });
     }
   });
 
-  // VERIFY PASS (ADMIN ONLY)
+  // VERIFY PASS - ADMIN ONLY
   const handleVerifyPass = async (req, res) => {
     try {
       res.set('Cache-Control', 'no-store');
+
       const passNumber = String(
         req.params.passNumber || req.body?.passNumber || ''
-      ).trim().toUpperCase();
+      )
+        .trim()
+        .toUpperCase();
+
       const checkIn = Boolean(req.body?.checkIn);
 
       if (!passNumber) {
-        return res.status(400).json({ error: 'Pass number is required for verification.' });
+        return res.status(400).json({
+          valid: false,
+          error: 'Pass number is required for verification.',
+        });
       }
 
       const result = await pool.query(
-        'SELECT * FROM registrations WHERE UPPER(pass_number) = $1 OR UPPER(registration_code) = $1 LIMIT 1',
+        `SELECT *
+         FROM registrations
+         WHERE UPPER(pass_number) = $1
+            OR UPPER(registration_code) = $1
+         LIMIT 1`,
         [passNumber]
       );
 
       const reg = result.rows[0];
+
       if (!reg) {
         return res.status(404).json({
           valid: false,
@@ -458,11 +646,15 @@ export function createApiRouter() {
 
       const expectedSig = signPassVerificationCode(
         reg.pass_number || reg.registration_code,
-        reg.competition_key || resolveCompetitionKey(reg.event_id, reg.extra_details),
+        reg.competition_key ||
+        resolveCompetitionKey(reg.event_id, reg.extra_details),
         reg.email
       );
 
-      const signatureMatch = !reg.pass_signature || safeEqual(reg.pass_signature, expectedSig);
+      const signatureMatch =
+        !reg.pass_signature ||
+        safeEqual(reg.pass_signature, expectedSig);
+
       if (!signatureMatch) {
         return res.status(400).json({
           valid: false,
@@ -471,24 +663,32 @@ export function createApiRouter() {
       }
 
       let updated = reg;
+
       if (checkIn && !reg.checked_in) {
-        const updateRes = await withAuthorizedTransaction('admin', async (client) => {
-          return client.query(
-            `UPDATE registrations
-             SET checked_in = TRUE, checked_in_at = NOW()
-             WHERE id = $1
-             RETURNING *`,
-            [reg.id]
-          );
-        });
+        const updateRes = await withAuthorizedTransaction(
+          'admin',
+          async (client) => {
+            return client.query(
+              `UPDATE registrations
+               SET checked_in = TRUE,
+                   checked_in_at = NOW()
+               WHERE id = $1
+               RETURNING *`,
+              [reg.id]
+            );
+          }
+        );
+
         updated = updateRes.rows[0] || reg;
       }
 
       return res.json({
         valid: true,
+
         registration: {
           id: updated.id,
-          pass_number: updated.pass_number || updated.registration_code,
+          pass_number:
+            updated.pass_number || updated.registration_code,
           competition_key: updated.competition_key,
           event_title: updated.event_title,
           full_name: updated.full_name,
@@ -504,69 +704,118 @@ export function createApiRouter() {
       });
     } catch (err) {
       console.error('Pass verification error:', err);
-      return res.status(500).json({ error: 'Unable to verify pass.' });
+
+      return res.status(500).json({
+        error: 'Unable to verify pass.',
+      });
     }
   };
-  router.get('/passes/verify/:passNumber', requireAdmin, handleVerifyPass);
-  router.post('/passes/verify', requireAdmin, handleVerifyPass);
 
-  // RESEND PASS EMAIL (ADMIN ONLY)
-  router.post('/registrations/:id/resend-pass', requireAdmin, async (req, res) => {
-    try {
-      res.set('Cache-Control', 'no-store');
-      const id = req.params.id;
-      if (!/^\d+$/.test(id)) {
-        return res.status(400).json({ error: 'Invalid registration ID.' });
-      }
+  router.get(
+    '/passes/verify/:passNumber',
+    requireAdmin,
+    handleVerifyPass
+  );
 
-      const regRes = await pool.query('SELECT * FROM registrations WHERE id = $1 LIMIT 1', [id]);
-      const reg = regRes.rows[0];
-      if (!reg) {
-        return res.status(404).json({ error: 'Registration record not found.' });
-      }
+  router.post(
+    '/passes/verify',
+    requireAdmin,
+    handleVerifyPass
+  );
 
-      const evRes = await pool.query('SELECT * FROM events WHERE id = $1 LIMIT 1', [reg.event_id]);
-      const event = evRes.rows[0] || null;
+  // RESEND PASS EMAIL - ADMIN ONLY
+  router.post(
+    '/registrations/:id/resend-pass',
+    requireAdmin,
+    async (req, res) => {
+      try {
+        res.set('Cache-Control', 'no-store');
 
-      const emailResult = await sendRegistrationPassEmail({
-        registration: reg,
-        event,
-      });
+        const id = req.params.id;
 
-      const updated = await withAuthorizedTransaction('admin', async (client) => {
-        const up = await client.query(
-          `
-            UPDATE registrations
-            SET email_status = $1,
-                email_provider = $2,
-                email_error = $3,
-                email_sent_at = CASE WHEN $1 = 'sent' THEN NOW() ELSE email_sent_at END
-            WHERE id = $4
-            RETURNING *
-          `,
-          [emailResult.status, emailResult.provider, emailResult.error || null, reg.id]
+        if (!/^\d+$/.test(id)) {
+          return res.status(400).json({
+            error: 'Invalid registration ID.',
+          });
+        }
+
+        const regRes = await pool.query(
+          'SELECT * FROM registrations WHERE id = $1 LIMIT 1',
+          [id]
         );
-        return up.rows[0];
-      });
 
-      return res.json({
-        ok: emailResult.status === 'sent',
-        emailResult,
-        registration: updated,
-      });
-    } catch (err) {
-      console.error('Resend pass email error:', err);
-      return res.status(500).json({ error: 'Failed to resend pass email.' });
+        const reg = regRes.rows[0];
+
+        if (!reg) {
+          return res.status(404).json({
+            error: 'Registration record not found.',
+          });
+        }
+
+        const evRes = await pool.query(
+          'SELECT * FROM events WHERE id = $1 LIMIT 1',
+          [reg.event_id]
+        );
+
+        const event = evRes.rows[0] || null;
+
+        const emailResult = await sendRegistrationPassEmail({
+          registration: reg,
+          event,
+        });
+
+        const updated = await withAuthorizedTransaction(
+          'admin',
+          async (client) => {
+            const up = await client.query(
+              `
+                UPDATE registrations
+                SET email_status = $1,
+                    email_provider = $2,
+                    email_error = $3,
+                    email_sent_at = CASE
+                      WHEN $1 = 'sent' THEN NOW()
+                      ELSE email_sent_at
+                    END
+                WHERE id = $4
+                RETURNING *
+              `,
+              [
+                emailResult.status,
+                emailResult.provider,
+                emailResult.error || null,
+                reg.id,
+              ]
+            );
+
+            return up.rows[0];
+          }
+        );
+
+        return res.json({
+          ok: emailResult.status === 'sent',
+          emailResult,
+          registration: updated,
+        });
+      } catch (err) {
+        console.error('Resend pass email error:', err);
+
+        return res.status(500).json({
+          error: 'Failed to resend pass email.',
+        });
+      }
     }
-  });
+  );
 
-  // GET ALL REGISTRATIONS (ADMIN ONLY)
+  // GET ALL REGISTRATIONS - ADMIN ONLY
   router.get('/registrations', requireAdmin, async (req, res) => {
     try {
       res.set('Cache-Control', 'no-store');
+
       const { eventId, search } = req.query;
 
       let query = 'SELECT * FROM registrations';
+
       const conditions = [];
       const params = [];
 
@@ -577,8 +826,11 @@ export function createApiRouter() {
 
       if (search && String(search).trim()) {
         const like = `%${String(search).trim()}%`;
+
         params.push(like);
+
         const searchParam = `$${params.length}`;
+
         conditions.push(`
           (
             full_name ILIKE ${searchParam}
@@ -597,33 +849,55 @@ export function createApiRouter() {
       query += ' ORDER BY id DESC';
 
       const result = await pool.query(query, params);
-      return res.json({ registrations: result.rows });
+
+      return res.json({
+        registrations: result.rows,
+      });
     } catch (err) {
       console.error('Error listing registrations:', err);
-      return res.status(500).json({ error: 'Failed to retrieve registrations.' });
+
+      return res.status(500).json({
+        error: 'Failed to retrieve registrations.',
+      });
     }
   });
 
-  // DELETE REGISTRATION (ADMIN ONLY)
+  // DELETE REGISTRATION - ADMIN ONLY
   router.delete('/registrations/:id', requireAdmin, async (req, res) => {
     try {
       const id = req.params.id;
+
       if (!/^\d+$/.test(id)) {
-        return res.status(400).json({ error: 'Invalid registration ID.' });
+        return res.status(400).json({
+          error: 'Invalid registration ID.',
+        });
       }
 
-      const result = await withAuthorizedTransaction('admin', async (client) => {
-        return client.query('DELETE FROM registrations WHERE id = $1', [id]);
-      });
+      const result = await withAuthorizedTransaction(
+        'admin',
+        async (client) => {
+          return client.query(
+            'DELETE FROM registrations WHERE id = $1',
+            [id]
+          );
+        }
+      );
 
       if (result.rowCount === 0) {
-        return res.status(404).json({ error: 'Registration record not found.' });
+        return res.status(404).json({
+          error: 'Registration record not found.',
+        });
       }
 
-      return res.json({ ok: true });
+      return res.json({
+        ok: true,
+      });
     } catch (err) {
       console.error('Error deleting registration:', err);
-      return res.status(500).json({ error: 'Failed to delete registration.' });
+
+      return res.status(500).json({
+        error: 'Failed to delete registrations.',
+      });
     }
   });
 
