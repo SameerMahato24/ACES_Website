@@ -42,13 +42,10 @@ export default function CircuitCanvas() {
     const render = () => {
       ctx.clearRect(0, 0, width, height);
 
-      const rootStyle = getComputedStyle(document.documentElement);
-      const accentRgb = rootStyle.getPropertyValue('--scroll-accent-rgb').trim() || '56, 189, 248';
-      const isLight = document.documentElement.getAttribute('data-theme') === 'light'
-        && document.documentElement.getAttribute('data-freshers-locked') !== 'true';
-      const lineAlphaScale = isLight ? 0.16 : 0.24;
-      const mouseAlphaScale = isLight ? 0.28 : 0.36;
-      const dotBase = isLight ? 0.25 : 0.45;
+      const accentRgb =
+        getComputedStyle(document.documentElement)
+          .getPropertyValue('--scroll-accent-rgb')
+          .trim() || '56, 189, 248';
 
       for (let i = 0; i < nodes.length; i++) {
         const a = nodes[i];
@@ -65,9 +62,9 @@ export default function CircuitCanvas() {
           const dy = a.y - b.y;
           const dist = Math.hypot(dx, dy);
           if (dist < 145) {
-            const alpha = (1 - dist / 145) * lineAlphaScale;
+            const alpha = (1 - dist / 145) * 0.22;
             ctx.strokeStyle = `rgba(${accentRgb}, ${alpha})`;
-            ctx.lineWidth = 0.85;
+            ctx.lineWidth = 0.8;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(b.x, b.y);
@@ -78,7 +75,7 @@ export default function CircuitCanvas() {
         if (mouse.active) {
           const md = Math.hypot(a.x - mouse.x, a.y - mouse.y);
           if (md < 170) {
-            ctx.strokeStyle = `rgba(${accentRgb}, ${(1 - md / 170) * mouseAlphaScale})`;
+            ctx.strokeStyle = `rgba(${accentRgb}, ${(1 - md / 170) * 0.35})`;
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
@@ -87,7 +84,7 @@ export default function CircuitCanvas() {
           }
         }
 
-        const glow = dotBase + (isLight ? 0.22 : 0.35) * Math.sin(a.pulse);
+        const glow = 0.45 + 0.35 * Math.sin(a.pulse);
         ctx.fillStyle = `rgba(${accentRgb}, ${glow})`;
         ctx.beginPath();
         ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);

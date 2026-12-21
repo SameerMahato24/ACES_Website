@@ -47,14 +47,6 @@ export default function App() {
   const [adminModalOpen, setAdminModalOpen] = useState(false);
   const [registrationSuccess, setRegistrationSuccess] = useState(null);
   const [epassView, setEpassView] = useState(initialEPass);
-  const [theme, setTheme] = useState(() => {
-    if (typeof window === 'undefined') return 'dark';
-    try {
-      return window.localStorage.getItem('aces-theme') === 'light' ? 'light' : 'dark';
-    } catch {
-      return 'dark';
-    }
-  });
 
   const fetchEvents = useCallback(async () => {
     try {
@@ -90,23 +82,6 @@ export default function App() {
   const isFreshersLocked = activeEventPage?.id === 'aces-freshers-party' && !registrationSuccess && !epassView;
 
   useEffect(() => {
-    const root = document.documentElement;
-    const effectiveTheme = isFreshersLocked ? 'dark' : theme;
-    root.setAttribute('data-theme', theme);
-    if (isFreshersLocked) {
-      root.setAttribute('data-freshers-locked', 'true');
-    } else {
-      root.removeAttribute('data-freshers-locked');
-    }
-    root.classList.toggle('dark', effectiveTheme === 'dark');
-    try {
-      window.localStorage.setItem('aces-theme', theme);
-    } catch {
-      // ignore storage quota / privacy restrictions
-    }
-  }, [theme, isFreshersLocked]);
-
-  useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     let rafId = 0;
 
@@ -116,7 +91,7 @@ export default function App() {
       const doc = document.documentElement;
       const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
       const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-      applyScrollThemeProgress(theme, progress);
+      applyScrollThemeProgress(progress);
     };
 
     const onScrollOrResize = () => {
@@ -132,11 +107,7 @@ export default function App() {
       window.removeEventListener('resize', onScrollOrResize);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [theme, isFreshersLocked, activeEventPageId, registrationSuccess, epassView]);
-
-  const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  }, []);
+  }, [isFreshersLocked, activeEventPageId, registrationSuccess, epassView]);
 
   const clearEPassQuery = () => {
     if (typeof window !== 'undefined' && window.location.search.includes('epass=')) {
@@ -208,7 +179,7 @@ export default function App() {
   return (
     <div
       className={`aces-site relative min-h-screen overflow-x-clip ${
-        isFreshersLocked ? 'bg-[#020614] text-slate-100' : 'aces-scroll-themed'
+        isFreshersLocked ? 'bg-[#020614] text-slate-100' : 'aces-scroll-themed text-slate-100'
       }`}
     >
       {!isFreshersLocked && (
@@ -221,9 +192,6 @@ export default function App() {
       <IntroOverlay show={showIntro} onFinish={() => setShowIntro(false)} />
 
       <Navbar
-        theme={theme}
-        isFreshersLocked={isFreshersLocked}
-        onToggleTheme={toggleTheme}
         onOpenAdmin={() => setAdminModalOpen(true)}
         onOpenRegister={() => openQuickRegister(activeEventPage || events[0])}
         onNavigateSection={handleNavigateSection}

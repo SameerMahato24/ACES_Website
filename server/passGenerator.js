@@ -308,7 +308,7 @@ export function renderPassEmailHtml({
           </tr>
 
           <tr>
-            <td style="background-color:${p.bg};${p.bgGradientStart && p.bgGradientEnd && theme.key !== 'FRESHERS' ? ` background-image:linear-gradient(142deg, ${p.bgGradientStart} 0%, ${p.bgGradientMid || p.bg} 55%, ${p.bgGradientEnd} 100%);` : ''} border:1px solid ${p.border}; border-radius:18px; overflow:hidden;">
+            <td style="background-color:${p.bg}; border:1px solid ${p.border}; border-radius:18px; overflow:hidden;">
               <div style="height:5px; background:${p.accent}; background-image:${topAccentGradient};"></div>
 
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:28px 28px 22px 28px;">
@@ -423,19 +423,10 @@ function drawMotifOnPdf(doc, theme, width, height) {
   doc.save();
 
   if (theme.motif === 'canvas') {
-    doc.lineWidth(0.75).strokeColor(p.border).opacity(0.45).rect(14, 14, width - 28, height - 28).stroke();
-    doc.lineWidth(16).strokeColor(p.accent).opacity(0.14);
-    doc.moveTo(-10, height - 60).bezierCurveTo(130, height - 180, 260, height - 20, 460, 40).stroke();
-    doc.lineWidth(1).strokeColor(p.accentSecondary).opacity(0.45);
-    doc.moveTo(22, 42).bezierCurveTo(130, 18, 220, 56, 390, 26).stroke();
-  } else if (theme.motif === 'katana') {
-    doc.opacity(0.28).fillColor(p.accent);
-    doc.polygon([230, height], [268, height], [420, 0], [390, 0]).fill();
-    doc.opacity(0.32).lineWidth(1.2).strokeColor('#F8FAFC');
-    doc.moveTo(222, height).lineTo(398, 0).stroke();
-    doc.opacity(0.7).lineWidth(1.8).strokeColor(p.accent);
-    doc.moveTo(16, 38).lineTo(16, 16).lineTo(42, 16).stroke();
-    doc.moveTo(16, height - 38).lineTo(16, height - 16).lineTo(42, height - 16).stroke();
+    doc.lineWidth(0.75).strokeColor(p.border).rect(14, 14, width - 28, height - 28).stroke();
+    doc.lineWidth(0.5).strokeColor(p.accentSecondary).opacity(0.45);
+    doc.moveTo(22, 42).bezierCurveTo(130, 18, 220, 56, 360, 26).stroke();
+    doc.moveTo(22, height - 24).lineTo(140, height - 24).stroke();
   } else if (theme.motif === 'grid' || theme.motif === 'circuit') {
     doc.lineWidth(0.4).strokeColor(p.accent).opacity(0.12);
 
@@ -554,32 +545,20 @@ export async function renderPassPdfBuffer({
       registration.extra_details?.participation_track ||
       'Official Entry';
 
-    // Right stub coordinate (declared before gradient fills)
-    const stubX = 446;
-
-    // Base surface (rich gradient for AARAMBH credentials, flat classic for Freshers)
-    if (theme.motif !== 'disco' && p.bgGradientStart && p.bgGradientEnd) {
-      const grad = doc.linearGradient(0, 0, stubX, height);
-      grad.stop(0, p.bgGradientStart)
-        .stop(0.55, p.bgGradientMid || p.bg)
-        .stop(1, p.bgGradientEnd);
-      doc.rect(0, 0, stubX, height).fill(grad);
-    } else {
-      doc.rect(0, 0, width, height).fill(p.bg);
-    }
+    // Base surface
+    doc.rect(0, 0, width, height).fill(p.bg);
 
     if (theme.motif !== 'disco') {
-      const foil = doc.linearGradient(0, 0, width, 0);
-      foil.stop(0, p.accentSecondary || p.accent)
-        .stop(0.5, p.accent)
-        .stop(1, p.accentSecondary || p.accent);
-      doc.rect(0, 0, width, 6).fill(foil);
+      doc.rect(0, 0, width, 5).fill(p.accent);
     }
 
     drawMotifOnPdf(doc, theme, width, height);
 
+    // Right stub surface
+    const stubX = 446;
+
     doc.save();
-    doc.rect(stubX, 0, width - stubX, height).fill(p.stubBg || p.bgSecondary);
+    doc.rect(stubX, 0, width - stubX, height).fill(p.bgSecondary);
     doc.lineWidth(1)
       .dash(4, { space: 4 })
       .strokeColor(p.border)

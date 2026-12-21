@@ -30,16 +30,11 @@ const AARAMBH_COMPETITIONS = [
     title: 'KALAKRITI',
     subtitle: 'Painting Competition',
     participation: 'Solo entry only',
-    accent: '#ff7a1a',
-    accentSecondary: '#c81d06',
-    buttonGradient: 'linear-gradient(105deg, #c81d06 0%, #ff6a00 58%, #ffa64d 100%)',
-    buttonText: '#ffffff',
-    cardBg: 'linear-gradient(160deg, rgba(143, 10, 2, 0.92) 0%, rgba(196, 45, 4, 0.72) 48%, rgba(255, 106, 0, 0.38) 100%)',
-    stageBg: 'linear-gradient(155deg, #6e0801 0%, #b81e04 38%, #eb5505 76%, #ff7d1a 100%)',
+    accent: '#fb7185',
     icon: Palette,
-    gradient: 'from-[#8f0a02] via-[#c93104] to-[#1a0503]',
-    border: 'border-orange-400/50',
-    badge: 'text-orange-100 bg-black/35 border-orange-300/45',
+    gradient: 'from-rose-500/25 via-amber-500/15 to-slate-950',
+    border: 'border-rose-400/40',
+    badge: 'text-rose-300 bg-rose-500/15 border-rose-400/35',
     description:
       'KALAKRITI is AARAMBH’s live art arena. Create an original canvas piece, respond to the announced theme, and let composition, technique, and visual storytelling speak for you. Bring your own point of view; the finished work will be presented for judging.',
     details: 'Individual canvas · theme announced at the event',
@@ -49,17 +44,12 @@ const AARAMBH_COMPETITIONS = [
     selectValue: 'KURUKSHETRA - Gaming Competition',
     title: 'KURUKSHETRA',
     subtitle: 'Gaming Competition',
-    accent: '#ef233c',
-    accentSecondary: '#e2e8f0',
-    buttonGradient: 'linear-gradient(105deg, #991b1b 0%, #ef233c 62%, #fb7185 100%)',
-    buttonText: '#ffffff',
-    cardBg: 'linear-gradient(155deg, rgba(9, 14, 26, 0.96) 0%, rgba(22, 16, 32, 0.92) 55%, rgba(136, 19, 39, 0.72) 100%)',
-    stageBg: 'linear-gradient(135deg, #070c17 0%, #101727 52%, #590d1b 84%, #9e1427 100%)',
+    accent: '#a78bfa',
     participation: 'Solo · Duo (2 players) · Quad (4 players)',
     icon: Gamepad2,
-    gradient: 'from-[#090e1a] via-[#1c1020] to-[#6b0f1a]',
-    border: 'border-rose-500/50',
-    badge: 'text-rose-100 bg-rose-950/75 border-rose-400/45',
+    gradient: 'from-fuchsia-500/25 via-purple-600/15 to-slate-950',
+    border: 'border-fuchsia-400/40',
+    badge: 'text-fuchsia-300 bg-fuchsia-500/15 border-fuchsia-400/35',
     description:
       'KURUKSHETRA turns the gaming floor into a focused esports arena. Players compete through organized rounds where quick reactions, calm decision-making, and smart teamwork carry each match toward the final bracket.',
     details: 'Solo & Squad Brackets · Knockout & Grand Finals',
@@ -69,17 +59,12 @@ const AARAMBH_COMPETITIONS = [
     selectValue: 'NRITYA - Dancing Competition',
     title: 'NRITYA',
     subtitle: 'Dancing Competition',
-    accent: '#f5b700',
-    accentSecondary: '#f43f9e',
-    buttonGradient: 'linear-gradient(105deg, #b0166c 0%, #e11d74 42%, #f5b700 100%)',
-    buttonText: '#1a0616',
-    cardBg: 'linear-gradient(155deg, rgba(22, 4, 28, 0.95) 0%, rgba(126, 18, 82, 0.72) 58%, rgba(217, 145, 0, 0.42) 100%)',
-    stageBg: 'linear-gradient(135deg, #16041c 0%, #4d0a48 45%, #a11761 78%, #d99100 100%)',
+    accent: '#f59e0b',
     participation: 'Solo · Duo (2 dancers) · Quad (4 dancers)',
     icon: DancingFigure,
-    gradient: 'from-[#24062f] via-[#7f1253] to-[#1a0912]',
-    border: 'border-amber-400/45',
-    badge: 'text-amber-100 bg-fuchsia-950/65 border-amber-300/45',
+    gradient: 'from-amber-400/25 via-orange-500/15 to-slate-950',
+    border: 'border-amber-400/40',
+    badge: 'text-amber-300 bg-amber-500/15 border-amber-400/35',
     description:
       'NRITYA brings the main stage to life with performances across classical, hip-hop, contemporary, and fusion styles. Shape a clear concept, build a routine around the music, and perform for the live audience under the AARAMBH lights.',
     details: 'Solo, Duet & Group Crews · Stage Lighting & Live Audio',
@@ -89,17 +74,12 @@ const AARAMBH_COMPETITIONS = [
     selectValue: 'KALPA - Hackathon',
     title: 'KALPA',
     subtitle: 'Hackathon',
-    accent: '#00e5ff',
-    accentSecondary: '#3b82f6',
-    buttonGradient: 'linear-gradient(105deg, #1d4ed8 0%, #0ea5e9 55%, #00e5ff 100%)',
-    buttonText: '#031224',
-    cardBg: 'linear-gradient(155deg, rgba(3, 10, 24, 0.96) 0%, rgba(15, 48, 128, 0.72) 58%, rgba(0, 184, 217, 0.36) 100%)',
-    stageBg: 'linear-gradient(135deg, #030a18 0%, #0b245e 48%, #0c5f9b 82%, #00a8cc 100%)',
+    accent: '#22d3ee',
     participation: 'Solo · Duo (2 builders) · Quad (4 builders)',
     icon: Code2,
-    gradient: 'from-[#030a18] via-[#0d2d70] to-[#04172b]',
-    border: 'border-cyan-400/50',
-    badge: 'text-cyan-100 bg-blue-950/75 border-cyan-300/45',
+    gradient: 'from-cyan-400/25 via-sky-500/15 to-slate-950',
+    border: 'border-cyan-400/40',
+    badge: 'text-cyan-300 bg-cyan-500/15 border-cyan-400/35',
     description:
       'KALPA is a timed build-and-pitch challenge. Choose a real problem, plan a practical solution, develop a working software prototype, and explain the idea to mentors and judges. The review considers usefulness, execution, and how clearly the team presents its work.',
     details: 'Teams of 2–4 · Problem Statements · Mentor & Jury Pitch',
@@ -109,17 +89,12 @@ const AARAMBH_COMPETITIONS = [
     selectValue: 'YANTRA - Hardware Model Exhibition',
     title: 'YANTRA',
     subtitle: 'Hardware Model Exhibition',
-    accent: '#10f5a0',
-    accentSecondary: '#f59e0b',
-    buttonGradient: 'linear-gradient(105deg, #047857 0%, #10b981 55%, #10f5a0 100%)',
-    buttonText: '#031a13',
-    cardBg: 'linear-gradient(155deg, rgba(4, 17, 13, 0.96) 0%, rgba(6, 78, 59, 0.76) 58%, rgba(217, 119, 6, 0.28) 100%)',
-    stageBg: 'linear-gradient(135deg, #030e0b 0%, #063d2d 48%, #047857 82%, #0fa968 100%)',
+    accent: '#34d399',
     participation: 'Solo · Duo (2 makers) · Quad (4 makers)',
     icon: Cpu,
-    gradient: 'from-[#04110d] via-[#064e3b] to-[#071f18]',
-    border: 'border-emerald-400/50',
-    badge: 'text-emerald-100 bg-emerald-950/75 border-emerald-300/45',
+    gradient: 'from-emerald-400/25 via-teal-500/15 to-slate-950',
+    border: 'border-emerald-400/40',
+    badge: 'text-emerald-300 bg-emerald-500/15 border-emerald-400/35',
     description:
       'YANTRA is the hardware and physical-computing showcase. Present an IoT prototype, robot, embedded system, or engineered model, then walk visitors and judges through its design, components, and a live demonstration of what it can do.',
     details: 'Live Demo Booths · Working Circuit & Model Judging',
@@ -129,17 +104,12 @@ const AARAMBH_COMPETITIONS = [
     selectValue: 'DRISHTI - Photography Competition',
     title: 'DRISHTI',
     subtitle: 'Mobile Photography & Visual Storytelling',
-    accent: '#f2a93b',
-    accentSecondary: '#7dd3fc',
-    buttonGradient: 'linear-gradient(105deg, #1e3a5f 0%, #b46914 55%, #f2a93b 100%)',
-    buttonText: '#090e14',
-    cardBg: 'linear-gradient(155deg, rgba(8, 12, 18, 0.96) 0%, rgba(26, 52, 82, 0.80) 58%, rgba(194, 122, 26, 0.44) 100%)',
-    stageBg: 'linear-gradient(135deg, #070b11 0%, #152b46 48%, #32495e 74%, #a86415 100%)',
+    accent: '#38bdf8',
     participation: 'Solo participation only',
     icon: Camera,
-    gradient: 'from-[#080c12] via-[#1c3654] to-[#2e2010]',
-    border: 'border-amber-400/45',
-    badge: 'text-amber-100 bg-slate-900/75 border-amber-300/45',
+    gradient: 'from-sky-500/25 via-indigo-500/15 to-slate-950',
+    border: 'border-sky-400/40',
+    badge: 'text-sky-300 bg-sky-500/15 border-sky-400/35',
     description: 'DRISHTI is a solo photography challenge. Use your own phone or camera to capture an original image around the event prompt. Then present the photograph and explain the moment, idea, or feeling behind the click. Judges will look at composition, clarity, and how well the image communicates its meaning.',
     details: 'One original photo · captured on your own device · explain the story behind the click',
   },
@@ -149,16 +119,11 @@ const AARAMBH_COMPETITIONS = [
     title: 'DRISHYA',
     subtitle: 'Short Film Making Competition',
     accent: '#fb923c',
-    accentSecondary: '#2dd4bf',
-    buttonGradient: 'linear-gradient(105deg, #0f4c5c 0%, #d94e0c 60%, #fb923c 100%)',
-    buttonText: '#ffffff',
-    cardBg: 'linear-gradient(155deg, rgba(11, 8, 7, 0.96) 0%, rgba(15, 76, 92, 0.78) 54%, rgba(234, 88, 12, 0.46) 100%)',
-    stageBg: 'linear-gradient(135deg, #091d24 0%, #0f4c5c 45%, #8a3412 78%, #ea580c 100%)',
     participation: 'Solo · Duo (2 participants) · Trio (maximum 3 participants)',
     icon: Clapperboard,
-    gradient: 'from-[#091c22] via-[#0f4c5c] to-[#4a1c08]',
-    border: 'border-orange-400/50',
-    badge: 'text-orange-100 bg-teal-950/75 border-orange-300/45',
+    gradient: 'from-orange-500/25 via-rose-500/15 to-slate-950',
+    border: 'border-orange-400/40',
+    badge: 'text-orange-300 bg-orange-500/15 border-orange-400/35',
     description: 'DRISHYA is a short-film storytelling challenge. Create and edit a concise original film using your own devices, then introduce the work and explain its idea, choices, and message. Entries are judged on storytelling, visual craft, sound, and how clearly the film leaves its meaning with the audience.',
     details: 'Original short film · device-based production · screening and creator explanation',
   },
@@ -206,38 +171,38 @@ function EventAtmosphere({ isAarambh, competition }) {
   const selectedTheme = competition && {
     KALAKRITI: {
       Icon: Palette,
-      accent: '#ff7a1a',
-      background: 'radial-gradient(ellipse at 20% 20%, rgba(183,28,4,.36), transparent 44%), radial-gradient(ellipse at 78% 82%, rgba(255,106,0,.30), transparent 46%), linear-gradient(160deg, rgba(110,8,1,.22), rgba(255,106,0,.08))',
+      accent: '#fb7185',
+      background: 'radial-gradient(ellipse at 18% 28%, rgba(244,63,94,.19), transparent 34%), radial-gradient(ellipse at 78% 24%, rgba(250,204,21,.15), transparent 34%), radial-gradient(ellipse at 70% 80%, rgba(45,212,191,.14), transparent 35%)',
     },
     KURUKSHETRA: {
       Icon: Gamepad2,
-      accent: '#ef233c',
-      background: 'linear-gradient(132deg, transparent 42%, rgba(239,35,60,.16) 49%, transparent 56%), linear-gradient(rgba(226,232,240,.04) 1px, transparent 1px), radial-gradient(ellipse at 74% 38%, rgba(225,29,72,.28), transparent 42%), radial-gradient(ellipse at 18% 72%, rgba(15,23,42,.38), transparent 48%)',
+      accent: '#a78bfa',
+      background: 'linear-gradient(rgba(129,140,248,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(129,140,248,.06) 1px, transparent 1px), radial-gradient(ellipse at 72% 36%, rgba(168,85,247,.2), transparent 38%), radial-gradient(ellipse at 22% 72%, rgba(34,211,238,.12), transparent 36%)',
     },
     NRITYA: {
       Icon: DancingFigure,
-      accent: '#f5b700',
-      background: 'radial-gradient(ellipse at 52% 28%, rgba(244,63,158,.28), transparent 42%), radial-gradient(ellipse at 20% 78%, rgba(245,183,0,.22), transparent 42%), radial-gradient(ellipse at 86% 74%, rgba(168,85,247,.2), transparent 40%)',
+      accent: '#fb7185',
+      background: 'radial-gradient(ellipse at 52% 38%, rgba(236,72,153,.18), transparent 34%), radial-gradient(ellipse at 18% 74%, rgba(251,146,60,.14), transparent 36%), radial-gradient(ellipse at 88% 74%, rgba(34,211,238,.13), transparent 35%)',
     },
     KALPA: {
       Icon: Code2,
-      accent: '#00e5ff',
-      background: 'linear-gradient(rgba(0,229,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,255,.05) 1px, transparent 1px), radial-gradient(ellipse at 75% 28%, rgba(37,99,235,.28), transparent 44%), radial-gradient(ellipse at 18% 78%, rgba(0,229,255,.2), transparent 40%)',
+      accent: '#22d3ee',
+      background: 'linear-gradient(rgba(34,211,238,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(34,211,238,.045) 1px, transparent 1px), radial-gradient(ellipse at 75% 32%, rgba(6,182,212,.2), transparent 38%), radial-gradient(ellipse at 18% 78%, rgba(99,102,241,.14), transparent 35%)',
     },
     YANTRA: {
       Icon: Cpu,
-      accent: '#10f5a0',
-      background: 'linear-gradient(45deg, rgba(16,245,160,.045) 1px, transparent 1px), radial-gradient(ellipse at 74% 28%, rgba(16,185,129,.26), transparent 42%), radial-gradient(ellipse at 22% 76%, rgba(245,158,11,.18), transparent 42%)',
+      accent: '#34d399',
+      background: 'linear-gradient(45deg, rgba(52,211,153,.04) 1px, transparent 1px), radial-gradient(ellipse at 76% 28%, rgba(16,185,129,.2), transparent 35%), radial-gradient(ellipse at 22% 76%, rgba(251,191,36,.14), transparent 36%)',
     },
     DRISHTI: {
       Icon: Camera,
-      accent: '#f2a93b',
-      background: 'radial-gradient(ellipse at 76% 24%, rgba(242,169,59,.24), transparent 40%), radial-gradient(ellipse at 22% 72%, rgba(56,189,248,.18), transparent 42%), linear-gradient(135deg, rgba(15,23,42,.26), rgba(8,12,18,.4))',
+      accent: '#38bdf8',
+      background: 'radial-gradient(ellipse at 78% 24%, rgba(56,189,248,.2), transparent 34%), radial-gradient(ellipse at 25% 70%, rgba(251,191,36,.13), transparent 36%), linear-gradient(135deg, rgba(15,23,42,.2), rgba(2,6,23,.35))',
     },
     DRISHYA: {
       Icon: Clapperboard,
       accent: '#fb923c',
-      background: 'linear-gradient(90deg, rgba(251,146,60,.045) 1px, transparent 1px), radial-gradient(ellipse at 18% 30%, rgba(15,76,92,.36), transparent 44%), radial-gradient(ellipse at 78% 74%, rgba(234,88,12,.26), transparent 44%)',
+      background: 'linear-gradient(90deg, rgba(251,146,60,.045) 1px, transparent 1px), radial-gradient(ellipse at 70% 24%, rgba(249,115,22,.19), transparent 36%), radial-gradient(ellipse at 25% 78%, rgba(190,24,93,.14), transparent 36%)',
     },
   }[competition.id];
 
@@ -351,12 +316,12 @@ function AarambhIntro({ isOpen, onEnter }) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, scale: 1.04, transition: { duration: 0.55 } }}
-          className="aarambh-intro-overlay fixed inset-0 z-[70] flex h-[100dvh] w-full items-center justify-center overflow-hidden bg-[#06030a]/96 px-4 text-center backdrop-blur-xl sm:px-6"
+          className="fixed inset-0 z-[70] flex h-[100dvh] w-full items-center justify-center overflow-hidden bg-[#030712]/95 px-4 text-center backdrop-blur-xl sm:px-6"
         >
           <motion.div
             aria-hidden="true"
-            className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_72%,rgba(234,88,12,0.28),transparent_42%),radial-gradient(ellipse_at_50%_26%,rgba(183,28,4,0.22),transparent_45%)]"
-            animate={reduceMotion ? undefined : { opacity: [0.55, 1, 0.6] }}
+            className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_70%,rgba(249,115,22,0.18),transparent_38%),radial-gradient(ellipse_at_50%_30%,rgba(34,211,238,0.14),transparent_42%)]"
+            animate={reduceMotion ? undefined : { opacity: [0.5, 1, 0.55] }}
             transition={{ duration: 2.1, repeat: Infinity, ease: 'easeInOut' }}
           />
           <div className="absolute inset-x-0 top-1/2 h-px bg-gradient-to-r from-transparent via-orange-200/80 to-transparent shadow-[0_0_35px_rgba(251,146,60,.9)]" />
@@ -364,7 +329,7 @@ function AarambhIntro({ isOpen, onEnter }) {
             <motion.span
               key={ember}
               aria-hidden="true"
-              className="absolute bottom-[12%] h-1.5 w-1.5 rounded-full bg-amber-200 shadow-[0_0_16px_rgba(251,191,36,.95)]"
+              className="absolute bottom-[15%] h-1.5 w-1.5 rounded-full bg-amber-200 shadow-[0_0_16px_rgba(251,191,36,.95)]"
               style={{ left: `${8 + ((ember * 37) % 84)}%` }}
               animate={reduceMotion ? undefined : { y: [0, '-75vh'], opacity: [0, 1, 0], scale: [0.5, 1.2, 0.4] }}
               transition={{ duration: 1.8 + (ember % 4) * 0.35, delay: ember * 0.08, repeat: Infinity, ease: 'easeOut' }}
@@ -379,22 +344,22 @@ function AarambhIntro({ isOpen, onEnter }) {
             <motion.div
               animate={reduceMotion ? undefined : { y: [0, -8, 0], scale: [0.94, 1.06, 0.94] }}
               transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
-              className="mb-4 text-orange-300 drop-shadow-[0_0_38px_rgba(251,146,60,.85)] sm:mb-5"
+              className="mb-5 text-orange-300 drop-shadow-[0_0_38px_rgba(251,146,60,.85)]"
             >
               <Flame className="h-14 w-14 sm:h-20 sm:w-20" strokeWidth={1.1} />
             </motion.div>
-            <p className="font-mono text-[10px] font-semibold tracking-[0.34em] text-orange-100/80 uppercase sm:text-xs sm:tracking-[0.42em]">ACES presents</p>
+            <p className="font-mono text-[10px] font-semibold tracking-[0.34em] text-cyan-100/75 uppercase sm:text-xs sm:tracking-[0.42em]">ACES presents</p>
             <h2
               className="mt-3 max-w-full whitespace-nowrap font-[family-name:var(--font-display)] leading-none font-extrabold tracking-[0.05em] text-white sm:tracking-[0.1em]"
               style={{ fontSize: 'clamp(1.85rem, 9.2vw, 6rem)' }}
             >
               AARAMBH
             </h2>
-            <p className="mt-4 font-[family-name:var(--font-serif-accent)] text-lg italic tracking-wide text-amber-100 sm:text-2xl">Where ideas ignite</p>
+            <p className="mt-4 font-[family-name:var(--font-serif-accent)] text-xl italic tracking-wide text-amber-100 sm:text-2xl">Where ideas ignite</p>
             <button
               type="button"
               onClick={onEnter}
-              className="mt-8 rounded-full border border-orange-200/45 bg-gradient-to-r from-orange-500/25 to-red-600/25 px-6 py-3 font-mono text-[10px] font-bold tracking-[0.2em] text-amber-50 uppercase transition hover:border-orange-200/75 hover:from-orange-500/40 hover:to-red-600/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-200 sm:mt-9"
+              className="mt-9 rounded-full border border-amber-200/40 bg-amber-300/10 px-6 py-3 font-mono text-[10px] font-bold tracking-[0.2em] text-amber-50 uppercase transition hover:bg-amber-300/20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-200"
             >
               Enter the festival
             </button>
@@ -519,52 +484,47 @@ function DiscoStageHeader({ event }) {
 
 function AarambhStageHeader({ event }) {
   return (
-    <div
-      className="aarambh-stage relative overflow-hidden rounded-3xl border border-orange-400/40 p-6 sm:p-12"
-      style={{
-        background: 'linear-gradient(145deg, #2b0704 0%, #631105 42%, #18080b 100%)',
-      }}
-    >
+    <div className="aarambh-stage relative overflow-hidden rounded-3xl border border-cyan-400/35 bg-[#040b1d] p-8 sm:p-12">
       <div
         className="pointer-events-none absolute inset-0 opacity-20"
         style={{
           backgroundImage:
-            'linear-gradient(to right, rgba(251,146,60,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(251,146,60,0.18) 1px, transparent 1px)',
+            'linear-gradient(to right, rgba(34,211,238,0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(34,211,238,0.16) 1px, transparent 1px)',
           backgroundSize: '40px 40px',
         }}
       />
-      <div className="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-orange-500/25 blur-3xl" />
-      <div className="pointer-events-none absolute bottom-0 left-0 h-64 w-64 rounded-full bg-red-600/20 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute top-8 right-8 hidden items-center gap-3 rounded-full border border-orange-300/25 bg-black/30 px-4 py-2 text-orange-100/90 shadow-[0_0_55px_rgba(249,115,22,0.25)] sm:flex">
+      <div className="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-cyan-400/20 blur-3xl" />
+      <div className="pointer-events-none absolute bottom-0 left-0 h-64 w-64 rounded-full bg-indigo-500/20 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute top-8 right-8 hidden items-center gap-3 rounded-full border border-orange-300/20 bg-orange-950/25 px-4 py-2 text-orange-100/80 shadow-[0_0_55px_rgba(249,115,22,0.22)] sm:flex">
         <Flame className="h-7 w-7 animate-pulse text-orange-300 drop-shadow-[0_0_18px_rgba(251,146,60,0.95)]" />
         <span className="font-mono text-[10px] font-bold tracking-[0.18em] uppercase">The ignition begins</span>
       </div>
 
       <div className="relative z-10">
-        <div className="inline-flex items-center gap-2 rounded-full border border-orange-300/45 bg-black/30 px-4 py-1.5 font-mono text-[10px] font-bold tracking-[0.18em] text-orange-100 uppercase sm:text-xs sm:tracking-[0.22em]">
-          <Sparkles className="h-4 w-4 text-orange-300" />
+        <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/40 bg-cyan-500/15 px-4 py-1.5 font-mono text-xs font-bold tracking-[0.22em] text-cyan-200 uppercase">
+          <Sparkles className="h-4 w-4 text-cyan-300" />
           ACES Annual Mega Festival · 7 Flagship Arenas
         </div>
         <h1
-          className="event-display mt-5 max-w-full leading-[0.96] break-words text-white"
+          className="event-display mt-5 max-w-full leading-[0.95] break-words text-white"
           style={{ fontSize: 'clamp(2.35rem, 10vw, 4.5rem)' }}
         >
           {event.title}
         </h1>
-        <p className="mt-3 font-[family-name:var(--font-event-display)] text-xl italic text-orange-100 sm:text-3xl">
+        <p className="mt-3 font-[family-name:var(--font-event-display)] text-2xl italic text-cyan-100 sm:text-3xl">
           &ldquo;{event.tagline}&rdquo;
         </p>
-        <p className="mt-4 max-w-3xl text-sm leading-relaxed text-orange-50/85 sm:text-base">
+        <p className="mt-4 max-w-3xl text-sm leading-relaxed text-slate-300 sm:text-base">
           {event.description}
         </p>
 
-        <div className="mt-6 flex flex-wrap gap-3 text-xs font-medium text-orange-50 sm:gap-4">
-          <span className="inline-flex items-center gap-2 rounded-xl border border-amber-300/35 bg-black/40 px-4 py-2 text-amber-100">
+        <div className="mt-6 flex flex-wrap gap-4 text-xs font-medium text-slate-200">
+          <span className="inline-flex items-center gap-2 rounded-xl border border-amber-400/30 bg-black/40 px-4 py-2 text-amber-100">
             <Sparkles className="h-4 w-4 text-amber-300" />
             Coming Soon
           </span>
-          <span className="inline-flex items-center gap-2 rounded-xl border border-orange-300/30 bg-black/40 px-4 py-2">
-            <MapPin className="h-4 w-4 text-orange-300" />
+          <span className="inline-flex items-center gap-2 rounded-xl border border-indigo-400/30 bg-black/40 px-4 py-2">
+            <MapPin className="h-4 w-4 text-indigo-300" />
             {event.venue}
           </span>
         </div>
@@ -582,45 +542,36 @@ function CompetitionStageHeader({ competition, onBack, onRegister }) {
       initial={{ opacity: 0, y: 24, scale: 0.985 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.6, ease: 'easeOut' }}
-      className="aarambh-comp-stage relative isolate overflow-hidden rounded-[2rem] border p-5 shadow-[0_30px_100px_rgba(0,0,0,.52)] backdrop-blur-xl sm:p-10 lg:p-14"
-      style={{
-        borderColor: `${competition.accent}70`,
-        background: competition.stageBg || '#050b18',
-      }}
+      className="relative isolate overflow-hidden rounded-[2rem] border bg-[#050b18]/90 p-6 shadow-[0_30px_100px_rgba(0,0,0,.46)] backdrop-blur-xl sm:p-10 lg:p-14"
+      style={{ borderColor: `${competition.accent}66` }}
     >
-      <div className="pointer-events-none absolute inset-0 opacity-70" style={{ background: `radial-gradient(ellipse at 78% 36%, ${competition.accent}30, transparent 48%)` }} />
-      {competition.id === 'KURUKSHETRA' && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -inset-y-10 left-[44%] w-28 -rotate-[24deg] bg-gradient-to-r from-transparent via-[#ef233c]/25 to-transparent blur-md"
-        />
-      )}
-      <div className="pointer-events-none absolute inset-0 opacity-20" style={{ backgroundImage: `linear-gradient(${competition.accent}18 1px, transparent 1px), linear-gradient(90deg, ${competition.accent}18 1px, transparent 1px)`, backgroundSize: '54px 54px', maskImage: 'linear-gradient(to right, transparent, black)' }} />
+      <div className="pointer-events-none absolute inset-0 opacity-80" style={{ background: `radial-gradient(ellipse at 76% 40%, ${competition.accent}24, transparent 42%), linear-gradient(125deg, ${competition.accent}0c, transparent 55%)` }} />
+      <div className="pointer-events-none absolute inset-0 opacity-20" style={{ backgroundImage: `linear-gradient(${competition.accent}12 1px, transparent 1px), linear-gradient(90deg, ${competition.accent}12 1px, transparent 1px)`, backgroundSize: '54px 54px', maskImage: 'linear-gradient(to right, transparent, black)' }} />
       <div className="relative z-10 grid items-center gap-8 lg:grid-cols-[1.25fr_.75fr] lg:gap-12">
-        <div className="min-w-0">
+        <div>
           <button
             type="button"
             onClick={onBack}
-            className="mb-6 inline-flex items-center gap-2 rounded-xl border border-white/20 bg-black/30 px-4 py-2.5 text-xs font-semibold text-white/90 transition hover:border-white/50 hover:bg-white/10 hover:text-white cursor-pointer sm:mb-8"
+            className="mb-8 inline-flex items-center gap-2 rounded-xl border border-white/15 bg-black/25 px-4 py-2.5 text-xs font-semibold text-slate-200 transition hover:border-white/40 hover:bg-white/10 hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" /> All AARAMBH arenas
           </button>
           <div className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-[10px] font-bold tracking-[0.14em] uppercase ${competition.badge}`}>
-            <Icon className="h-4 w-4 shrink-0" /> {competition.subtitle}
+            <Icon className="h-4 w-4" /> {competition.subtitle}
           </div>
           <h1
-            className="event-display mt-5 max-w-full leading-[.94] break-words text-white"
+            className="event-display mt-5 max-w-full leading-[.92] break-words text-white"
             style={{ fontSize: 'clamp(2.2rem, 9vw, 5.5rem)' }}
           >
             {competition.title}
           </h1>
-          <p className="mt-5 max-w-3xl text-sm leading-7 text-white/90 sm:text-lg sm:leading-8">{competition.description}</p>
+          <p className="mt-5 max-w-3xl text-base leading-7 text-slate-200 sm:text-lg sm:leading-8">{competition.description}</p>
           <div className="mt-7 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl border border-white/15 bg-black/30 p-4 backdrop-blur-sm">
-              <div className="font-mono text-[10px] font-bold tracking-[.17em] text-white/70 uppercase">The experience</div>
-              <p className="mt-2 text-sm leading-relaxed text-white/95">{competition.details}</p>
+            <div className="rounded-2xl border border-white/10 bg-black/25 p-4">
+              <div className="font-mono text-[10px] font-bold tracking-[.17em] text-slate-400 uppercase">The experience</div>
+              <p className="mt-2 text-sm leading-relaxed text-slate-200">{competition.details}</p>
             </div>
-            <div className="rounded-2xl border bg-black/30 p-4 backdrop-blur-sm" style={{ borderColor: `${competition.accent}66` }}>
+            <div className="rounded-2xl border bg-black/25 p-4" style={{ borderColor: `${competition.accent}55` }}>
               <div className="font-mono text-[10px] font-bold tracking-[.17em] uppercase" style={{ color: competition.accent }}>Entry format</div>
               <p className="mt-2 text-sm font-semibold text-white">{competition.participation}</p>
             </div>
@@ -628,11 +579,8 @@ function CompetitionStageHeader({ competition, onBack, onRegister }) {
           <button
             type="button"
             onClick={onRegister}
-            className="mt-7 inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold shadow-[0_12px_30px_rgba(0,0,0,.32)] transition hover:-translate-y-0.5 hover:brightness-110 cursor-pointer"
-            style={{
-              background: competition.buttonGradient || `linear-gradient(100deg, ${competition.accent}, #f8fafc)`,
-              color: competition.buttonText || '#0f172a',
-            }}
+            className="mt-7 inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-slate-950 shadow-[0_0_30px_rgba(255,255,255,.12)] transition hover:-translate-y-0.5 hover:brightness-110"
+            style={{ background: `linear-gradient(100deg, ${competition.accent}, #f8fafc)` }}
           >
             Register for {competition.title} <Ticket className="h-4 w-4" />
           </button>
@@ -814,7 +762,7 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
       <button
         type="button"
         onClick={onBack}
-        className="aces-back-btn mb-6 inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/75 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-cyan-400/60 hover:text-cyan-200 cursor-pointer"
+        className="mb-6 inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/75 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-cyan-400/60 hover:text-cyan-200 cursor-pointer"
       >
         <ArrowLeft className="h-4 w-4" />
         Back to ACES Home
@@ -840,14 +788,14 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
         <div className="mt-12">
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <div>
-              <div className="font-mono text-xs font-bold tracking-[0.22em] text-orange-400 uppercase">
+              <div className="font-mono text-xs font-bold tracking-[0.22em] text-cyan-300 uppercase">
                 7 Flagship Competitions
               </div>
-              <h2 className="aces-aarambh-heading mt-1 font-[family-name:var(--font-display)] text-2xl font-extrabold text-white sm:text-3xl">
+              <h2 className="mt-1 font-[family-name:var(--font-display)] text-2xl font-extrabold text-white sm:text-3xl">
                 Choose Your ACES AARAMBH Arena
               </h2>
             </div>
-            <span className="aces-aarambh-sub text-xs text-slate-400">
+            <span className="text-xs text-slate-400">
               Open a competition to read its brief and begin registration
             </span>
           </div>
@@ -871,42 +819,35 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
                   }}
                   role="button"
                   tabIndex={0}
-                  style={{
-                    background: comp.cardBg,
-                    borderColor: isSelected ? comp.accent : `${comp.accent}55`,
-                  }}
-                  className={`aarambh-comp-card glass-card-hover relative cursor-pointer overflow-hidden rounded-3xl border p-6 shadow-[0_20px_50px_rgba(0,0,0,0.38)] ${
-                    isSelected ? 'ring-2 ring-white/40' : ''
+                  className={`glass-panel glass-card-hover cursor-pointer rounded-3xl border bg-gradient-to-br ${comp.gradient} p-6 ${
+                    isSelected
+                      ? 'border-cyan-300 ring-2 ring-cyan-400/40'
+                      : comp.border
                   }`}
                 >
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -top-12 -right-12 h-36 w-36 rounded-full blur-2xl opacity-45"
-                    style={{ backgroundColor: comp.accent }}
-                  />
-                  <div className="relative z-10 flex items-center justify-between gap-2">
+                  <div className="flex items-center justify-between">
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[10px] font-bold uppercase ${comp.badge}`}
                     >
-                      <Icon className="h-3.5 w-3.5 shrink-0" />
+                      <Icon className="h-3.5 w-3.5" />
                       {comp.subtitle}
                     </span>
                     {isSelected && (
-                      <span className="font-mono text-[10px] font-bold text-white uppercase">
+                      <span className="font-mono text-[10px] font-bold text-cyan-300 uppercase">
                         Selected ✓
                       </span>
                     )}
                   </div>
-                  <h3 className="event-display relative z-10 mt-4 text-2xl break-words text-white sm:text-3xl">
+                  <h3 className="event-display mt-4 text-3xl text-white">
                     {comp.title}
                   </h3>
-                  <p className="relative z-10 mt-2 text-sm leading-relaxed text-white/85">
+                  <p className="mt-2 text-sm leading-relaxed text-slate-300">
                     Open the full competition brief, participation options, and registration.
                   </p>
-                  <div className="relative z-10 mt-4 border-t border-white/15 pt-3 font-mono text-[11px] text-white/85">
+                  <div className="mt-4 border-t border-white/10 pt-3 font-mono text-[11px] text-slate-300">
                     {comp.details}
                   </div>
-                  <div className="relative z-10 mt-3 rounded-xl border border-white/15 bg-black/30 px-3 py-2 text-xs font-semibold text-white">
+                  <div className="mt-3 rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-xs font-semibold text-cyan-100">
                     Participation: {comp.participation}
                   </div>
                 </motion.div>
@@ -954,11 +895,8 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
             />
           ) : (
             <form onSubmit={handleSubmit}>
-              <div
-                className="font-mono text-xs font-bold tracking-[0.2em] uppercase"
-                style={selectedCompetition ? { color: selectedCompetition.accent } : undefined}
-              >
-                {selectedCompetition ? 'In-Built Database Registration' : <span className="text-cyan-300">In-Built Database Registration</span>}
+              <div className="font-mono text-xs font-bold tracking-[0.2em] text-cyan-300 uppercase">
+                In-Built Database Registration
               </div>
               <h3 className="mt-1 font-[family-name:var(--font-display)] text-2xl font-bold text-white">
                 Register for {selectedCompetition ? selectedCompetition.title : event.title}
@@ -1058,25 +996,15 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
               </div>
 
               {visibleCustomFields.length > 0 && (
-                <div
-                  className="mt-4 space-y-3 rounded-2xl border p-4"
-                  style={selectedCompetition
-                    ? { borderColor: `${selectedCompetition.accent}3d`, backgroundColor: `${selectedCompetition.accent}12` }
-                    : { borderColor: 'rgba(34,211,238,0.2)', backgroundColor: 'rgba(8,51,68,0.2)' }}
-                >
+                <div className="mt-4 space-y-3 rounded-2xl border border-cyan-400/20 bg-cyan-950/20 p-4">
                   {visibleCustomFields.map((field) => {
                     const fieldOptions = field.name === 'entry_mode' && selectedCompetition
                       ? getEntryModes(selectedCompetition)
                       : field.options;
                     return (
                     <div key={field.name}>
-                      <label
-                        className="mb-1 block text-xs font-semibold"
-                        style={selectedCompetition ? { color: selectedCompetition.accent } : undefined}
-                      >
-                        <span className={selectedCompetition ? '' : 'text-cyan-200'}>
-                          {field.label} {field.required ? '*' : ''}
-                        </span>
+                      <label className="mb-1 block text-xs font-semibold text-cyan-200">
+                        {field.label} {field.required ? '*' : ''}
                       </label>
                       {field.type === 'select' ? (
                         <select
@@ -1141,17 +1069,10 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
                 <button
                   type="submit"
                   disabled={submitting}
-                  style={selectedCompetition ? {
-                    background: selectedCompetition.buttonGradient,
-                    color: selectedCompetition.buttonText || '#0f172a',
-                    boxShadow: `0 8px 28px ${selectedCompetition.accent}44`,
-                  } : undefined}
-                  className={`flex items-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold transition hover:scale-[1.01] disabled:opacity-60 cursor-pointer ${
-                    selectedCompetition
-                      ? ''
-                      : isDisco
-                        ? 'bg-gradient-to-r from-fuchsia-400 via-pink-300 to-cyan-300 text-slate-950 shadow-[0_0_24px_rgba(232,121,249,0.35)]'
-                        : 'bg-gradient-to-r from-cyan-300 via-sky-400 to-indigo-300 text-slate-950 shadow-[0_0_24px_rgba(34,211,238,0.35)]'
+                  className={`flex items-center gap-2 rounded-2xl bg-gradient-to-r px-6 py-3 text-sm font-bold text-slate-950 transition hover:scale-[1.01] disabled:opacity-60 cursor-pointer ${
+                    isDisco
+                      ? 'from-fuchsia-400 via-pink-300 to-cyan-300 shadow-[0_0_24px_rgba(232,121,249,0.35)]'
+                      : 'from-cyan-300 via-sky-400 to-indigo-300 shadow-[0_0_24px_rgba(34,211,238,0.35)]'
                   }`}
                 >
                   {submitting ? (

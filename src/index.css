@@ -19,7 +19,6 @@
   --scroll-accent-2: rgb(251, 191, 36);
   --scroll-accent-2-rgb: 251, 191, 36;
   --scroll-progress: 0;
-  --pass-notch-bg: #050814;
 }
 
 @layer base {
@@ -30,23 +29,12 @@
     color: #f1f5f9;
     scroll-behavior: smooth;
     overflow-x: clip;
-    transition: background-color 0.45s ease, color 0.35s ease;
+    transition: background-color 0.35s ease, color 0.35s ease;
   }
 
   body {
     overflow-x: clip;
     background-color: var(--scroll-bg-1);
-    transition: background-color 0.45s ease, color 0.35s ease;
-  }
-
-  html[data-theme="light"]:not([data-freshers-locked="true"]) {
-    color-scheme: light;
-    color: #0f172a;
-    --pass-notch-bg: #f4f7fb;
-  }
-
-  html[data-theme="light"]:not([data-freshers-locked="true"]) body {
-    color: #0f172a;
   }
 
   ::-webkit-scrollbar {
@@ -56,26 +44,24 @@
     background: var(--scroll-bg-1);
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(var(--scroll-accent-rgb), 0.38);
+    background: rgba(var(--scroll-accent-rgb), 0.36);
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(var(--scroll-accent-rgb), 0.68);
+    background: rgba(var(--scroll-accent-rgb), 0.62);
   }
 }
 
-/* Scroll-driven ambient color-changing gradient backdrop */
+/* Dark scroll-driven ambient color-changing gradient backdrop */
 .scroll-theme-backdrop {
   background:
     radial-gradient(ellipse 68% 55% at 12% 18%, rgba(var(--scroll-glow-a), 0.16), transparent 62%),
     radial-gradient(ellipse 62% 52% at 88% 72%, rgba(var(--scroll-glow-b), 0.15), transparent 62%),
     linear-gradient(160deg, var(--scroll-bg-1) 0%, var(--scroll-bg-2) 52%, var(--scroll-bg-3) 100%);
-  transition: opacity 0.45s ease;
 }
 
 .aces-scroll-themed {
   background-color: var(--scroll-bg-1);
-  transition: color 0.35s ease, background-color 0.45s ease;
 }
 
 .scroll-progress-bar {
@@ -86,7 +72,6 @@
   box-shadow: 0 0 12px rgba(var(--scroll-accent-rgb), 0.55);
 }
 
-/* Keep Hero transparent so the live scroll-gradient flows seamlessly through */
 .aces-scroll-themed .aces-hero {
   background: transparent;
 }
@@ -104,17 +89,7 @@
 .aces-scroll-themed .aces-footer {
   background: rgba(2, 6, 18, 0.58);
   backdrop-filter: blur(18px);
-  border-color: rgba(var(--scroll-accent-rgb), 0.22);
-}
-
-.theme-toggle-btn {
-  border-color: rgba(var(--scroll-accent-rgb), 0.32);
-  background: rgba(var(--scroll-accent-rgb), 0.08);
-}
-
-.theme-toggle-btn:hover {
-  border-color: rgba(var(--scroll-accent-rgb), 0.65);
-  background: rgba(var(--scroll-accent-rgb), 0.16);
+  border-color: rgba(var(--scroll-accent-rgb), 0.2);
 }
 
 @keyframes floatSlow {
@@ -199,20 +174,14 @@
 
 
 .glass-panel {
-  background: linear-gradient(145deg, rgba(12, 20, 42, 0.72), rgba(3, 8, 22, 0.86));
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(var(--scroll-accent-rgb), 0.22);
-  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
-}
-
-html[data-freshers-locked="true"] .glass-panel {
   background: linear-gradient(145deg, rgba(12, 20, 42, 0.76), rgba(3, 8, 22, 0.9));
+  backdrop-filter: blur(20px);
   border: 1px solid rgba(56, 189, 248, 0.16);
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .registration-panel {
-  background: linear-gradient(145deg, rgba(5, 11, 26, 0.96), rgba(2, 6, 17, 0.98));
+  background: linear-gradient(145deg, rgba(5, 11, 26, 0.98), rgba(2, 6, 17, 0.99));
   backdrop-filter: blur(24px);
   box-shadow: 0 28px 75px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
@@ -223,309 +192,10 @@ html[data-freshers-locked="true"] .glass-panel {
 
 .glass-card-hover:hover {
   transform: translateY(-5px);
-  border-color: rgba(var(--scroll-accent-rgb), 0.55);
-  box-shadow: 0 26px 64px rgba(var(--scroll-accent-rgb), 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  border-color: rgba(34, 211, 238, 0.45);
+  box-shadow: 0 26px 64px rgba(6, 182, 212, 0.18), inset 0 1px 0 rgba(165, 243, 252, 0.18);
 }
 
 .aces-logo-blend {
   mix-blend-mode: lighten;
-}
-
-/* =========================================================================
-   LIGHT THEME (scroll-driven gradient surface + crisp dark editorial ink)
-   Freshers' Party page is intentionally locked to its original dark theme.
-   ========================================================================= */
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .scroll-theme-backdrop {
-  background:
-    radial-gradient(ellipse 70% 56% at 10% 15%, rgba(var(--scroll-glow-a), 0.20), transparent 62%),
-    radial-gradient(ellipse 65% 54% at 90% 76%, rgba(var(--scroll-glow-b), 0.18), transparent 62%),
-    linear-gradient(160deg, var(--scroll-bg-1) 0%, var(--scroll-bg-2) 52%, var(--scroll-bg-3) 100%);
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-nav-pill {
-  background: rgba(255, 255, 255, 0.78) !important;
-  border-color: rgba(var(--scroll-accent-rgb), 0.26) !important;
-  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-nav-pill a,
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-nav-pill nav a {
-  color: #1e293b;
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-nav-pill nav a:hover {
-  color: var(--scroll-accent);
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-nav-pill .text-cyan-300 {
-  color: var(--scroll-accent);
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-nav-pill .text-slate-400 {
-  color: #475569;
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-nav-pill button.bg-cyan-950\/40,
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-mobile-menu-btn {
-  background: rgba(var(--scroll-accent-rgb), 0.1) !important;
-  border-color: rgba(var(--scroll-accent-rgb), 0.28) !important;
-  color: #0f172a !important;
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-nav-pill button.bg-cyan-950\/40 svg {
-  color: var(--scroll-accent) !important;
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .theme-toggle-btn {
-  background: rgba(var(--scroll-accent-rgb), 0.1);
-  border-color: rgba(var(--scroll-accent-rgb), 0.3);
-  color: #1e293b;
-}
-
-/* Light glass & panel surfaces */
-html[data-theme="light"]:not([data-freshers-locked="true"]) .glass-panel {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.86), rgba(248, 250, 252, 0.78));
-  border-color: rgba(var(--scroll-accent-rgb), 0.24);
-  box-shadow: 0 20px 46px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92);
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .registration-panel {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(248, 250, 252, 0.92));
-  border-color: rgba(var(--scroll-accent-rgb), 0.3);
-  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-scroll-themed .aces-footer {
-  background: rgba(255, 255, 255, 0.72);
-  border-color: rgba(var(--scroll-accent-rgb), 0.24);
-}
-
-/* Light mode typography & accents on main sections */
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-hero-title {
-  color: #0f172a;
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-hero .text-amber-200,
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-hero .text-amber-100 {
-  color: var(--scroll-accent);
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-hero .text-slate-300,
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-hero .text-slate-100 {
-  color: #334155;
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-hero .text-slate-400,
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-hero .text-slate-500 {
-  color: #475569;
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-hero .text-white:not(.aces-hero-photo-keep *) {
-  color: #0f172a;
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-hero .border-white\/10,
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-hero .border-white\/20 {
-  border-color: rgba(15, 23, 42, 0.14);
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-hero button.border-white\/20 {
-  background: rgba(255, 255, 255, 0.72);
-  color: #0f172a;
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-hero-media {
-  background: rgba(255, 255, 255, 0.88);
-  border-color: rgba(var(--scroll-accent-rgb), 0.24);
-  box-shadow: 0 28px 65px rgba(15, 23, 42, 0.12);
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-hero-media .grid button {
-  border-color: rgba(15, 23, 42, 0.1);
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-hero-media .grid button:hover {
-  background: rgba(var(--scroll-accent-rgb), 0.08);
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-hero-media .grid .text-white {
-  color: #0f172a;
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-hero-media .grid .text-amber-200 {
-  color: var(--scroll-accent);
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-hero-quick {
-  background: rgba(248, 250, 252, 0.9);
-  border-color: rgba(15, 23, 42, 0.1);
-  color: #334155;
-}
-
-/* Keep overlaid hero photo text crisp white */
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-hero-media > div:first-child h2,
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-hero-media > div:first-child .text-white\/90 {
-  color: #ffffff !important;
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-hero-media > div:first-child .text-amber-200 {
-  color: #fde68a !important;
-}
-
-/* Sections: Events, Gallery header, Representatives, Footer */
-html[data-theme="light"]:not([data-freshers-locked="true"]) #events h2,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #events h3,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #events .text-white,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #gallery h2,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #representatives h2,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #representatives h3,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #representatives h4,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #representatives .text-white,
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-footer .text-slate-300 {
-  color: #0f172a;
-}
-
-/* Preserve white text inside gallery photo overlay cards */
-html[data-theme="light"]:not([data-freshers-locked="true"]) #gallery .group.glass-panel h3,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #gallery .group.glass-panel .text-white,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #gallery .group.glass-panel .text-slate-200\/90 {
-  color: #f8fafc !important;
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) #events .text-slate-200,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #events .text-slate-300,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #events .text-slate-300\/95,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #gallery > div > div:first-child .text-slate-400,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #representatives .text-slate-300,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #representatives .text-slate-400,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #representatives .text-slate-500,
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-footer .text-slate-400,
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-footer .text-slate-500 {
-  color: #334155;
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) #events .text-slate-400 {
-  color: #475569;
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) #events .bg-slate-950\/65,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #events .bg-slate-900\/80,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #gallery .bg-slate-900\/70,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #gallery .bg-slate-950\/60,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #representatives .bg-slate-900\/70,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #representatives .bg-slate-950\/65 {
-  background: rgba(255, 255, 255, 0.78);
-  border-color: rgba(15, 23, 42, 0.14);
-  color: #1e293b;
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) #events .text-cyan-300,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #events .text-cyan-200,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #gallery > div > div:first-child .text-cyan-300,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #gallery .text-cyan-200,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #representatives .text-cyan-300,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #representatives .text-cyan-200,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #representatives .text-cyan-200\/80,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #representatives .text-cyan-300\/90,
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-footer .text-cyan-300 {
-  color: var(--scroll-accent);
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) #events .bg-cyan-950\/30,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #events .bg-cyan-500\/15,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #representatives .bg-cyan-500\/10,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #gallery .bg-cyan-500\/15 {
-  background: rgba(var(--scroll-accent-rgb), 0.12);
-  border-color: rgba(var(--scroll-accent-rgb), 0.34);
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) #events .text-fuchsia-300,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #events .text-fuchsia-200,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #representatives .text-fuchsia-300 {
-  color: #a21caf;
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) #events .bg-fuchsia-500\/15,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #representatives .bg-fuchsia-500\/10 {
-  background: rgba(192, 38, 211, 0.1);
-  border-color: rgba(192, 38, 211, 0.32);
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) #events .text-amber-200,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #events .text-amber-300 {
-  color: #b45309;
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) #events .border-slate-800\/80,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #representatives .border-slate-800\/80,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #representatives .border-slate-800\/90 {
-  border-color: rgba(15, 23, 42, 0.12);
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .registration-panel h2,
-html[data-theme="light"]:not([data-freshers-locked="true"]) .registration-panel label,
-html[data-theme="light"]:not([data-freshers-locked="true"]) .registration-panel h3:not([data-pass-card="true"] *),
-html[data-theme="light"]:not([data-freshers-locked="true"]) .registration-panel .text-white:not([data-pass-card="true"] *) {
-  color: #0f172a;
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .registration-panel [data-pass-card="true"] .text-white,
-html[data-theme="light"]:not([data-freshers-locked="true"]) .registration-panel [data-pass-card="true"] h3 {
-  color: #ffffff !important;
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .registration-panel .text-slate-300:not([data-pass-card="true"] *),
-html[data-theme="light"]:not([data-freshers-locked="true"]) .registration-panel .text-slate-400:not([data-pass-card="true"] *) {
-  color: #475569;
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .registration-panel input,
-html[data-theme="light"]:not([data-freshers-locked="true"]) .registration-panel select {
-  background: rgba(255, 255, 255, 0.96);
-  border-color: rgba(15, 23, 42, 0.18);
-  color: #0f172a;
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-back-btn {
-  background: rgba(255, 255, 255, 0.85);
-  border-color: rgba(15, 23, 42, 0.16);
-  color: #0f172a;
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-aarambh-heading {
-  color: #0f172a;
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aces-aarambh-sub {
-  color: #334155;
-}
-
-/* Preserve rich dark cinema surfaces inside AARAMBH stage headers & cards even in light mode */
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aarambh-stage,
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aarambh-comp-stage,
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aarambh-comp-card {
-  color: #f8fafc;
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aarambh-comp-card h3,
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aarambh-comp-stage h1,
-html[data-theme="light"]:not([data-freshers-locked="true"]) .aarambh-stage h1 {
-  color: #ffffff;
-}
-
-/* Representative profile modal text in light mode */
-html[data-theme="light"]:not([data-freshers-locked="true"]) #representatives [role="dialog"] {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.97), rgba(248, 250, 252, 0.96));
-  color: #0f172a;
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) #representatives [role="dialog"] blockquote,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #representatives [role="dialog"] .text-slate-100,
-html[data-theme="light"]:not([data-freshers-locked="true"]) #representatives [role="dialog"] .text-slate-300 {
-  color: #1e293b;
-}
-
-html[data-theme="light"]:not([data-freshers-locked="true"]) #representatives [role="dialog"] .text-amber-100\/90 {
-  color: var(--scroll-accent);
 }
