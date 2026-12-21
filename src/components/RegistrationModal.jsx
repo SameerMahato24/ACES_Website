@@ -42,6 +42,9 @@ export default function RegistrationModal({ isOpen, events, selectedEvent, onClo
   const [confirmed, setConfirmed] = useState(null);
 
   const activeEvent = events.find((e) => e.id === eventId) || selectedEvent || events[0];
+  const activeCustomFields = (activeEvent?.custom_fields || []).filter(
+    (field) => !(activeEvent?.id === 'aces-freshers-party' && field.name === 'refreshment_preference')
+  );
   const selectedCompetition = activeEvent?.id === 'aces-aarambh'
     ? extraDetails.competition?.split(' ')[0]
     : '';
@@ -70,7 +73,9 @@ export default function RegistrationModal({ isOpen, events, selectedEvent, onClo
       if (target) {
         setEventId(target.id);
         const defaults = {};
-        (target.custom_fields || []).forEach((f) => {
+        (target.custom_fields || [])
+          .filter((f) => !(target.id === 'aces-freshers-party' && f.name === 'refreshment_preference'))
+          .forEach((f) => {
           if (f.type === 'select' && f.options?.length) {
             defaults[f.name] = f.options[0];
           } else {
@@ -95,7 +100,9 @@ export default function RegistrationModal({ isOpen, events, selectedEvent, onClo
       return;
     }
     const defaults = {};
-    (nextEv?.custom_fields || []).forEach((f) => {
+    (nextEv?.custom_fields || [])
+      .filter((f) => !(nextEv?.id === 'aces-freshers-party' && f.name === 'refreshment_preference'))
+      .forEach((f) => {
       defaults[f.name] = f.type === 'select' && f.options?.length ? f.options[0] : '';
     });
     if (nextEv?.id === 'aces-aarambh') defaults.competition = '';
@@ -308,13 +315,13 @@ export default function RegistrationModal({ isOpen, events, selectedEvent, onClo
                   </div>
 
                   {/* Dynamic Event-Specific Fields */}
-                  {activeEvent?.custom_fields?.length > 0 && (
+                  {activeCustomFields.length > 0 && (
                     <div className="rounded-2xl border border-sky-400/20 bg-sky-950/20 p-4">
                       <div className="mb-3 text-[11px] font-bold tracking-[0.18em] text-sky-300 uppercase">
                         {activeEvent.title} Preferences
                       </div>
                       <div className="space-y-3">
-                        {activeEvent.custom_fields.map((field) => {
+                        {activeCustomFields.map((field) => {
                           const fieldOptions = field.name === 'entry_mode' && selectedCompetition
                             ? getEntryModes(selectedCompetition)
                             : field.options;

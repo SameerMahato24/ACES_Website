@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Menu, X, Database, Sparkles } from 'lucide-react';
+import { Menu, X, Database, Sparkles, Sun, Moon } from 'lucide-react';
 
 const NAV_LINKS = [
   { label: 'Upcoming Events', href: '#events' },
@@ -8,6 +8,9 @@ const NAV_LINKS = [
 ];
 
 export default function Navbar({
+  theme = 'dark',
+  isFreshersLocked = false,
+  onToggleTheme,
   onOpenAdmin,
   onOpenRegister,
   onNavigateSection,
@@ -37,7 +40,7 @@ export default function Navbar({
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div
-          className={`flex items-center justify-between rounded-2xl px-4 py-2.5 transition-all duration-500 sm:px-6 ${
+          className={`aces-nav-pill flex items-center justify-between rounded-2xl px-4 py-2.5 transition-all duration-500 sm:px-6 ${
             scrolled
               ? 'glass-panel border-cyan-400/25 shadow-[0_12px_40px_rgba(0,0,0,0.65)]'
               : 'border border-white/10 bg-slate-950/45 backdrop-blur-md'
@@ -79,6 +82,21 @@ export default function Navbar({
           </nav>
 
           <div className="hidden items-center gap-2.5 md:flex">
+            {onToggleTheme && !isFreshersLocked && (
+              <button
+                type="button"
+                onClick={onToggleTheme}
+                aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                className="theme-toggle-btn flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-slate-200 transition hover:scale-105 cursor-pointer"
+              >
+                {theme === 'dark' ? (
+                  <Sun className="h-4 w-4 text-amber-300" />
+                ) : (
+                  <Moon className="h-4 w-4 text-indigo-700" />
+                )}
+              </button>
+            )}
             <button
               type="button"
               onClick={onOpenAdmin}
@@ -98,14 +116,30 @@ export default function Navbar({
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            className="rounded-xl border border-slate-800 bg-slate-900/80 p-2 text-slate-200 md:hidden cursor-pointer"
-            aria-label="Toggle Menu"
-          >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          <div className="flex items-center gap-2 md:hidden">
+            {onToggleTheme && !isFreshersLocked && (
+              <button
+                type="button"
+                onClick={onToggleTheme}
+                aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                className="theme-toggle-btn flex h-9 w-9 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/80 text-slate-200 cursor-pointer"
+              >
+                {theme === 'dark' ? (
+                  <Sun className="h-4 w-4 text-amber-300" />
+                ) : (
+                  <Moon className="h-4 w-4 text-indigo-700" />
+                )}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              className="aces-mobile-menu-btn rounded-xl border border-slate-800 bg-slate-900/80 p-2 text-slate-200 cursor-pointer"
+              aria-label="Toggle Menu"
+            >
+              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
         </div>
 
         {mobileOpen && (

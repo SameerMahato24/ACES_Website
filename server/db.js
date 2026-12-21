@@ -63,13 +63,6 @@ const SEED_EVENTS = [
         required: true,
       },
       {
-        name: 'refreshment_preference',
-        label: 'Refreshment Preference',
-        type: 'select',
-        options: ['Veg', 'Jain', 'No Preference'],
-        required: true,
-      },
-      {
         name: 'song_dedication',
         label: 'DJ Track Request or Talent Note (Optional)',
         type: 'text',

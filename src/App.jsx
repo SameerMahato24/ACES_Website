@@ -12,6 +12,7 @@ import RegistrationsAdminModal from './components/RegistrationsAdminModal';
 import RegistrationSuccessPage from './components/RegistrationSuccessPage';
 import VerifiedEPassPage from './components/VerifiedEPassPage';
 import Footer from './components/Footer';
+import { applyScrollThemeProgress } from './utils/scrollTheme';
 
 const aarambhIntroAudio = typeof Audio === 'undefined' ? null : new Audio('/audio/aarambh-intro.mp3');
 if (aarambhIntroAudio) aarambhIntroAudio.preload = 'auto';
@@ -46,6 +47,14 @@ export default function App() {
   const [adminModalOpen, setAdminModalOpen] = useState(false);
   const [registrationSuccess, setRegistrationSuccess] = useState(null);
   const [epassView, setEpassView] = useState(initialEPass);
+  const [theme, setTheme] = useState(() => {
+    if (typeof window === 'undefined') return 'dark';
+    try {
+      return window.localStorage.getItem('aces-theme') === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
 
   const fetchEvents = useCallback(async () => {
     try {
@@ -77,6 +86,57 @@ export default function App() {
     () => events.find((e) => e.id === activeEventPageId) || null,
     [events, activeEventPageId]
   );
+
+  const isFreshersLocked = activeEventPage?.id === 'aces-freshers-party' && !registrationSuccess && !epassView;
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const effectiveTheme = isFreshersLocked ? 'dark' : theme;
+    root.setAttribute('data-theme', theme);
+    if (isFreshersLocked) {
+      root.setAttribute('data-freshers-locked', 'true');
+    } else {
+      root.removeAttribute('data-freshers-locked');
+    }
+    root.classList.toggle('dark', effectiveTheme === 'dark');
+    try {
+      window.localStorage.setItem('aces-theme', theme);
+    } catch {
+      // ignore storage quota / privacy restrictions
+    }
+  }, [theme, isFreshersLocked]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    let rafId = 0;
+
+    const updateProgress = () => {
+      rafId = 0;
+      if (isFreshersLocked) return;
+      const doc = document.documentElement;
+      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      applyScrollThemeProgress(theme, progress);
+    };
+
+    const onScrollOrResize = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateProgress);
+    };
+
+    updateProgress();
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [theme, isFreshersLocked, activeEventPageId, registrationSuccess, epassView]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
 
   const clearEPassQuery = () => {
     if (typeof window !== 'undefined' && window.location.search.includes('epass=')) {
@@ -146,11 +206,24 @@ export default function App() {
   };
 
   return (
-    <div className="aces-site relative min-h-screen bg-[#020614] text-slate-100">
+    <div
+      className={`aces-site relative min-h-screen overflow-x-clip ${
+        isFreshersLocked ? 'bg-[#020614] text-slate-100' : 'aces-scroll-themed'
+      }`}
+    >
+      {!isFreshersLocked && (
+        <>
+          <div aria-hidden="true" className="scroll-theme-backdrop pointer-events-none fixed inset-0 z-0" />
+          <div aria-hidden="true" className="scroll-progress-bar pointer-events-none fixed top-0 left-0 right-0 z-[60]" />
+        </>
+      )}
       <CircuitCanvas />
       <IntroOverlay show={showIntro} onFinish={() => setShowIntro(false)} />
 
       <Navbar
+        theme={theme}
+        isFreshersLocked={isFreshersLocked}
+        onToggleTheme={toggleTheme}
         onOpenAdmin={() => setAdminModalOpen(true)}
         onOpenRegister={() => openQuickRegister(activeEventPage || events[0])}
         onNavigateSection={handleNavigateSection}

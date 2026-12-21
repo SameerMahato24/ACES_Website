@@ -188,17 +188,26 @@ export function createApiRouter({
     try {
       const rows = await getEventsWithCounts(database);
 
-      const events = rows.map(({ registered_count, ...event }) =>
-        event.id === 'aces-aarambh'
-          ? {
+      const events = rows.map(({ registered_count, ...event }) => {
+        if (event.id === 'aces-aarambh') {
+          return {
             ...event,
             date_label: 'Coming Soon',
             event_iso: '',
             time_label: 'Coming Soon',
             status: 'Coming Soon',
-          }
-          : event
-      );
+          };
+        }
+        if (event.id === 'aces-freshers-party' && Array.isArray(event.custom_fields)) {
+          return {
+            ...event,
+            custom_fields: event.custom_fields.filter(
+              (field) => field?.name !== 'refreshment_preference'
+            ),
+          };
+        }
+        return event;
+      });
 
       return res.json({ events });
     } catch (err) {
@@ -257,6 +266,10 @@ export function createApiRouter({
             !Array.isArray(extraDetails)
             ? { ...extraDetails }
             : {};
+
+        if (eventId === 'aces-freshers-party') {
+          delete details.refreshment_preference;
+        }
 
         // DATABASE TRANSACTION
         const { saved, event } = await withAuthorizedTransaction(
