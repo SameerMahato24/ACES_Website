@@ -1,6 +1,10 @@
 
 import express from 'express';
-import { pool, getEventsWithCounts, withAuthorizedTransaction } from './db.js';
+import {
+  pool,
+  getEventsWithCounts,
+  withAuthorizedTransaction,
+} from './db.js';
 
 import {
   clearAdminCookie,
@@ -29,17 +33,44 @@ import {
   sendRegistrationPassEmail,
 } from './emailService.js';
 
-function getRequestOrigin(req) {
-  if (process.env.PUBLIC_APP_URL?.trim()) {
-    return process.env.PUBLIC_APP_URL.trim().replace(/\/+$/, '');
+function getRequestOrigin(req, env) {
+  if (env?.PUBLIC_APP_URL?.trim()) {
+    return env.PUBLIC_APP_URL.trim().replace(/\/+$/, '');
   }
-  const proto = String(req.headers['x-forwarded-proto'] || req.protocol || 'http').split(',')[0].trim();
+
+  const proto = String(
+    req.headers['x-forwarded-proto'] || req.protocol || 'http'
+  ).split(',')[0].trim();
+
   const host = req.get('host');
+
   return host ? `${proto}://${host}` : '';
 }
 
-export function createApiRouter() {
+/**
+ * database:
+ *   Node: defaults to the existing PostgreSQL pool.
+ *   Cloudflare: pass a connected pg Client using Hyperdrive.
+ *
+ * env:
+ *   Runtime environment configuration.
+ *
+ * executionContext:
+ *   Cloudflare execution context, used for background tasks.
+ */
+export function createApiRouter({
+  database = pool,
+  env = process.env,
+  executionContext = null,
+} = {}) {
   const router = express.Router();
+
+  // IMPORTANT: Attach the runtime environment BEFORE authentication
+  // middleware and route handlers execute.
+  router.use((req, _res, next) => {
+    req.runtimeEnv = env;
+    next();
+  });
 
   router.use(express.json({ limit: '64kb' }));
 
@@ -54,18 +85,20 @@ export function createApiRouter() {
   const adminLoginLimiter = createRateLimiter({
     windowMs: 15 * 60 * 1000,
     max: 15,
-    message: 'Too many sign-in attempts. Please wait a few minutes and try again.',
+    message:
+      'Too many sign-in attempts. Please wait a few minutes and try again.',
   });
 
   const registrationLimiter = createRateLimiter({
     windowMs: 15 * 60 * 1000,
     max: 25,
-    message: 'Too many registration requests from this network. Please try again shortly.',
+    message:
+      'Too many registration requests from this network. Please try again shortly.',
   });
 
   // PORTAL PARTICIPANT SESSION
   router.post('/auth/session', (req, res) => {
-    if (!isAllowedOrigin(req)) {
+    if (!isAllowedOrigin(req, env)) {
       return res.status(403).json({
         error: 'Cross-origin session request rejected.',
       });
@@ -73,7 +106,7 @@ export function createApiRouter() {
 
     res.set('Cache-Control', 'no-store');
 
-    const session = issuePortalSession(res, req);
+    const session = issuePortalSession(res, req, env);
 
     return res.json({
       authenticated: true,
@@ -86,11 +119,11 @@ export function createApiRouter() {
   const handleAdminSessionCheck = (req, res) => {
     res.set('Cache-Control', 'no-store');
 
-    const claims = getAdminAuth(req);
+    const claims = getAdminAuth(req, env);
 
     return res.json({
       authenticated: Boolean(claims),
-      configured: Boolean(getAdminSecret()),
+      configured: Boolean(getAdminSecret(env)),
     });
   };
 
@@ -101,11 +134,12 @@ export function createApiRouter() {
   const handleAdminLogin = (req, res) => {
     res.set('Cache-Control', 'no-store');
 
-    const adminSecret = getAdminSecret();
+    const adminSecret = getAdminSecret(env);
 
     if (!adminSecret) {
       return res.status(503).json({
-        error: 'Admin access is not configured. Set ACES_ADMIN_TOKEN in environment variables.',
+        error:
+          'Admin access is not configured. Set ACES_ADMIN_TOKEN in environment variables.',
       });
     }
 
@@ -115,7 +149,7 @@ export function createApiRouter() {
       });
     }
 
-    issueAdminCookie(res, req);
+    issueAdminCookie(res, req, env);
 
     return res.json({
       authenticated: true,
@@ -152,9 +186,9 @@ export function createApiRouter() {
   // GET EVENTS
   router.get('/events', async (_req, res) => {
     try {
-      const rows = await getEventsWithCounts();
+      const rows = await getEventsWithCounts(database);
 
-      const events = rows.map(({ registered_count, ...event }) => (
+      const events = rows.map(({ registered_count, ...event }) =>
         event.id === 'aces-aarambh'
           ? {
             ...event,
@@ -164,7 +198,7 @@ export function createApiRouter() {
             status: 'Coming Soon',
           }
           : event
-      ));
+      );
 
       return res.json({ events });
     } catch (err) {
@@ -177,7 +211,6 @@ export function createApiRouter() {
   });
 
   // CREATE REGISTRATION
-  // Protected by portal/admin JWT session + CSRF
   router.post(
     '/registrations',
     requireRegistrationAuth,
@@ -195,7 +228,6 @@ export function createApiRouter() {
           extraDetails = {},
         } = req.body || {};
 
-        // REQUIRED FIELD VALIDATION
         if (
           !eventId ||
           !fullName?.trim() ||
@@ -206,7 +238,8 @@ export function createApiRouter() {
           !yearOfStudy?.trim()
         ) {
           return res.status(400).json({
-            error: 'Please fill in all required student and contact fields.',
+            error:
+              'Please fill in all required student and contact fields.',
           });
         }
 
@@ -248,9 +281,9 @@ export function createApiRouter() {
               const mode = String(details.entry_mode || '');
 
               const competitionOptions =
-                (targetEvent.custom_fields || [])
-                  .find((field) => field.name === 'competition')
-                  ?.options || [];
+                (targetEvent.custom_fields || []).find(
+                  (field) => field.name === 'competition'
+                )?.options || [];
 
               if (!competitionOptions.includes(competition)) {
                 const err = new Error(
@@ -298,8 +331,12 @@ export function createApiRouter() {
                 number += 1
               ) {
                 if (
-                  !String(details[`participant_${number}_name`] || '').trim() ||
-                  !String(details[`participant_${number}_roll_number`] || '').trim()
+                  !String(
+                    details[`participant_${number}_name`] || ''
+                  ).trim() ||
+                  !String(
+                    details[`participant_${number}_roll_number`] || ''
+                  ).trim()
                 ) {
                   const err = new Error(
                     `Enter a name and roll number for participant ${number}.`
@@ -368,7 +405,8 @@ export function createApiRouter() {
             const passSignature = signPassVerificationCode(
               passNumber,
               competitionKey,
-              emailNorm
+              emailNorm,
+              env
             );
 
             // SAVE REGISTRATION
@@ -417,19 +455,27 @@ export function createApiRouter() {
               saved: insertResult.rows[0],
               event: targetEvent,
             };
-          }
+          },
+          database
         );
 
-        // GENERATE PASS ARTIFACTS (includes Google Lens E-Pass URL in QR code)
-        const appOrigin = getRequestOrigin(req);
-        const artifacts = await generatePassArtifacts(saved, event, appOrigin);
+        // GENERATE PASS ARTIFACTS
+        const appOrigin = getRequestOrigin(req, env);
+
+        const artifacts = await generatePassArtifacts(
+          saved,
+          event,
+          appOrigin,
+          env
+        );
 
         const passToken = issuePassDownloadToken(
           saved.pass_number,
-          saved.id
+          saved.id,
+          env
         );
 
-        // RETURN REGISTRATION SUCCESS IMMEDIATELY
+        // RETURN REGISTRATION SUCCESS
         res.set('Cache-Control', 'no-store');
 
         res.status(201).json({
@@ -468,16 +514,17 @@ export function createApiRouter() {
         });
 
         // BACKGROUND EMAIL DELIVERY
-        // Do not await this task in the registration request.
-        void (async () => {
+        const emailTask = (async () => {
           try {
             const emailResult = await sendRegistrationPassEmail({
               registration: saved,
               event,
               artifacts,
+              env,
+              appOrigin,
             });
 
-            await pool.query(
+            await database.query(
               `
                 UPDATE registrations
                 SET email_status = $1,
@@ -507,7 +554,7 @@ export function createApiRouter() {
             );
 
             try {
-              await pool.query(
+              await database.query(
                 `
                   UPDATE registrations
                   SET email_status = 'failed',
@@ -529,6 +576,12 @@ export function createApiRouter() {
             }
           }
         })();
+
+        if (executionContext?.waitUntil) {
+          executionContext.waitUntil(emailTask);
+        } else {
+          void emailTask;
+        }
 
         return;
       } catch (err) {
@@ -554,22 +607,29 @@ export function createApiRouter() {
     }
   );
 
-  // PUBLIC SIGNED E-PASS VIEW (Opened by scanning QR code with Google Lens; protected by HMAC signature)
+  // PUBLIC SIGNED E-PASS VIEW
   router.get('/epass/:passNumber', async (req, res) => {
     try {
       res.set('Cache-Control', 'no-store');
-      const passNumber = String(req.params.passNumber || '').trim().toUpperCase();
-      const sig = String(req.query?.sig || '').trim().toUpperCase();
+
+      const passNumber = String(req.params.passNumber || '')
+        .trim()
+        .toUpperCase();
+
+      const sig = String(req.query?.sig || '')
+        .trim()
+        .toUpperCase();
 
       if (!passNumber || !sig) {
         return res.status(401).json({
           valid: false,
-          error: 'Missing pass signature. This QR pass cannot be verified.',
+          error:
+            'Missing pass signature. This QR pass cannot be verified.',
         });
       }
 
       const hasAnyCredential = Boolean(
-        getAdminAuth(req) ||
+        getAdminAuth(req, env) ||
         extractBearerToken(req) ||
         req.query?.token ||
         req.query?.sig
@@ -582,15 +642,17 @@ export function createApiRouter() {
         });
       }
 
-      const regRes = await pool.query(
+      const regRes = await database.query(
         `SELECT *
          FROM registrations
-         WHERE UPPER(pass_number) = $1 OR UPPER(registration_code) = $1
+         WHERE UPPER(pass_number) = $1
+            OR UPPER(registration_code) = $1
          LIMIT 1`,
         [passNumber]
       );
 
       const reg = regRes.rows[0];
+
       if (!reg) {
         return res.status(404).json({
           valid: false,
@@ -600,23 +662,33 @@ export function createApiRouter() {
 
       const expectedSig = signPassVerificationCode(
         reg.pass_number || reg.registration_code,
-        reg.competition_key || resolveCompetitionKey(reg.event_id, reg.extra_details),
-        reg.email
+        reg.competition_key ||
+        resolveCompetitionKey(reg.event_id, reg.extra_details),
+        reg.email,
+        env
       );
 
       if (!safeEqual(sig, expectedSig)) {
         return res.status(403).json({
           valid: false,
-          error: 'Tampered or invalid pass signature detected. Access denied.',
+          error:
+            'Tampered or invalid pass signature detected. Access denied.',
         });
       }
 
-      const evRes = await pool.query(
+      const evRes = await database.query(
         'SELECT * FROM events WHERE id = $1 LIMIT 1',
         [reg.event_id]
       );
+
       const event = evRes.rows[0] || null;
-      const artifacts = await generatePassArtifacts(reg, event, getRequestOrigin(req));
+
+      const artifacts = await generatePassArtifacts(
+        reg,
+        event,
+        getRequestOrigin(req, env),
+        env
+      );
 
       return res.json({
         valid: true,
@@ -642,22 +714,25 @@ export function createApiRouter() {
           date_label:
             reg.event_id === 'aces-aarambh'
               ? 'Coming Soon'
-              : (event?.date_label || 'Upcoming Flagship'),
+              : event?.date_label || 'Upcoming Flagship',
           time_label:
             reg.event_id === 'aces-aarambh'
               ? 'Schedule TBA'
-              : (event?.time_label || 'Schedule TBA'),
+              : event?.time_label || 'Schedule TBA',
           qr_data_url: artifacts.qrDataUrl,
         },
       });
     } catch (err) {
       console.error('Error verifying signed e-pass:', err);
-      return res.status(500).json({ valid: false, error: 'Unable to verify E-Pass.' });
+
+      return res.status(500).json({
+        valid: false,
+        error: 'Unable to verify E-Pass.',
+      });
     }
   });
 
   // DOWNLOAD PASS PDF
-  // Protected: requires Admin JWT OR matching pass_holder JWT OR valid HMAC sig
   router.get('/passes/:passNumber/pdf', async (req, res) => {
     try {
       const passNumber = String(req.params.passNumber || '').trim();
@@ -669,7 +744,7 @@ export function createApiRouter() {
       }
 
       const hasAnyCredential = Boolean(
-        getAdminAuth(req) ||
+        getAdminAuth(req, env) ||
         extractBearerToken(req) ||
         req.query?.token ||
         req.query?.sig
@@ -682,7 +757,7 @@ export function createApiRouter() {
         });
       }
 
-      const regRes = await pool.query(
+      const regRes = await database.query(
         `SELECT *
          FROM registrations
          WHERE pass_number = $1 OR registration_code = $1
@@ -698,7 +773,12 @@ export function createApiRouter() {
         });
       }
 
-      const authClaims = verifyPassTokenForDownload(req, passNumber, registration);
+      const authClaims = verifyPassTokenForDownload(
+        req,
+        passNumber,
+        registration,
+        env
+      );
 
       if (!authClaims) {
         return res.status(401).json({
@@ -707,14 +787,19 @@ export function createApiRouter() {
         });
       }
 
-      const evRes = await pool.query(
+      const evRes = await database.query(
         'SELECT * FROM events WHERE id = $1 LIMIT 1',
         [registration.event_id]
       );
 
       const event = evRes.rows[0] || null;
 
-      const artifacts = await generatePassArtifacts(registration, event, getRequestOrigin(req));
+      const artifacts = await generatePassArtifacts(
+        registration,
+        event,
+        getRequestOrigin(req, env),
+        env
+      );
 
       res.set('Cache-Control', 'no-store');
       res.set('Content-Type', 'application/pdf');
@@ -753,7 +838,7 @@ export function createApiRouter() {
         });
       }
 
-      const result = await pool.query(
+      const result = await database.query(
         `SELECT *
          FROM registrations
          WHERE UPPER(pass_number) = $1
@@ -775,7 +860,8 @@ export function createApiRouter() {
         reg.pass_number || reg.registration_code,
         reg.competition_key ||
         resolveCompetitionKey(reg.event_id, reg.extra_details),
-        reg.email
+        reg.email,
+        env
       );
 
       const signatureMatch =
@@ -794,16 +880,16 @@ export function createApiRouter() {
       if (checkIn && !reg.checked_in) {
         const updateRes = await withAuthorizedTransaction(
           'admin',
-          async (client) => {
-            return client.query(
+          async (client) =>
+            client.query(
               `UPDATE registrations
                SET checked_in = TRUE,
                    checked_in_at = NOW()
                WHERE id = $1
                RETURNING *`,
               [reg.id]
-            );
-          }
+            ),
+          database
         );
 
         updated = updateRes.rows[0] || reg;
@@ -811,7 +897,6 @@ export function createApiRouter() {
 
       return res.json({
         valid: true,
-
         registration: {
           id: updated.id,
           pass_number:
@@ -866,21 +951,7 @@ export function createApiRouter() {
           });
         }
 
-        const hasAnyCredential = Boolean(
-        getAdminAuth(req) ||
-        extractBearerToken(req) ||
-        req.query?.token ||
-        req.query?.sig
-      );
-
-      if (!hasAnyCredential) {
-        return res.status(401).json({
-          error:
-            'Unauthorized pass download. Valid pass or admin credentials required.',
-        });
-      }
-
-      const regRes = await pool.query(
+        const regRes = await database.query(
           'SELECT * FROM registrations WHERE id = $1 LIMIT 1',
           [id]
         );
@@ -893,16 +964,20 @@ export function createApiRouter() {
           });
         }
 
-        const evRes = await pool.query(
+        const evRes = await database.query(
           'SELECT * FROM events WHERE id = $1 LIMIT 1',
           [reg.event_id]
         );
 
         const event = evRes.rows[0] || null;
 
+        const appOrigin = getRequestOrigin(req, env);
+
         const emailResult = await sendRegistrationPassEmail({
           registration: reg,
           event,
+          env,
+          appOrigin,
         });
 
         const updated = await withAuthorizedTransaction(
@@ -930,7 +1005,8 @@ export function createApiRouter() {
             );
 
             return up.rows[0];
-          }
+          },
+          database
         );
 
         return res.json({
@@ -989,7 +1065,7 @@ export function createApiRouter() {
 
       query += ' ORDER BY id DESC';
 
-      const result = await pool.query(query, params);
+      const result = await database.query(query, params);
 
       return res.json({
         registrations: result.rows,
@@ -1016,12 +1092,12 @@ export function createApiRouter() {
 
       const result = await withAuthorizedTransaction(
         'admin',
-        async (client) => {
-          return client.query(
+        async (client) =>
+          client.query(
             'DELETE FROM registrations WHERE id = $1',
             [id]
-          );
-        }
+          ),
+        database
       );
 
       if (result.rowCount === 0) {

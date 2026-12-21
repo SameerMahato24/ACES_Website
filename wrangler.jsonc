@@ -1,0 +1,23 @@
+
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "aces-website",
+  "main": "./server/worker.js",
+  "compatibility_date": "2026-12-21",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "upload_source_maps": true,
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/api/*"
+    ]
+  },
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "c50339bd965f4445a415fef74c44499f"
+    }
+  ]
+}

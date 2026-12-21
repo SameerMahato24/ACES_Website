@@ -1,13 +1,29 @@
+
 import pg from 'pg';
 
-const { Pool } = pg;
+const { Pool, Client } = pg;
 
+// Existing PostgreSQL pool for local development and Render.
 export const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: process.env.DATABASE_SSL === 'true'
     ? { rejectUnauthorized: false }
     : undefined,
 });
+
+/**
+ * Creates a PostgreSQL client for Cloudflare Hyperdrive.
+ * The caller must connect and close this client.
+ */
+export async function createHyperdriveClient(connectionString) {
+  if (!connectionString) {
+    throw new Error('Cloudflare Hyperdrive connection string is missing.');
+  }
+
+  return new Client({
+    connectionString,
+  });
+}
 
 const SEED_EVENTS = [
   {
@@ -123,35 +139,74 @@ const SEED_EVENTS = [
   },
 ];
 
-export async function withAuthorizedTransaction(actorRole, fn) {
+/**
+ * Runs an authorized database transaction.
+ *
+ * Default pool:
+ *   Used by local development and Render.
+ *
+ * Injected PostgreSQL Client:
+ *   Used by Cloudflare Workers with Hyperdrive.
+ */
+export async function withAuthorizedTransaction(
+  actorRole,
+  fn,
+  database = pool
+) {
   if (!actorRole || !['portal', 'admin', 'system'].includes(actorRole)) {
     throw new Error('Unauthorized database actor role.');
   }
-  const client = await pool.connect();
+
+  // Only Pool instances need a separately acquired client.
+  const ownsClient = database instanceof Pool;
+
+  const client = ownsClient
+    ? await database.connect()
+    : database;
+
   try {
     await client.query('BEGIN');
-    await client.query("SELECT set_config('app.actor_role', $1, true)", [actorRole]);
+
+    await client.query(
+      "SELECT set_config('app.actor_role', $1, true)",
+      [actorRole]
+    );
+
     const result = await fn(client);
+
     await client.query('COMMIT');
+
     return result;
   } catch (err) {
     try {
       await client.query('ROLLBACK');
     } catch (rollbackError) {
-      console.error('Database transaction rollback failed:', rollbackError);
+      console.error(
+        'Database transaction rollback failed:',
+        rollbackError
+      );
     }
+
     throw err;
   } finally {
-    client.release();
+    if (ownsClient) {
+      client.release();
+    }
   }
 }
 
-export async function initDatabase() {
-  if (!process.env.DATABASE_URL) {
+/**
+ * Initializes or migrates the database.
+ *
+ * Run during local or Render startup.
+ * Do not run this for every Cloudflare Worker request.
+ */
+export async function initDatabase(database = pool) {
+  if (database === pool && !process.env.DATABASE_URL) {
     throw new Error('DATABASE_URL environment variable is not configured.');
   }
 
-  await pool.query(`
+  await database.query(`
     CREATE TABLE IF NOT EXISTS events (
       id TEXT PRIMARY KEY,
       slug TEXT UNIQUE NOT NULL,
@@ -198,8 +253,8 @@ export async function initDatabase() {
     );
   `);
 
-  // Idempotent migrations for existing tables
-  await pool.query(`
+  // Idempotent migrations for existing tables.
+  await database.query(`
     ALTER TABLE registrations ADD COLUMN IF NOT EXISTS pass_number TEXT;
     ALTER TABLE registrations ADD COLUMN IF NOT EXISTS competition_key TEXT NOT NULL DEFAULT 'GENERAL';
     ALTER TABLE registrations ADD COLUMN IF NOT EXISTS pass_signature TEXT;
@@ -219,7 +274,7 @@ export async function initDatabase() {
     CREATE UNIQUE INDEX IF NOT EXISTS registrations_event_comp_email_idx ON registrations (event_id, competition_key, email);
   `);
 
-  await pool.query(`
+  await database.query(`
     DELETE FROM events
     WHERE id IN (
       'freshers-2027',
@@ -229,7 +284,7 @@ export async function initDatabase() {
   `);
 
   for (const event of SEED_EVENTS) {
-    await pool.query(
+    await database.query(
       `
         INSERT INTO events (
           id, slug, title, tagline, theme, date_label, event_iso,
@@ -285,8 +340,11 @@ export async function initDatabase() {
   console.log('PostgreSQL database initialized successfully.');
 }
 
-export async function getEventsWithCounts() {
-  const result = await pool.query(`
+/**
+ * Returns all events with registration counts.
+ */
+export async function getEventsWithCounts(database = pool) {
+  const result = await database.query(`
     SELECT
       e.*,
       COUNT(r.id)::int AS registered_count

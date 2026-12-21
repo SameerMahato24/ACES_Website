@@ -7,3 +7,11 @@ tmp/
 server/aces.db
 server/aces.db-shm
 server/aces.db-wal
+
+# Cloudflare local files
+.wrangler/
+.dev.vars
+
+# Build output
+dist/
+server/backup/

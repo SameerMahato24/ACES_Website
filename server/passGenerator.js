@@ -1,6 +1,20 @@
+
 import crypto from 'node:crypto';
 import QRCode from 'qrcode';
-import PDFDocument from 'pdfkit';
+import PDFDocument, { registerStdFonts } from 'pdfkit';
+
+import Helvetica from 'pdfkit/standard-fonts/Helvetica';
+import HelveticaBold from 'pdfkit/standard-fonts/HelveticaBold';
+import TimesBold from 'pdfkit/standard-fonts/TimesBold';
+import CourierBold from 'pdfkit/standard-fonts/CourierBold';
+
+// Register the standard fonts explicitly for Cloudflare Workers.
+registerStdFonts(
+  Helvetica,
+  HelveticaBold,
+  TimesBold,
+  CourierBold
+);
 import { getPassTheme, resolveCompetitionKey } from '../src/config/passThemes.js';
 import { signPassVerificationCode } from './auth.js';
 
@@ -13,10 +27,12 @@ export async function generateUniquePassNumber(client, eventId, competitionKey) 
   for (let attempt = 0; attempt < 15; attempt += 1) {
     const num = crypto.randomInt(1000, 9999);
     const candidate = `${prefix}-${num}`;
+
     const existing = await client.query(
       'SELECT 1 FROM registrations WHERE pass_number = $1 OR registration_code = $1 LIMIT 1',
       [candidate]
     );
+
     if (existing.rowCount === 0) {
       return candidate;
     }
@@ -26,22 +42,64 @@ export async function generateUniquePassNumber(client, eventId, competitionKey) 
   return `${prefix}-${fallbackNum}`;
 }
 
-export function buildEPassUrl({ passNumber, signature, appOrigin }) {
-  const base = (process.env.PUBLIC_APP_URL || appOrigin || '').trim().replace(/\/+$/, '');
+/**
+ * Creates the public E-Pass URL.
+ * Accepts an explicit Cloudflare Worker environment.
+ */
+export function buildEPassUrl({ passNumber, signature, appOrigin, env }) {
+  const publicUrl = String(
+    env?.PUBLIC_APP_URL || process.env.PUBLIC_APP_URL || ''
+  ).trim();
+
+  const base = (publicUrl || appOrigin || '')
+    .trim()
+    .replace(/\/+$/, '');
+
   const query = `epass=${encodeURIComponent(passNumber)}&sig=${encodeURIComponent(signature)}`;
+
   return base ? `${base}/?${query}` : `/?${query}`;
 }
 
-export function buildPassQrPayload({ passNumber, eventId, competitionKey, email, appOrigin }) {
-  const signature = signPassVerificationCode(passNumber, competitionKey, email);
-  const epassUrl = buildEPassUrl({ passNumber, signature, appOrigin });
+/**
+ * Generates the signed QR payload.
+ * The explicit env argument is required for Cloudflare Worker signing.
+ */
+export function buildPassQrPayload({
+  passNumber,
+  eventId,
+  competitionKey,
+  email,
+  appOrigin,
+  env,
+}) {
+  const signature = signPassVerificationCode(
+    passNumber,
+    competitionKey,
+    email,
+    env
+  );
+
+  const epassUrl = buildEPassUrl({
+    passNumber,
+    signature,
+    appOrigin,
+    env,
+  });
+
   return {
     signature,
     epassUrl,
-    // Encode a clean HTTPS/HTTP URL so Google Lens & phone cameras open the tamper-proof E-Pass directly
+
+    // Encode a clean HTTP/HTTPS URL so phone cameras open the E-Pass directly.
     qrString: epassUrl.startsWith('http')
       ? epassUrl
-      : JSON.stringify({ org: 'ACES', pass: passNumber, event: eventId, arena: competitionKey, sig: signature }),
+      : JSON.stringify({
+        org: 'ACES',
+        pass: passNumber,
+        event: eventId,
+        arena: competitionKey,
+        sig: signature,
+      }),
   };
 }
 
@@ -75,6 +133,7 @@ function escapeHtml(str) {
 
 function formatEventDateAndVenue(event, competitionKey) {
   const isFreshers = competitionKey === 'FRESHERS';
+
   const dateText = isFreshers
     ? (event?.event_iso
       ? new Date(event.event_iso).toLocaleDateString('en-IN', {
@@ -89,26 +148,38 @@ function formatEventDateAndVenue(event, competitionKey) {
 
   const timeText = event?.time_label || 'Schedule TBA';
   const venueText = event?.venue || 'Sinhgad Campus';
+
   return { dateText, timeText, venueText };
 }
 
 export function extractParticipantsList(registration) {
   const details = registration.extra_details || {};
+
   const list = [
-    { name: registration.full_name, roll: registration.roll_number },
+    {
+      name: registration.full_name,
+      roll: registration.roll_number,
+    },
   ];
+
   for (let i = 2; i <= 4; i += 1) {
     const pName = String(details[`participant_${i}_name`] || '').trim();
     const pRoll = String(details[`participant_${i}_roll_number`] || '').trim();
+
     if (pName) {
-      list.push({ name: pName, roll: pRoll });
+      list.push({
+        name: pName,
+        roll: pRoll,
+      });
     }
   }
+
   return list;
 }
 
 export function extractExtraPreferences(registration) {
   const details = registration.extra_details || {};
+
   const ignoredKeys = new Set([
     'competition',
     'entry_mode',
@@ -120,22 +191,34 @@ export function extractExtraPreferences(registration) {
     'participant_4_name',
     'participant_4_roll_number',
   ]);
+
   const items = [];
+
   for (const [key, val] of Object.entries(details)) {
-    if (ignoredKeys.has(key) || !String(val || '').trim()) continue;
+    if (ignoredKeys.has(key) || !String(val || '').trim()) {
+      continue;
+    }
+
     const label = key
       .replace(/_/g, ' ')
       .replace(/\b\w/g, (c) => c.toUpperCase());
-    items.push({ label, value: String(val).trim() });
+
+    items.push({
+      label,
+      value: String(val).trim(),
+    });
   }
+
   return items;
 }
 
 function getCompetitionDisplayTitle(registration, event, theme) {
   const details = registration.extra_details || {};
+
   if (details.competition) {
     return String(details.competition);
   }
+
   return event?.title || registration.event_title || theme.subtitle;
 }
 
@@ -147,14 +230,29 @@ export function renderPassEmailHtml({
   epassUrl = '',
 }) {
   const p = theme.palette;
-  const { dateText, timeText, venueText } = formatEventDateAndVenue(event, registration.competition_key);
-  const displayEventTitle = getCompetitionDisplayTitle(registration, event, theme);
+
+  const { dateText, timeText, venueText } = formatEventDateAndVenue(
+    event,
+    registration.competition_key
+  );
+
+  const displayEventTitle = getCompetitionDisplayTitle(
+    registration,
+    event,
+    theme
+  );
+
   const participants = extractParticipantsList(registration);
   const extraPrefs = extractExtraPreferences(registration);
-  const entryMode = registration.extra_details?.entry_mode || registration.extra_details?.participation_track || 'Official Entry';
+
+  const entryMode =
+    registration.extra_details?.entry_mode ||
+    registration.extra_details?.participation_track ||
+    'Official Entry';
 
   const outerBg = theme.isLight ? '#EFE9DF' : '#030712';
   const dividerColor = theme.isLight ? '#E2D6C5' : '#1E293B';
+
   const topAccentGradient =
     theme.key === 'FRESHERS'
       ? `linear-gradient(90deg, ${p.accent}, ${p.accentSecondary}, #A855F7)`
@@ -330,12 +428,15 @@ function drawMotifOnPdf(doc, theme, width, height) {
     doc.moveTo(22, height - 24).lineTo(140, height - 24).stroke();
   } else if (theme.motif === 'grid' || theme.motif === 'circuit') {
     doc.lineWidth(0.4).strokeColor(p.accent).opacity(0.12);
+
     for (let x = 24; x < width; x += 28) {
       doc.moveTo(x, 0).lineTo(x, height).stroke();
     }
+
     for (let y = 24; y < height; y += 28) {
       doc.moveTo(0, y).lineTo(width, y).stroke();
     }
+
     if (theme.motif === 'circuit') {
       doc.opacity(0.4).lineWidth(1).strokeColor(p.accentSecondary);
       doc.circle(38, height - 26, 3).stroke();
@@ -357,6 +458,7 @@ function drawMotifOnPdf(doc, theme, width, height) {
     doc.opacity(0.14).circle(width - 96, height / 2, 54).stroke();
   } else if (theme.motif === 'reel') {
     doc.opacity(0.28).fillColor(p.accent);
+
     for (let x = 22; x < width - 190; x += 24) {
       doc.roundedRect(x, 12, 12, 6, 1.5).fill();
       doc.roundedRect(x, height - 18, 12, 6, 1.5).fill();
@@ -373,23 +475,34 @@ function drawMotifOnPdf(doc, theme, width, height) {
 function drawMinimalBarcode(doc, passNumber, x, y, width, height, color) {
   doc.save();
   doc.fillColor(color).opacity(0.85);
+
   const seed = passNumber.split('').map((ch) => ch.charCodeAt(0));
+
   let cursor = x;
   let i = 0;
+
   while (cursor < x + width - 3) {
     const val = seed[i % seed.length] + i * 7;
     const barW = (val % 3) + 1;
     const gap = ((val >> 2) % 2) + 1.5;
+
     if (cursor + barW <= x + width) {
       doc.rect(cursor, y, barW, height).fill();
     }
+
     cursor += barW + gap;
     i += 1;
   }
+
   doc.restore();
 }
 
-export async function renderPassPdfBuffer({ registration, event, theme, qrBuffer }) {
+export async function renderPassPdfBuffer({
+  registration,
+  event,
+  theme,
+  qrBuffer,
+}) {
   return new Promise((resolve, reject) => {
     const width = 640;
     const participants = extractParticipantsList(registration);
@@ -408,17 +521,32 @@ export async function renderPassPdfBuffer({ registration, event, theme, qrBuffer
     });
 
     const chunks = [];
+
     doc.on('data', (chunk) => chunks.push(chunk));
     doc.on('end', () => resolve(Buffer.concat(chunks)));
     doc.on('error', reject);
 
     const p = theme.palette;
-    const { dateText, timeText, venueText } = formatEventDateAndVenue(event, registration.competition_key);
-    const displayTitle = getCompetitionDisplayTitle(registration, event, theme);
-    const entryMode = registration.extra_details?.entry_mode || registration.extra_details?.participation_track || 'Official Entry';
+
+    const { dateText, timeText, venueText } = formatEventDateAndVenue(
+      event,
+      registration.competition_key
+    );
+
+    const displayTitle = getCompetitionDisplayTitle(
+      registration,
+      event,
+      theme
+    );
+
+    const entryMode =
+      registration.extra_details?.entry_mode ||
+      registration.extra_details?.participation_track ||
+      'Official Entry';
 
     // Base surface
     doc.rect(0, 0, width, height).fill(p.bg);
+
     if (theme.motif !== 'disco') {
       doc.rect(0, 0, width, 5).fill(p.accent);
     }
@@ -427,9 +555,16 @@ export async function renderPassPdfBuffer({ registration, event, theme, qrBuffer
 
     // Right stub surface
     const stubX = 446;
+
     doc.save();
     doc.rect(stubX, 0, width - stubX, height).fill(p.bgSecondary);
-    doc.lineWidth(1).dash(4, { space: 4 }).strokeColor(p.border).moveTo(stubX, 16).lineTo(stubX, height - 16).stroke();
+    doc.lineWidth(1)
+      .dash(4, { space: 4 })
+      .strokeColor(p.border)
+      .moveTo(stubX, 16)
+      .lineTo(stubX, height - 16)
+      .stroke();
+
     doc.undash();
     doc.restore();
 
@@ -446,122 +581,266 @@ export async function renderPassPdfBuffer({ registration, event, theme, qrBuffer
     const boldFont = 'Helvetica-Bold';
     const monoFont = 'Courier-Bold';
 
-    doc.fillColor(p.accent).font(boldFont).fontSize(8.2).text('ACES · ASSOCIATION OF COMPUTER ENGINEERING STUDENTS', leftX, 24, {
-      characterSpacing: 1.2,
-    });
+    doc.fillColor(p.accent)
+      .font(boldFont)
+      .fontSize(8.2)
+      .text('ACES · ASSOCIATION OF COMPUTER ENGINEERING STUDENTS', leftX, 24, {
+        characterSpacing: 1.2,
+      });
 
     // Category pill
     doc.save();
     doc.roundedRect(leftX, 43, 232, 19, 9.5).fill(p.badgeBg);
-    doc.fillColor(p.badgeText).font(boldFont).fontSize(7.5).text(theme.eventCategoryLabel, leftX + 10, 49, {
-      width: 212,
-      characterSpacing: 1,
-    });
+
+    doc.fillColor(p.badgeText)
+      .font(boldFont)
+      .fontSize(7.5)
+      .text(theme.eventCategoryLabel, leftX + 10, 49, {
+        width: 212,
+        characterSpacing: 1,
+      });
+
     doc.restore();
 
-    // Event Title
-    doc.fillColor(p.textPrimary).font(headingFont).fontSize(20).text(displayTitle, leftX, 72, {
-      width: 396,
-      ellipsis: true,
-    });
-    doc.fillColor(p.textMuted).font(bodyFont).fontSize(9.5).text(theme.subtitle, leftX, 100, {
-      width: 396,
-    });
+    // Event title
+    doc.fillColor(p.textPrimary)
+      .font(headingFont)
+      .fontSize(20)
+      .text(displayTitle, leftX, 72, {
+        width: 396,
+        ellipsis: true,
+      });
 
-    doc.lineWidth(0.75).strokeColor(p.border).opacity(0.6).moveTo(leftX, 118).lineTo(stubX - 22, 118).stroke().opacity(1);
+    doc.fillColor(p.textMuted)
+      .font(bodyFont)
+      .fontSize(9.5)
+      .text(theme.subtitle, leftX, 100, {
+        width: 396,
+      });
 
-    // Full Valid Info Grid (4 rows x 2 columns)
+    doc.lineWidth(0.75)
+      .strokeColor(p.border)
+      .opacity(0.6)
+      .moveTo(leftX, 118)
+      .lineTo(stubX - 22, 118)
+      .stroke()
+      .opacity(1);
+
+    // Full valid info grid
     const col1X = leftX;
     const col2X = 242;
 
-    doc.fillColor(p.textMuted).font(boldFont).fontSize(7.2).text('PARTICIPANT NAME', col1X, 129, { characterSpacing: 0.9 });
-    doc.fillColor(p.textPrimary).font(boldFont).fontSize(12).text(registration.full_name, col1X, 140, { width: 196, ellipsis: true });
+    doc.fillColor(p.textMuted).font(boldFont).fontSize(7.2)
+      .text('PARTICIPANT NAME', col1X, 129, { characterSpacing: 0.9 });
 
-    doc.fillColor(p.textMuted).font(boldFont).fontSize(7.2).text('ROLL NO. / PRN', col2X, 129, { characterSpacing: 0.9 });
-    doc.fillColor(p.textPrimary).font(monoFont).fontSize(11).text(registration.roll_number, col2X, 140, { width: 185, ellipsis: true });
+    doc.fillColor(p.textPrimary).font(boldFont).fontSize(12)
+      .text(registration.full_name, col1X, 140, {
+        width: 196,
+        ellipsis: true,
+      });
 
-    doc.fillColor(p.textMuted).font(boldFont).fontSize(7.2).text('REGISTERED EMAIL', col1X, 168, { characterSpacing: 0.9 });
-    doc.fillColor(p.textPrimary).font(bodyFont).fontSize(9.2).text(registration.email, col1X, 179, { width: 196, ellipsis: true });
+    doc.fillColor(p.textMuted).font(boldFont).fontSize(7.2)
+      .text('ROLL NO. / PRN', col2X, 129, { characterSpacing: 0.9 });
 
-    doc.fillColor(p.textMuted).font(boldFont).fontSize(7.2).text('PHONE / WHATSAPP', col2X, 168, { characterSpacing: 0.9 });
-    doc.fillColor(p.textPrimary).font(bodyFont).fontSize(9.2).text(registration.phone || '—', col2X, 179, { width: 185, ellipsis: true });
+    doc.fillColor(p.textPrimary).font(monoFont).fontSize(11)
+      .text(registration.roll_number, col2X, 140, {
+        width: 185,
+        ellipsis: true,
+      });
 
-    doc.fillColor(p.textMuted).font(boldFont).fontSize(7.2).text('DEPARTMENT & YEAR', col1X, 206, { characterSpacing: 0.9 });
-    doc.fillColor(p.textPrimary).font(bodyFont).fontSize(9.2).text(`${registration.branch} · ${registration.year_of_study}`, col1X, 217, { width: 196, ellipsis: true });
+    doc.fillColor(p.textMuted).font(boldFont).fontSize(7.2)
+      .text('REGISTERED EMAIL', col1X, 168, { characterSpacing: 0.9 });
 
-    doc.fillColor(p.textMuted).font(boldFont).fontSize(7.2).text('ENTRY FORMAT', col2X, 206, { characterSpacing: 0.9 });
-    doc.fillColor(p.accent).font(boldFont).fontSize(9.2).text(entryMode, col2X, 217, { width: 185, ellipsis: true });
+    doc.fillColor(p.textPrimary).font(bodyFont).fontSize(9.2)
+      .text(registration.email, col1X, 179, {
+        width: 196,
+        ellipsis: true,
+      });
 
-    doc.fillColor(p.textMuted).font(boldFont).fontSize(7.2).text('DATE & TIME', col1X, 244, { characterSpacing: 0.9 });
-    doc.fillColor(p.textPrimary).font(bodyFont).fontSize(9.2).text(`${dateText} · ${timeText}`, col1X, 255, { width: 196, ellipsis: true });
+    doc.fillColor(p.textMuted).font(boldFont).fontSize(7.2)
+      .text('PHONE / WHATSAPP', col2X, 168, { characterSpacing: 0.9 });
 
-    doc.fillColor(p.textMuted).font(boldFont).fontSize(7.2).text('VENUE', col2X, 244, { characterSpacing: 0.9 });
-    doc.fillColor(p.textPrimary).font(bodyFont).fontSize(9.2).text(venueText, col2X, 255, { width: 185, ellipsis: true });
+    doc.fillColor(p.textPrimary).font(bodyFont).fontSize(9.2)
+      .text(registration.phone || '—', col2X, 179, {
+        width: 185,
+        ellipsis: true,
+      });
 
-    // Optional Co-Participants / Extra Preferences
+    doc.fillColor(p.textMuted).font(boldFont).fontSize(7.2)
+      .text('DEPARTMENT & YEAR', col1X, 206, { characterSpacing: 0.9 });
+
+    doc.fillColor(p.textPrimary).font(bodyFont).fontSize(9.2)
+      .text(`${registration.branch} · ${registration.year_of_study}`, col1X, 217, {
+        width: 196,
+        ellipsis: true,
+      });
+
+    doc.fillColor(p.textMuted).font(boldFont).fontSize(7.2)
+      .text('ENTRY FORMAT', col2X, 206, { characterSpacing: 0.9 });
+
+    doc.fillColor(p.accent).font(boldFont).fontSize(9.2)
+      .text(entryMode, col2X, 217, {
+        width: 185,
+        ellipsis: true,
+      });
+
+    doc.fillColor(p.textMuted).font(boldFont).fontSize(7.2)
+      .text('DATE & TIME', col1X, 244, { characterSpacing: 0.9 });
+
+    doc.fillColor(p.textPrimary).font(bodyFont).fontSize(9.2)
+      .text(`${dateText} · ${timeText}`, col1X, 255, {
+        width: 196,
+        ellipsis: true,
+      });
+
+    doc.fillColor(p.textMuted).font(boldFont).fontSize(7.2)
+      .text('VENUE', col2X, 244, { characterSpacing: 0.9 });
+
+    doc.fillColor(p.textPrimary).font(bodyFont).fontSize(9.2)
+      .text(venueText, col2X, 255, {
+        width: 185,
+        ellipsis: true,
+      });
+
+    // Optional co-participants / extra preferences
     if (hasExtraSection) {
       let yCursor = 286;
-      doc.lineWidth(0.5).strokeColor(p.border).opacity(0.4).moveTo(leftX, yCursor - 4).lineTo(stubX - 22, yCursor - 4).stroke().opacity(1);
+
+      doc.lineWidth(0.5)
+        .strokeColor(p.border)
+        .opacity(0.4)
+        .moveTo(leftX, yCursor - 4)
+        .lineTo(stubX - 22, yCursor - 4)
+        .stroke()
+        .opacity(1);
 
       if (participants.length > 1) {
         const squadLine = participants
           .slice(1)
           .map((pt, i) => `P${i + 2}: ${pt.name} (${pt.roll})`)
           .join('  |  ');
-        doc.fillColor(p.textMuted).font(boldFont).fontSize(7).text('TEAM MEMBERS', leftX, yCursor, { characterSpacing: 0.8 });
-        doc.fillColor(p.textPrimary).font(bodyFont).fontSize(8.5).text(squadLine, leftX, yCursor + 10, { width: 396, ellipsis: true });
+
+        doc.fillColor(p.textMuted).font(boldFont).fontSize(7)
+          .text('TEAM MEMBERS', leftX, yCursor, {
+            characterSpacing: 0.8,
+          });
+
+        doc.fillColor(p.textPrimary).font(bodyFont).fontSize(8.5)
+          .text(squadLine, leftX, yCursor + 10, {
+            width: 396,
+            ellipsis: true,
+          });
+
         yCursor += 28;
       }
 
       if (extraPrefs.length > 0) {
-        const prefSummary = extraPrefs.map((it) => `${it.label}: ${it.value}`).join('  ·  ');
-        doc.fillColor(p.textMuted).font(boldFont).fontSize(7).text('REGISTRATION DETAILS', leftX, yCursor, { characterSpacing: 0.8 });
-        doc.fillColor(p.textPrimary).font(bodyFont).fontSize(8.5).text(prefSummary, leftX, yCursor + 10, { width: 396, ellipsis: true });
+        const prefSummary = extraPrefs
+          .map((it) => `${it.label}: ${it.value}`)
+          .join('  ·  ');
+
+        doc.fillColor(p.textMuted).font(boldFont).fontSize(7)
+          .text('REGISTRATION DETAILS', leftX, yCursor, {
+            characterSpacing: 0.8,
+          });
+
+        doc.fillColor(p.textPrimary).font(bodyFont).fontSize(8.5)
+          .text(prefSummary, leftX, yCursor + 10, {
+            width: 396,
+            ellipsis: true,
+          });
       }
     }
 
     // Barcode strip bottom left
     const barcodeY = height - 52;
-    drawMinimalBarcode(doc, registration.pass_number, leftX, barcodeY, 220, 20, p.accent);
-    doc.fillColor(p.textMuted).font(monoFont).fontSize(7.8).text(`PASS ${registration.pass_number} · TAMPER-PROOF VERIFIED`, leftX, height - 24);
 
-    // Right stub: QR Code + Pass ID
+    drawMinimalBarcode(
+      doc,
+      registration.pass_number,
+      leftX,
+      barcodeY,
+      220,
+      20,
+      p.accent
+    );
+
+    doc.fillColor(p.textMuted)
+      .font(monoFont)
+      .fontSize(7.8)
+      .text(
+        `PASS ${registration.pass_number} · TAMPER-PROOF VERIFIED`,
+        leftX,
+        height - 24
+      );
+
+    // Right stub: QR code + pass ID
     const stubCenterX = stubX + (width - stubX) / 2;
-    doc.fillColor(p.textMuted).font(boldFont).fontSize(7.8).text('OFFICIAL PASS ID', stubX + 14, 28, {
-      width: width - stubX - 28,
-      align: 'center',
-      characterSpacing: 1.2,
-    });
-    doc.fillColor(p.accent).font(monoFont).fontSize(12.5).text(registration.pass_number, stubX + 10, 42, {
-      width: width - stubX - 20,
-      align: 'center',
-    });
+
+    doc.fillColor(p.textMuted)
+      .font(boldFont)
+      .fontSize(7.8)
+      .text('OFFICIAL PASS ID', stubX + 14, 28, {
+        width: width - stubX - 28,
+        align: 'center',
+        characterSpacing: 1.2,
+      });
+
+    doc.fillColor(p.accent)
+      .font(monoFont)
+      .fontSize(12.5)
+      .text(registration.pass_number, stubX + 10, 42, {
+        width: width - stubX - 20,
+        align: 'center',
+      });
 
     const qrSize = 136;
     const qrX = stubCenterX - qrSize / 2;
     const qrY = 74;
+
     doc.save();
-    doc.roundedRect(qrX - 8, qrY - 8, qrSize + 16, qrSize + 16, 10).fill(p.qrLight);
-    doc.image(qrBuffer, qrX, qrY, { width: qrSize, height: qrSize });
+    doc.roundedRect(qrX - 8, qrY - 8, qrSize + 16, qrSize + 16, 10)
+      .fill(p.qrLight);
+
+    doc.image(qrBuffer, qrX, qrY, {
+      width: qrSize,
+      height: qrSize,
+    });
+
     doc.restore();
 
-    doc.fillColor(p.textPrimary).font(boldFont).fontSize(8.2).text('SCAN WITH GOOGLE LENS', stubX + 14, 232, {
-      width: width - stubX - 28,
-      align: 'center',
-      characterSpacing: 0.8,
-    });
-    doc.fillColor(p.textMuted).font(bodyFont).fontSize(7.2).text('Opens live verified E-Pass', stubX + 14, 245, {
-      width: width - stubX - 28,
-      align: 'center',
-    });
-    doc.fillColor(p.textMuted).font(monoFont).fontSize(7.5).text(`SIG: ${registration.pass_signature || ''}`, stubX + 14, 266, {
-      width: width - stubX - 28,
-      align: 'center',
-    });
-    doc.fillColor(p.textMuted).font(bodyFont).fontSize(7.2).text('Sinhgad Institutes · ACES\nNon-Transferable Pass', stubX + 14, height - 38, {
-      width: width - stubX - 28,
-      align: 'center',
-    });
+    doc.fillColor(p.textPrimary)
+      .font(boldFont)
+      .fontSize(8.2)
+      .text('SCAN WITH GOOGLE LENS', stubX + 14, 232, {
+        width: width - stubX - 28,
+        align: 'center',
+        characterSpacing: 0.8,
+      });
+
+    doc.fillColor(p.textMuted)
+      .font(bodyFont)
+      .fontSize(7.2)
+      .text('Opens live verified E-Pass', stubX + 14, 245, {
+        width: width - stubX - 28,
+        align: 'center',
+      });
+
+    doc.fillColor(p.textMuted)
+      .font(monoFont)
+      .fontSize(7.5)
+      .text(`SIG: ${registration.pass_signature || ''}`, stubX + 14, 266, {
+        width: width - stubX - 28,
+        align: 'center',
+      });
+
+    doc.fillColor(p.textMuted)
+      .font(bodyFont)
+      .fontSize(7.2)
+      .text('Sinhgad Institutes · ACES\nNon-Transferable Pass', stubX + 14, height - 38, {
+        width: width - stubX - 28,
+        align: 'center',
+      });
 
     doc.end();
   });

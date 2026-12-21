@@ -1,4 +1,4 @@
-import nodemailer from 'nodemailer';
+
 import {
   buildPassQrPayload,
   generatePassQrAssets,
@@ -9,39 +9,85 @@ import {
 
 const ACES_EMAIL = 'acesclub2425@gmail.com';
 
-function detectEmailProvider() {
-  const forced = (process.env.EMAIL_PROVIDER || '').trim().toLowerCase();
+/**
+ * Read configuration from the Cloudflare Worker environment.
+ * Falls back to process.env for the existing Node.js deployment.
+ */
+function getConfig(name, env) {
+  const value = env?.[name] ?? process.env[name];
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+function detectEmailProvider(env) {
+  const forced = getConfig('EMAIL_PROVIDER', env).toLowerCase();
+
+  // Cloudflare Workers cannot use SMTP.
+  if (env) {
+    if (forced === 'resend') return 'resend';
+    if (forced === 'sendgrid') return 'sendgrid';
+
+    // Ignore an SMTP setting and prefer an available HTTP provider.
+    if (getConfig('RESEND_API_KEY', env)) return 'resend';
+    if (getConfig('SENDGRID_API_KEY', env)) return 'sendgrid';
+
+    return null;
+  }
+
+  // Existing Node.js deployment: preserve provider selection.
   if (forced && ['resend', 'sendgrid', 'smtp'].includes(forced)) {
     return forced;
   }
-  if (process.env.RESEND_API_KEY?.trim()) return 'resend';
-  if (process.env.SENDGRID_API_KEY?.trim()) return 'sendgrid';
+
+  if (getConfig('RESEND_API_KEY')) return 'resend';
+  if (getConfig('SENDGRID_API_KEY')) return 'sendgrid';
+
   if (
-    process.env.SMTP_HOST?.trim() ||
-    process.env.GMAIL_APP_PASSWORD?.trim() ||
-    process.env.ACES_GMAIL_APP_PASSWORD?.trim()
+    getConfig('SMTP_HOST') ||
+    getConfig('GMAIL_APP_PASSWORD') ||
+    getConfig('ACES_GMAIL_APP_PASSWORD')
   ) {
     return 'smtp';
   }
+
   return null;
 }
 
-function getFromAddress() {
-  const configuredFrom = process.env.EMAIL_FROM?.trim();
-  if (configuredFrom) return configuredFrom;
+
+function getFromAddress(env) {
+  const configuredFrom = getConfig('EMAIL_FROM', env);
+
+  if (configuredFrom) {
+    return configuredFrom;
+  }
+
   const user =
-    process.env.SMTP_USER?.trim() ||
-    process.env.GMAIL_USER?.trim() ||
+    getConfig('SMTP_USER', env) ||
+    getConfig('GMAIL_USER', env) ||
     ACES_EMAIL;
+
   return `ACES Sinhgad <${user}>`;
 }
 
-function getReplyToAddress() {
-  return process.env.EMAIL_REPLY_TO?.trim() || ACES_EMAIL;
+function getReplyToAddress(env) {
+  return getConfig('EMAIL_REPLY_TO', env) || ACES_EMAIL;
 }
 
-async function sendViaResend({ to, subject, html, qrBuffer, pdfBuffer, passNumber, qrCid }) {
-  const apiKey = process.env.RESEND_API_KEY?.trim();
+/**
+ * Send email through Resend HTTP API.
+ * Compatible with Cloudflare Workers.
+ */
+async function sendViaResend({
+  to,
+  subject,
+  html,
+  qrBuffer,
+  pdfBuffer,
+  passNumber,
+  qrCid,
+  env,
+}) {
+  const apiKey = getConfig('RESEND_API_KEY', env);
+
   if (!apiKey) {
     throw new Error('RESEND_API_KEY is not configured.');
   }
@@ -53,8 +99,8 @@ async function sendViaResend({ to, subject, html, qrBuffer, pdfBuffer, passNumbe
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      from: getFromAddress(),
-      reply_to: getReplyToAddress(),
+      from: getFromAddress(env),
+      reply_to: getReplyToAddress(env),
       to: [to],
       subject,
       html,
@@ -73,23 +119,49 @@ async function sendViaResend({ to, subject, html, qrBuffer, pdfBuffer, passNumbe
   });
 
   const data = await res.json().catch(() => ({}));
+
   if (!res.ok) {
     throw new Error(data.message || `Resend error (${res.status})`);
   }
-  return { messageId: data.id || null };
+
+  return {
+    messageId: data.id || null,
+  };
 }
 
-async function sendViaSendGrid({ to, subject, html, qrBuffer, pdfBuffer, passNumber, qrCid }) {
-  const apiKey = process.env.SENDGRID_API_KEY?.trim();
+/**
+ * Send email through SendGrid HTTP API.
+ * Compatible with Cloudflare Workers.
+ */
+async function sendViaSendGrid({
+  to,
+  subject,
+  html,
+  qrBuffer,
+  pdfBuffer,
+  passNumber,
+  qrCid,
+  env,
+}) {
+  const apiKey = getConfig('SENDGRID_API_KEY', env);
+
   if (!apiKey) {
     throw new Error('SENDGRID_API_KEY is not configured.');
   }
 
-  const fromRaw = getFromAddress();
+  const fromRaw = getFromAddress(env);
   const match = fromRaw.match(/^(.*)<([^>]+)>$/);
+
   const from = match
-    ? { name: match[1].trim().replace(/^"|"$/g, ''), email: match[2].trim() }
-    : { email: fromRaw };
+    ? {
+      name: match[1].trim().replace(/^"|"$/g, ''),
+      email: match[2].trim(),
+    }
+    : {
+      email: fromRaw,
+    };
+
+  const replyTo = getReplyToAddress(env);
 
   const res = await fetch('https://api.sendgrid.com/v3/mail/send', {
     method: 'POST',
@@ -98,11 +170,23 @@ async function sendViaSendGrid({ to, subject, html, qrBuffer, pdfBuffer, passNum
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      personalizations: [{ to: [{ email: to }] }],
+      personalizations: [
+        {
+          to: [{ email: to }],
+        },
+      ],
       from,
-      reply_to: { email: getReplyToAddress(), name: 'ACES Sinhgad' },
+      reply_to: {
+        email: replyTo,
+        name: 'ACES Sinhgad',
+      },
       subject,
-      content: [{ type: 'text/html', value: html }],
+      content: [
+        {
+          type: 'text/html',
+          value: html,
+        },
+      ],
       attachments: [
         {
           content: pdfBuffer.toString('base64'),
@@ -123,40 +207,81 @@ async function sendViaSendGrid({ to, subject, html, qrBuffer, pdfBuffer, passNum
 
   if (!res.ok) {
     const errText = await res.text().catch(() => '');
-    throw new Error(`SendGrid error (${res.status}): ${errText.slice(0, 200)}`);
+
+    throw new Error(
+      `SendGrid error (${res.status}): ${errText.slice(0, 200)}`
+    );
   }
 
-  return { messageId: res.headers.get('x-message-id') || null };
+  return {
+    messageId: res.headers.get('x-message-id') || null,
+  };
 }
 
-async function sendViaSmtp({ to, subject, html, qrBuffer, pdfBuffer, passNumber, qrCid }) {
-  const gmailUser = process.env.GMAIL_USER?.trim() || ACES_EMAIL;
-  const gmailPass =
-    process.env.GMAIL_APP_PASSWORD?.trim() ||
-    process.env.ACES_GMAIL_APP_PASSWORD?.trim();
+/**
+ * SMTP is supported only in the Node.js deployment.
+ * Cloudflare Workers should use Resend or SendGrid.
+ */
+async function sendViaSmtp({
+  to,
+  subject,
+  html,
+  qrBuffer,
+  pdfBuffer,
+  passNumber,
+  qrCid,
+  env,
+}) {
+  if (env) {
+    throw new Error(
+      'SMTP is not supported in Cloudflare Workers. Configure RESEND_API_KEY or SENDGRID_API_KEY instead.'
+    );
+  }
 
-  const transportConfig = gmailPass && !process.env.SMTP_HOST
+  // Import Nodemailer only when using the Node.js SMTP path.
+  const nodemailerModule = await import('nodemailer');
+  const nodemailer = nodemailerModule.default || nodemailerModule;
+
+  const gmailUser =
+    getConfig('GMAIL_USER') || ACES_EMAIL;
+
+  const gmailPass =
+    getConfig('GMAIL_APP_PASSWORD') ||
+    getConfig('ACES_GMAIL_APP_PASSWORD');
+
+  const smtpHost = getConfig('SMTP_HOST');
+  const smtpPort = Number(getConfig('SMTP_PORT') || 587);
+
+  const transportConfig = gmailPass && !smtpHost
     ? {
       service: 'gmail',
-      auth: { user: gmailUser, pass: gmailPass },
+      auth: {
+        user: gmailUser,
+        pass: gmailPass,
+      },
     }
     : {
-      host: process.env.SMTP_HOST?.trim(),
-      port: Number(process.env.SMTP_PORT || 587),
-      secure: process.env.SMTP_SECURE === 'true' || Number(process.env.SMTP_PORT) === 465,
-      auth: process.env.SMTP_USER
+      host: smtpHost,
+      port: smtpPort,
+      secure:
+        getConfig('SMTP_SECURE') === 'true' ||
+        smtpPort === 465,
+      auth: getConfig('SMTP_USER')
         ? {
-          user: process.env.SMTP_USER.trim(),
-          pass: process.env.SMTP_PASS || '',
+          user: getConfig('SMTP_USER'),
+          pass: getConfig('SMTP_PASS'),
         }
         : undefined,
     };
 
   if (!transportConfig.service && !transportConfig.host) {
-    throw new Error('SMTP_HOST or GMAIL_APP_PASSWORD is not configured.');
+    throw new Error(
+      'SMTP_HOST or GMAIL_APP_PASSWORD is not configured.'
+    );
   }
 
   const transporter = nodemailer.createTransport(transportConfig);
+
   const info = await transporter.sendMail({
     from: getFromAddress(),
     replyTo: getReplyToAddress(),
@@ -178,21 +303,43 @@ async function sendViaSmtp({ to, subject, html, qrBuffer, pdfBuffer, passNumber,
     ],
   });
 
-  return { messageId: info.messageId || null };
+  return {
+    messageId: info.messageId || null,
+  };
 }
 
-export async function generatePassArtifacts(registration, event, appOrigin = '') {
+/**
+ * Generate all registration pass assets:
+ * - Signed QR payload
+ * - QR image
+ * - QR data URL
+ * - PDF pass
+ *
+ * env is optional for backward compatibility with Node.js.
+ */
+export async function generatePassArtifacts(
+  registration,
+  event,
+  appOrigin = '',
+  env
+) {
   const theme = getPassTheme(
     registration.event_id,
     registration.extra_details,
     registration.competition_key
   );
-  const { signature, epassUrl, qrString } = buildPassQrPayload({
+
+  const {
+    signature,
+    epassUrl,
+    qrString,
+  } = buildPassQrPayload({
     passNumber: registration.pass_number,
     eventId: registration.event_id,
     competitionKey: registration.competition_key,
     email: registration.email,
     appOrigin,
+    env,
   });
 
   const enrichedRegistration = {
@@ -201,6 +348,7 @@ export async function generatePassArtifacts(registration, event, appOrigin = '')
   };
 
   const qrAssets = await generatePassQrAssets(qrString, theme);
+
   const pdfBuffer = await renderPassPdfBuffer({
     registration: enrichedRegistration,
     event,
@@ -218,61 +366,83 @@ export async function generatePassArtifacts(registration, event, appOrigin = '')
   };
 }
 
-export async function sendRegistrationPassEmail({ registration, event, artifacts }) {
-  const provider = detectEmailProvider();
+/**
+ * Send the official ACES registration pass email.
+ *
+ * Cloudflare Worker:
+ * sendRegistrationPassEmail({ registration, event, artifacts, env })
+ *
+ * Node.js:
+ * sendRegistrationPassEmail({ registration, event, artifacts })
+ */
+export async function sendRegistrationPassEmail({
+  registration,
+  event,
+  artifacts,
+  env,
+  appOrigin = '',
+}) {
+  const provider = detectEmailProvider(env);
+
   if (!provider) {
     return {
       status: 'not_configured',
       provider: 'none',
-      error: 'No email service credentials configured (RESEND_API_KEY, SENDGRID_API_KEY, or SMTP_*).',
+      error:
+        'No email service credentials configured (RESEND_API_KEY, SENDGRID_API_KEY, or SMTP_*).',
     };
   }
 
   try {
-    const built = artifacts || (await generatePassArtifacts(registration, event));
+    const built =
+      artifacts ||
+      await generatePassArtifacts(
+        registration,
+        event,
+        appOrigin,
+        env
+      );
+
     const qrCid = 'aces-pass-qr@aces.org';
+
     const html = renderPassEmailHtml({
-      registration: { ...registration, pass_signature: built.signature },
+      registration: {
+        ...registration,
+        pass_signature: built.signature,
+      },
       event,
       theme: built.theme,
       qrCid,
       epassUrl: built.epassUrl,
     });
 
-    const competitionTitle = registration.extra_details?.competition || event?.title || registration.event_title;
-    const subject = `Your ACES Pass (${registration.pass_number}) — ${competitionTitle}`;
+    const competitionTitle =
+      registration.extra_details?.competition ||
+      event?.title ||
+      registration.event_title;
+
+    const subject =
+      `Your ACES Pass (${registration.pass_number}) — ${competitionTitle}`;
+
+    const emailArguments = {
+      to: registration.email,
+      subject,
+      html,
+      qrBuffer: built.qrBuffer,
+      pdfBuffer: built.pdfBuffer,
+      passNumber: registration.pass_number,
+      qrCid,
+      env,
+    };
 
     let result;
+
     if (provider === 'resend') {
-      result = await sendViaResend({
-        to: registration.email,
-        subject,
-        html,
-        qrBuffer: built.qrBuffer,
-        pdfBuffer: built.pdfBuffer,
-        passNumber: registration.pass_number,
-        qrCid,
-      });
+      result = await sendViaResend(emailArguments);
     } else if (provider === 'sendgrid') {
-      result = await sendViaSendGrid({
-        to: registration.email,
-        subject,
-        html,
-        qrBuffer: built.qrBuffer,
-        pdfBuffer: built.pdfBuffer,
-        passNumber: registration.pass_number,
-        qrCid,
-      });
+      result = await sendViaSendGrid(emailArguments);
     } else {
-      result = await sendViaSmtp({
-        to: registration.email,
-        subject,
-        html,
-        qrBuffer: built.qrBuffer,
-        pdfBuffer: built.pdfBuffer,
-        passNumber: registration.pass_number,
-        qrCid,
-      });
+      result = await sendViaSmtp(emailArguments);
     }
 
     return {
@@ -282,11 +452,17 @@ export async function sendRegistrationPassEmail({ registration, event, artifacts
       error: null,
     };
   } catch (err) {
-    console.error('Pass email delivery error:', err?.message || err);
+    console.error(
+      'Pass email delivery error:',
+      err?.message || err
+    );
+
     return {
       status: 'failed',
       provider,
-      error: String(err?.message || 'Email delivery failed.').slice(0, 300),
+      error: String(
+        err?.message || 'Email delivery failed.'
+      ).slice(0, 300),
     };
   }
 }
