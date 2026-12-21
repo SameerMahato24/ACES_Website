@@ -129,6 +129,15 @@ const AARAMBH_COMPETITIONS = [
   },
 ];
 
+function hexToRgbTuple(hex) {
+  const clean = String(hex || '').replace('#', '').trim();
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return '56, 189, 248';
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return `${r}, ${g}, ${b}`;
+}
+
 function getEntryModes(competition) {
   if (competition?.id === 'KALAKRITI' || competition?.id === 'DRISHTI') return ['Solo Entry'];
   if (competition?.id === 'DRISHYA') return ['Solo Entry', 'Duo (2 participants)', 'Trio (3 participants)'];
@@ -549,13 +558,15 @@ function CompetitionStageHeader({ competition, onBack, onRegister }) {
       <div className="pointer-events-none absolute inset-0 opacity-20" style={{ backgroundImage: `linear-gradient(${competition.accent}12 1px, transparent 1px), linear-gradient(90deg, ${competition.accent}12 1px, transparent 1px)`, backgroundSize: '54px 54px', maskImage: 'linear-gradient(to right, transparent, black)' }} />
       <div className="relative z-10 grid items-center gap-8 lg:grid-cols-[1.25fr_.75fr] lg:gap-12">
         <div>
-          <button
+          <motion.button
+            whileHover={reduceMotion ? undefined : { x: -2 }}
+            whileTap={reduceMotion ? undefined : { scale: 0.97 }}
             type="button"
             onClick={onBack}
-            className="mb-8 inline-flex items-center gap-2 rounded-xl border border-white/15 bg-black/25 px-4 py-2.5 text-xs font-semibold text-slate-200 transition hover:border-white/40 hover:bg-white/10 hover:text-white"
+            className="mb-8 inline-flex items-center gap-2 rounded-xl border border-white/15 bg-black/25 px-4 py-2.5 text-xs font-semibold text-slate-200 transition hover:border-white/40 hover:bg-white/10 hover:text-white cursor-pointer"
           >
             <ArrowLeft className="h-4 w-4" /> All AARAMBH arenas
-          </button>
+          </motion.button>
           <div className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-[10px] font-bold tracking-[0.14em] uppercase ${competition.badge}`}>
             <Icon className="h-4 w-4" /> {competition.subtitle}
           </div>
@@ -576,14 +587,20 @@ function CompetitionStageHeader({ competition, onBack, onRegister }) {
               <p className="mt-2 text-sm font-semibold text-white">{competition.participation}</p>
             </div>
           </div>
-          <button
+          <motion.button
+            whileHover={reduceMotion ? undefined : { y: -2 }}
+            whileTap={reduceMotion ? undefined : { scale: 0.97 }}
             type="button"
             onClick={onRegister}
-            className="mt-7 inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-slate-950 shadow-[0_0_30px_rgba(255,255,255,.12)] transition hover:-translate-y-0.5 hover:brightness-110"
-            style={{ background: `linear-gradient(100deg, ${competition.accent}, #f8fafc)` }}
+            className="event-cta-btn mt-7 inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm cursor-pointer"
+            style={{
+              '--ev-accent': competition.accent,
+              '--ev-accent-rgb': hexToRgbTuple(competition.accent),
+              color: '#060a14',
+            }}
           >
             Register for {competition.title} <Ticket className="h-4 w-4" />
-          </button>
+          </motion.button>
         </div>
         <div className="relative mx-auto flex aspect-square w-full max-w-sm items-center justify-center lg:max-w-lg">
           <motion.div
@@ -646,6 +663,9 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
   const selectedCompetition = AARAMBH_COMPETITIONS.find(
     (competition) => competition.selectValue === extraDetails.competition
   );
+  const activeFormAccent = selectedCompetition?.accent || (isDisco ? '#e879f9' : '#22d3ee');
+  const activeFormAccentRgb = hexToRgbTuple(activeFormAccent);
+  const reduceMotion = useReducedMotion();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [confirmed, setConfirmed] = useState(null);
@@ -809,7 +829,9 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
                   key={comp.id}
                   initial={{ opacity: 0, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: idx * 0.08 }}
+                  whileHover={reduceMotion ? undefined : { y: -5, scale: 1.01 }}
+                  whileTap={reduceMotion ? undefined : { scale: 0.985 }}
+                  transition={{ delay: idx * 0.06, type: 'spring', stiffness: 280, damping: 24 }}
                   onClick={() => handleSelectAarambhCompetition(comp)}
                   onKeyDown={(keyboardEvent) => {
                     if (keyboardEvent.key === 'Enter' || keyboardEvent.key === ' ') {
@@ -880,9 +902,17 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
         </div>}
 
         {/* Embedded Registration Form */}
-        <div
+        <motion.div
+          key={selectedCompetition?.id || event.id}
+          initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
           id="event-page-registration-form"
-          className={`registration-panel rounded-3xl border p-6 sm:p-8 ${selectedCompetition ? selectedCompetition.border : 'border-cyan-400/25'} ${isAarambh ? 'w-full' : 'lg:col-span-7'}`}
+          style={{
+            '--ev-accent': activeFormAccent,
+            '--ev-accent-rgb': activeFormAccentRgb,
+          }}
+          className={`event-form-shell rounded-3xl border p-6 backdrop-blur-xl sm:p-8 ${isAarambh ? 'w-full' : 'lg:col-span-7'}`}
         >
           {confirmed ? (
             <DigitalPassCard
@@ -894,186 +924,260 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
               }}
             />
           ) : (
-            <form onSubmit={handleSubmit}>
-              <div className="font-mono text-xs font-bold tracking-[0.2em] text-cyan-300 uppercase">
-                In-Built Database Registration
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="flex flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-5">
+                <div>
+                  <div
+                    className="font-mono text-[11px] font-semibold tracking-[0.2em] uppercase"
+                    style={{ color: activeFormAccent }}
+                  >
+                    {selectedCompetition ? `${selectedCompetition.subtitle} · Registration` : 'Official Registration'}
+                  </div>
+                  <h3 className="mt-1.5 font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-white sm:text-[1.75rem]">
+                    Register for {selectedCompetition ? selectedCompetition.title : event.title}
+                  </h3>
+                  <p className="mt-1 text-xs text-slate-400">
+                    Enter your verified student details to receive an instant QR E-Pass.
+                  </p>
+                </div>
+                {selectedCompetition && (
+                  <span
+                    className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[10px] font-semibold uppercase"
+                    style={{
+                      borderColor: `rgba(${activeFormAccentRgb}, 0.4)`,
+                      backgroundColor: `rgba(${activeFormAccentRgb}, 0.1)`,
+                      color: activeFormAccent,
+                    }}
+                  >
+                    <span
+                      className="h-1.5 w-1.5 rounded-full"
+                      style={{ backgroundColor: activeFormAccent }}
+                    />
+                    {selectedCompetition.title}
+                  </span>
+                )}
               </div>
-              <h3 className="mt-1 font-[family-name:var(--font-display)] text-2xl font-bold text-white">
-                Register for {selectedCompetition ? selectedCompetition.title : event.title}
-              </h3>
 
               {error && (
-                <div className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-200">
+                <motion.div
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="rounded-xl border border-rose-500/40 bg-rose-500/12 px-4 py-3 text-xs font-medium text-rose-100"
+                >
                   {error}
-                </div>
+                </motion.div>
               )}
 
-              <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                    {isAarambh && selectedCompetition && participantCount > 1 ? 'Participant 1 full name *' : 'Full Name *'}
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Your full name"
-                    className="w-full rounded-xl border border-slate-700 bg-slate-900/90 px-3.5 py-2.5 text-sm text-white outline-none focus:border-cyan-400"
-                  />
+              <div>
+                <div className="mb-3 font-mono text-[10px] font-semibold tracking-[0.2em] text-slate-400 uppercase">
+                  01 · Participant Details
                 </div>
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                    Email Address *
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@college.edu"
-                    className="w-full rounded-xl border border-slate-700 bg-slate-900/90 px-3.5 py-2.5 text-sm text-white outline-none focus:border-cyan-400"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                    Phone / WhatsApp *
-                  </label>
-                  <input
-                    type="tel"
-                    required
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+91 98765 43210"
-                    className="w-full rounded-xl border border-slate-700 bg-slate-900/90 px-3.5 py-2.5 text-sm text-white outline-none focus:border-cyan-400"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                    {isAarambh && selectedCompetition && participantCount > 1 ? 'Participant 1 roll number / PRN *' : 'Roll No. / PRN *'}
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={rollNumber}
-                    onChange={(e) => setRollNumber(e.target.value)}
-                    placeholder="e.g. CE2026-042"
-                    className="w-full rounded-xl border border-slate-700 bg-slate-900/90 px-3.5 py-2.5 text-sm text-white uppercase placeholder:normal-case outline-none focus:border-cyan-400"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                    Branch *
-                  </label>
-                  <select
-                    value={branch}
-                    onChange={(e) => setBranch(e.target.value)}
-                    className="w-full rounded-xl border border-slate-700 bg-slate-900/90 px-3.5 py-2.5 text-sm text-white outline-none focus:border-cyan-400"
-                  >
-                    {BRANCH_OPTIONS.map((b) => (
-                      <option key={b} value={b}>
-                        {b}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                    Academic Year *
-                  </label>
-                  <select
-                    value={yearOfStudy}
-                    onChange={(e) => setYearOfStudy(e.target.value)}
-                    className="w-full rounded-xl border border-slate-700 bg-slate-900/90 px-3.5 py-2.5 text-sm text-white outline-none focus:border-cyan-400"
-                  >
-                    {YEAR_OPTIONS.map((y) => (
-                      <option key={y} value={y}>
-                        {y}
-                      </option>
-                    ))}
-                  </select>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="event-label">
+                      {isAarambh && selectedCompetition && participantCount > 1 ? 'Participant 1 full name *' : 'Full Name *'}
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="Your full name"
+                      className="event-field"
+                    />
+                  </div>
+                  <div>
+                    <label className="event-label">
+                      Email Address *
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="name@college.edu"
+                      className="event-field"
+                    />
+                  </div>
+                  <div>
+                    <label className="event-label">
+                      Phone / WhatsApp *
+                    </label>
+                    <input
+                      type="tel"
+                      required
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="+91 98765 43210"
+                      className="event-field"
+                    />
+                  </div>
+                  <div>
+                    <label className="event-label">
+                      {isAarambh && selectedCompetition && participantCount > 1 ? 'Participant 1 roll number / PRN *' : 'Roll No. / PRN *'}
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={rollNumber}
+                      onChange={(e) => setRollNumber(e.target.value)}
+                      placeholder="e.g. CE2026-042"
+                      className="event-field font-mono uppercase placeholder:font-sans placeholder:normal-case"
+                    />
+                  </div>
+                  <div>
+                    <label className="event-label">
+                      Branch *
+                    </label>
+                    <select
+                      value={branch}
+                      onChange={(e) => setBranch(e.target.value)}
+                      className="event-field cursor-pointer"
+                    >
+                      {BRANCH_OPTIONS.map((b) => (
+                        <option key={b} value={b}>
+                          {b}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="event-label">
+                      Academic Year *
+                    </label>
+                    <select
+                      value={yearOfStudy}
+                      onChange={(e) => setYearOfStudy(e.target.value)}
+                      className="event-field cursor-pointer"
+                    >
+                      {YEAR_OPTIONS.map((y) => (
+                        <option key={y} value={y}>
+                          {y}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
               </div>
 
               {visibleCustomFields.length > 0 && (
-                <div className="mt-4 space-y-3 rounded-2xl border border-cyan-400/20 bg-cyan-950/20 p-4">
-                  {visibleCustomFields.map((field) => {
-                    const fieldOptions = field.name === 'entry_mode' && selectedCompetition
-                      ? getEntryModes(selectedCompetition)
-                      : field.options;
-                    return (
-                    <div key={field.name}>
-                      <label className="mb-1 block text-xs font-semibold text-cyan-200">
-                        {field.label} {field.required ? '*' : ''}
-                      </label>
-                      {field.type === 'select' ? (
-                        <select
-                          required={field.required}
-                          value={extraDetails[field.name] || ''}
-                          onChange={(e) => handleEventFieldChange(field.name, e.target.value)}
-                          className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm text-white outline-none focus:border-cyan-400"
+                <div
+                  className="space-y-4 rounded-2xl border p-4 sm:p-5"
+                  style={{
+                    borderColor: `rgba(${activeFormAccentRgb}, 0.24)`,
+                    backgroundColor: `rgba(${activeFormAccentRgb}, 0.055)`,
+                  }}
+                >
+                  <div
+                    className="font-mono text-[10px] font-semibold tracking-[0.2em] uppercase"
+                    style={{ color: activeFormAccent }}
+                  >
+                    02 · {selectedCompetition ? `${selectedCompetition.title} Preferences` : 'Event Preferences'}
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    {visibleCustomFields.map((field) => {
+                      const fieldOptions = field.name === 'entry_mode' && selectedCompetition
+                        ? getEntryModes(selectedCompetition)
+                        : field.options;
+                      return (
+                        <div
+                          key={field.name}
+                          className={visibleCustomFields.length === 1 || field.type === 'text' ? 'sm:col-span-2' : ''}
                         >
-                          {field.name === 'competition' && <option value="">Choose a competition</option>}
-                          {fieldOptions?.map((opt) => (
-                            <option key={opt} value={opt}>
-                              {opt}
-                            </option>
+                          <label className="event-label">
+                            {field.label} {field.required ? '*' : ''}
+                          </label>
+                          {field.type === 'select' ? (
+                            <select
+                              required={field.required}
+                              value={extraDetails[field.name] || ''}
+                              onChange={(e) => handleEventFieldChange(field.name, e.target.value)}
+                              className="event-field cursor-pointer"
+                            >
+                              {field.name === 'competition' && <option value="">Choose a competition</option>}
+                              {fieldOptions?.map((opt) => (
+                                <option key={opt} value={opt}>
+                                  {opt}
+                                </option>
+                              ))}
+                            </select>
+                          ) : (
+                            <input
+                              type="text"
+                              required={field.required}
+                              value={extraDetails[field.name] || ''}
+                              onChange={(e) => handleEventFieldChange(field.name, e.target.value)}
+                              placeholder={field.placeholder || ''}
+                              className="event-field"
+                            />
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <AnimatePresence initial={false}>
+                    {isAarambh && selectedCompetition && participantCount > 1 && (
+                      <motion.div
+                        key={`squad-${participantCount}`}
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <div
+                          className="grid gap-4 border-t pt-4 sm:grid-cols-2"
+                          style={{ borderColor: `rgba(${activeFormAccentRgb}, 0.2)` }}
+                        >
+                          {Array.from({ length: participantCount - 1 }, (_, index) => index + 2).map((participantNumber) => (
+                            <fieldset
+                              key={participantNumber}
+                              className="rounded-xl border bg-slate-950/65 p-4"
+                              style={{ borderColor: `rgba(${activeFormAccentRgb}, 0.22)` }}
+                            >
+                              <legend
+                                className="px-1.5 font-mono text-[10px] font-bold tracking-[0.14em] uppercase"
+                                style={{ color: activeFormAccent }}
+                              >
+                                Participant {participantNumber}
+                              </legend>
+                              <label className="event-label mt-1" htmlFor={`participant-${participantNumber}-name`}>Full name *</label>
+                              <input
+                                id={`participant-${participantNumber}-name`}
+                                required
+                                value={extraDetails[`participant_${participantNumber}_name`] || ''}
+                                onChange={(changeEvent) => handleEventFieldChange(`participant_${participantNumber}_name`, changeEvent.target.value)}
+                                className="event-field"
+                                placeholder={`Participant ${participantNumber} name`}
+                              />
+                              <label className="event-label mt-3" htmlFor={`participant-${participantNumber}-roll`}>Roll number / PRN *</label>
+                              <input
+                                id={`participant-${participantNumber}-roll`}
+                                required
+                                value={extraDetails[`participant_${participantNumber}_roll_number`] || ''}
+                                onChange={(changeEvent) => handleEventFieldChange(`participant_${participantNumber}_roll_number`, changeEvent.target.value)}
+                                className="event-field font-mono uppercase placeholder:font-sans placeholder:normal-case"
+                                placeholder="e.g. CE2026-043"
+                              />
+                            </fieldset>
                           ))}
-                        </select>
-                      ) : (
-                        <input
-                          type="text"
-                          required={field.required}
-                          value={extraDetails[field.name] || ''}
-                          onChange={(e) => handleEventFieldChange(field.name, e.target.value)}
-                          placeholder={field.placeholder || ''}
-                          className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm text-white outline-none focus:border-cyan-400"
-                        />
-                      )}
-                    </div>
-                    );
-                  })}
-                  {isAarambh && selectedCompetition && participantCount > 1 && (
-                    <div className="grid gap-4 border-t border-cyan-300/15 pt-4 sm:grid-cols-2">
-                      {Array.from({ length: participantCount - 1 }, (_, index) => index + 2).map((participantNumber) => (
-                        <fieldset key={participantNumber} className="rounded-xl border border-sky-300/20 bg-slate-950/75 p-4">
-                          <legend className="px-1 text-xs font-bold text-cyan-100">Participant {participantNumber}</legend>
-                          <label className="mt-1 block text-[11px] text-slate-300" htmlFor={`participant-${participantNumber}-name`}>Full name *</label>
-                          <input
-                            id={`participant-${participantNumber}-name`}
-                            required
-                            value={extraDetails[`participant_${participantNumber}_name`] || ''}
-                            onChange={(changeEvent) => handleEventFieldChange(`participant_${participantNumber}_name`, changeEvent.target.value)}
-                            className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-cyan-400"
-                          />
-                          <label className="mt-3 block text-[11px] text-slate-300" htmlFor={`participant-${participantNumber}-roll`}>Roll number / PRN *</label>
-                          <input
-                            id={`participant-${participantNumber}-roll`}
-                            required
-                            value={extraDetails[`participant_${participantNumber}_roll_number`] || ''}
-                            onChange={(changeEvent) => handleEventFieldChange(`participant_${participantNumber}_roll_number`, changeEvent.target.value)}
-                            className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white outline-none focus:border-cyan-400"
-                          />
-                        </fieldset>
-                      ))}
-                    </div>
-                  )}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               )}
 
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-1.5 text-xs text-slate-400">
-                  <ShieldCheck className="h-4 w-4 text-cyan-400" />
-                  <span>Instant pass saved &amp; emailed automatically</span>
+              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
+                <div className="flex items-center gap-2 text-xs text-slate-300">
+                  <ShieldCheck className="h-4 w-4 shrink-0" style={{ color: activeFormAccent }} />
+                  <span>Instant verified pass saved &amp; emailed automatically</span>
                 </div>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className={`flex items-center gap-2 rounded-2xl bg-gradient-to-r px-6 py-3 text-sm font-bold text-slate-950 transition hover:scale-[1.01] disabled:opacity-60 cursor-pointer ${
-                    isDisco
-                      ? 'from-fuchsia-400 via-pink-300 to-cyan-300 shadow-[0_0_24px_rgba(232,121,249,0.35)]'
-                      : 'from-cyan-300 via-sky-400 to-indigo-300 shadow-[0_0_24px_rgba(34,211,238,0.35)]'
-                  }`}
+                  className="event-cta-btn inline-flex min-w-[200px] items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
                 >
                   {submitting ? (
                     <>
@@ -1087,7 +1191,7 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
               </div>
             </form>
           )}
-        </div>
+        </motion.div>
       </div>
       ) : (
         <div className="mt-6 rounded-2xl border border-dashed border-cyan-300/25 bg-cyan-950/15 px-5 py-4 text-sm text-slate-300">

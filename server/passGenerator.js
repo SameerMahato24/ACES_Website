@@ -802,6 +802,17 @@ export async function renderPassPdfBuffer({
     doc.save();
     doc.roundedRect(qrX - 8, qrY - 8, qrSize + 16, qrSize + 16, 10)
       .fill(p.qrLight);
+    // Minimal precision corner framing ticks around QR
+    doc.lineWidth(1.2).strokeColor(p.accent).opacity(0.85);
+    const qL = qrX - 10;
+    const qT = qrY - 10;
+    const qR = qrX + qrSize + 10;
+    const qB = qrY + qrSize + 10;
+    doc.moveTo(qL, qT + 10).lineTo(qL, qT).lineTo(qL + 10, qT).stroke();
+    doc.moveTo(qR - 10, qT).lineTo(qR, qT).lineTo(qR, qT + 10).stroke();
+    doc.moveTo(qL, qB - 10).lineTo(qL, qB).lineTo(qL + 10, qB).stroke();
+    doc.moveTo(qR - 10, qB).lineTo(qR, qB).lineTo(qR, qB - 10).stroke();
+    doc.opacity(1);
 
     doc.image(qrBuffer, qrX, qrY, {
       width: qrSize,
