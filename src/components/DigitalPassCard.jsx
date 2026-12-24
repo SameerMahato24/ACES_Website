@@ -102,6 +102,30 @@ function ThemeMotifSvg({ motif, palette, isLight }) {
       </svg>
     );
   }
+  if (motif === 'compass') {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 480 280" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full" opacity="0.22">
+        <circle cx="408" cy="76" r="54" fill="none" stroke={palette.accent} strokeWidth="1" strokeDasharray="4 4" />
+        <circle cx="408" cy="76" r="32" fill="none" stroke={palette.accentSecondary} strokeWidth="0.9" />
+        <path d="M408 32 L416 76 L408 120 L400 76 Z" fill="none" stroke={palette.accent} strokeWidth="0.9" />
+        <path d="M36 244 Q 140 198, 224 226 T 426 154" fill="none" stroke={palette.accent} strokeWidth="1" strokeDasharray="5 5" />
+        <circle cx="36" cy="244" r="3" fill={palette.accentSecondary} />
+        <circle cx="224" cy="226" r="3" fill={palette.accent} />
+        <circle cx="426" cy="154" r="3.5" fill={palette.accentSecondary} />
+      </svg>
+    );
+  }
+  if (motif === 'steps') {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 480 280" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full" opacity="0.2">
+        <path d="M270 258 H320 V222 H370 V186 H420 V150 H470" fill="none" stroke={palette.accent} strokeWidth="1.2" />
+        <circle cx="320" cy="222" r="3" fill={palette.accent} />
+        <circle cx="370" cy="186" r="3" fill={palette.accent} />
+        <circle cx="420" cy="150" r="3" fill={palette.accent} />
+        <circle cx="470" cy="150" r="3" fill={palette.accentSecondary} />
+      </svg>
+    );
+  }
   return null;
 }
 

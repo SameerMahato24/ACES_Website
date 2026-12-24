@@ -75,8 +75,8 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister }
             </div>
             <div className="border-l border-white/10 pl-4">
               <div className="text-[10px] font-medium tracking-[0.16em] text-slate-400 uppercase">AARAMBH</div>
-              <div className="mt-2 font-[family-name:var(--font-display)] text-xl font-semibold text-white sm:text-2xl">7 arenas</div>
-              <div className="mt-1 text-xs text-slate-400">Art · code · games</div>
+              <div className="mt-2 font-[family-name:var(--font-display)] text-xl font-semibold text-white sm:text-2xl">9 arenas</div>
+              <div className="mt-1 text-xs text-slate-400">Art · code · career</div>
             </div>
           </div>
         </motion.div>
@@ -131,12 +131,12 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister }
                   className="group flex min-h-[116px] flex-col justify-center border-t border-white/10 px-5 py-4 text-left transition-colors hover:bg-white/[0.04]"
                 >
                   <span className="text-[10px] font-semibold tracking-[0.15em] text-amber-200 uppercase">
-                    <Layers className="mr-1 inline h-3 w-3" /> Five competitions
+                    <Layers className="mr-1 inline h-3 w-3" /> Nine competitions
                   </span>
                   <span className="mt-2 flex items-center justify-between gap-2 text-sm font-semibold text-white">
                     {aarambh.title}<ArrowRight className="h-4 w-4 shrink-0 text-amber-200 transition-transform group-hover:translate-x-1" />
                   </span>
-                  <span className="mt-1 text-xs text-slate-400">Kalakriti · Kurukshetra · Nritya · Kalpa · Yantra</span>
+                  <span className="mt-1 text-xs text-slate-400">Kalakriti · Kurukshetra · Nritya · Kalpa · Yantra · Drishti · Drishya · Chakravyuh · Vijaypath</span>
                 </button>
               )}
             </div>

@@ -223,6 +223,60 @@ export const PASS_THEMES = {
     },
   },
 
+  CHAKRAVYUH: {
+    key: 'CHAKRAVYUH',
+    prefix: 'AAR-CKV',
+    eventCategoryLabel: 'CODE HUNT · EXPEDITION PASS',
+    subtitle: 'ACES AARAMBH · Multi-Spot Clue & Code Hunt',
+    motif: 'compass',
+    isLight: false,
+    palette: {
+      bg: '#041114',
+      bgSecondary: '#081E22',
+      border: '#0F766E',
+      accent: '#2DD4BF',
+      accentSecondary: '#FBBF24',
+      textPrimary: '#F0FDFA',
+      textMuted: '#99F6E4',
+      badgeBg: '#134E4A',
+      badgeText: '#CCFBF1',
+      qrDark: '#041114',
+      qrLight: '#FFFFFF',
+    },
+    typography: {
+      displayStyle: 'tech',
+      fontStack: "'Outfit', 'Segoe UI', Arial, sans-serif",
+      accentFont: "'JetBrains Mono', 'Courier New', monospace",
+    },
+  },
+
+  VIJAYPATH: {
+    key: 'VIJAYPATH',
+    prefix: 'AAR-VJP',
+    eventCategoryLabel: 'CAREER PREP · PLACEMENT PASS',
+    subtitle: 'ACES AARAMBH · Aptitude, GD, Coding & Interview',
+    motif: 'steps',
+    isLight: false,
+    palette: {
+      bg: '#0C0B07',
+      bgSecondary: '#17140C',
+      border: '#A16207',
+      accent: '#FACC15',
+      accentSecondary: '#F8FAFC',
+      textPrimary: '#FEFCE8',
+      textMuted: '#FDE68A',
+      badgeBg: '#422006',
+      badgeText: '#FEF08A',
+      qrDark: '#0C0B07',
+      qrLight: '#FFFFFF',
+    },
+    typography: {
+      displayStyle: 'modern',
+      fontStack: "'Outfit', 'Segoe UI', Arial, sans-serif",
+      accentFont: "'Syne', 'Segoe UI', sans-serif",
+    },
+  },
+
   LITERARY: {
     key: 'LITERARY',
     prefix: 'AAR-LIT',
@@ -340,6 +394,8 @@ export function resolveCompetitionKey(eventId, extraDetails = {}) {
   if (compRaw) {
     const token = compRaw.split(/[\s-]+/)[0];
     if (PASS_THEMES[token]) return token;
+    if (compRaw.includes('CHAKRA') || compRaw.includes('CLUE') || compRaw.includes('TREASURE')) return 'CHAKRAVYUH';
+    if (compRaw.includes('VIJAY') || compRaw.includes('PLACEMENT')) return 'VIJAYPATH';
     if (compRaw.includes('PAINT') || compRaw.includes('ART')) return 'KALAKRITI';
     if (compRaw.includes('HACK') || compRaw.includes('CODE') || compRaw.includes('TECH')) return 'KALPA';
     if (compRaw.includes('HARD') || compRaw.includes('ROBOT') || compRaw.includes('IOT')) return 'YANTRA';

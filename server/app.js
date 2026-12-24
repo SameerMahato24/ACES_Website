@@ -183,6 +183,16 @@ export function createApiRouter({
     });
   });
 
+  const EXTRA_AARAMBH_COMPETITIONS = [
+    'CHAKRAVYUH - Code & Clue Hunt',
+    'VIJAYPATH - Placement Preparation Series',
+  ];
+
+  const EXTRA_AARAMBH_HIGHLIGHTS = [
+    'CHAKRAVYUH - Code & Clue Hunt (Team trail; solve codes & clues across spots)',
+    'VIJAYPATH - Placement Preparation Series (Solo; Aptitude, GD, Coding & Interview)',
+  ];
+
   // GET EVENTS
   router.get('/events', async (_req, res) => {
     try {
@@ -190,12 +200,37 @@ export function createApiRouter({
 
       const events = rows.map(({ registered_count, ...event }) => {
         if (event.id === 'aces-aarambh') {
+          const customFields = Array.isArray(event.custom_fields)
+            ? event.custom_fields.map((field) => {
+                if (field?.name !== 'competition' || !Array.isArray(field.options)) {
+                  return field;
+                }
+                const mergedOptions = [...field.options];
+                for (const opt of EXTRA_AARAMBH_COMPETITIONS) {
+                  if (!mergedOptions.includes(opt)) mergedOptions.push(opt);
+                }
+                return { ...field, options: mergedOptions };
+              })
+            : event.custom_fields;
+
+          const highlights = Array.isArray(event.highlights)
+            ? [...event.highlights]
+            : [];
+          for (const item of EXTRA_AARAMBH_HIGHLIGHTS) {
+            const prefix = item.split(' - ')[0];
+            if (!highlights.some((h) => String(h).startsWith(prefix))) {
+              highlights.push(item);
+            }
+          }
+
           return {
             ...event,
             date_label: 'Coming Soon',
             event_iso: '',
             time_label: 'Coming Soon',
             status: 'Coming Soon',
+            highlights,
+            custom_fields: customFields,
           };
         }
         if (event.id === 'aces-freshers-party' && Array.isArray(event.custom_fields)) {
@@ -293,10 +328,14 @@ export function createApiRouter({
               const competition = String(details.competition || '');
               const mode = String(details.entry_mode || '');
 
-              const competitionOptions =
+              const dbCompetitionOptions =
                 (targetEvent.custom_fields || []).find(
                   (field) => field.name === 'competition'
                 )?.options || [];
+              const competitionOptions = [...dbCompetitionOptions];
+              for (const opt of EXTRA_AARAMBH_COMPETITIONS) {
+                if (!competitionOptions.includes(opt)) competitionOptions.push(opt);
+              }
 
               if (!competitionOptions.includes(competition)) {
                 const err = new Error(
@@ -308,7 +347,8 @@ export function createApiRouter({
 
               const allowedModes =
                 competition.startsWith('KALAKRITI') ||
-                  competition.startsWith('DRISHTI')
+                  competition.startsWith('DRISHTI') ||
+                  competition.startsWith('VIJAYPATH')
                   ? ['Solo Entry']
                   : competition.startsWith('DRISHYA')
                     ? [
@@ -316,11 +356,17 @@ export function createApiRouter({
                       'Duo (2 participants)',
                       'Trio (3 participants)',
                     ]
-                    : [
-                      'Solo Entry',
-                      'Duo (2 participants)',
-                      'Quad (4 participants)',
-                    ];
+                    : competition.startsWith('CHAKRAVYUH')
+                      ? [
+                        'Duo (2 participants)',
+                        'Trio (3 participants)',
+                        'Quad (4 participants)',
+                      ]
+                      : [
+                        'Solo Entry',
+                        'Duo (2 participants)',
+                        'Quad (4 participants)',
+                      ];
 
               if (!allowedModes.includes(mode)) {
                 const err = new Error(

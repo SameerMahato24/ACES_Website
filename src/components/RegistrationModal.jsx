@@ -16,8 +16,9 @@ const BRANCH_OPTIONS = [
 const YEAR_OPTIONS = ['First Year (FE)', 'Second Year (SE)', 'Third Year (TE)', 'Final Year (BE)'];
 
 function getEntryModes(competition) {
-  if (competition === 'KALAKRITI' || competition === 'DRISHTI') return ['Solo Entry'];
+  if (competition === 'KALAKRITI' || competition === 'DRISHTI' || competition === 'VIJAYPATH') return ['Solo Entry'];
   if (competition === 'DRISHYA') return ['Solo Entry', 'Duo (2 participants)', 'Trio (3 participants)'];
+  if (competition === 'CHAKRAVYUH') return ['Duo (2 participants)', 'Trio (3 participants)', 'Quad (4 participants)'];
   return ['Solo Entry', 'Duo (2 participants)', 'Quad (4 participants)'];
 }
 
@@ -55,7 +56,8 @@ export default function RegistrationModal({ isOpen, events, selectedEvent, onClo
       const next = { ...previous, [fieldName]: value };
       if (fieldName === 'competition') {
         const competition = value.split(' ')[0];
-        if (!getEntryModes(competition).includes(next.entry_mode)) next.entry_mode = 'Solo Entry';
+        const allowedModes = getEntryModes(competition);
+        if (!allowedModes.includes(next.entry_mode)) next.entry_mode = allowedModes[0];
       }
       if (fieldName === 'entry_mode' || fieldName === 'competition') {
         for (let number = 2; number <= 4; number += 1) {
@@ -357,7 +359,7 @@ export default function RegistrationModal({ isOpen, events, selectedEvent, onClo
                           </div>
                           );
                         })}
-                        {activeEvent.id === 'aces-aarambh' && selectedCompetition && selectedCompetition !== 'KALAKRITI' && participantCount > 1 && (
+                        {activeEvent.id === 'aces-aarambh' && selectedCompetition && !['KALAKRITI', 'DRISHTI', 'VIJAYPATH'].includes(selectedCompetition) && participantCount > 1 && (
                           <div className="grid gap-3 border-t border-sky-300/15 pt-4 sm:grid-cols-2">
                             {Array.from({ length: participantCount - 1 }, (_, index) => index + 2).map((participantNumber) => (
                               <fieldset key={participantNumber} className="rounded-xl border border-sky-300/15 bg-slate-950/25 p-4">

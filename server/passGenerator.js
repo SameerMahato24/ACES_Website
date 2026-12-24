@@ -468,6 +468,25 @@ function drawMotifOnPdf(doc, theme, width, height) {
     doc.opacity(0.45).lineWidth(1.2).strokeColor(p.accent);
     doc.moveTo(16, 36).lineTo(16, 16).lineTo(36, 16).stroke();
     doc.moveTo(16, height - 36).lineTo(16, height - 16).lineTo(36, height - 16).stroke();
+  } else if (theme.motif === 'compass') {
+    doc.opacity(0.24).lineWidth(1).strokeColor(p.accent);
+    doc.circle(width - 96, 86, 46).dash(4, { space: 4 }).stroke();
+    doc.undash();
+    doc.opacity(0.2).strokeColor(p.accentSecondary).circle(width - 96, 86, 26).stroke();
+    doc.opacity(0.22).strokeColor(p.accent);
+    doc.moveTo(28, height - 38).bezierCurveTo(130, height - 86, 240, height - 22, 370, height - 74).dash(5, { space: 4 }).stroke();
+    doc.undash();
+  } else if (theme.motif === 'steps') {
+    doc.opacity(0.2).lineWidth(1.2).strokeColor(p.accent);
+    doc.moveTo(280, height - 18)
+      .lineTo(318, height - 18)
+      .lineTo(318, height - 42)
+      .lineTo(356, height - 42)
+      .lineTo(356, height - 66)
+      .lineTo(394, height - 66)
+      .lineTo(394, height - 90)
+      .lineTo(432, height - 90)
+      .stroke();
   }
 
   doc.restore();

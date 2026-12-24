@@ -16,6 +16,8 @@ import {
   Disc3,
   Camera,
   Clapperboard,
+  Compass,
+  Briefcase,
   Flame,
   Ticket,
   Loader2,
@@ -127,6 +129,36 @@ const AARAMBH_COMPETITIONS = [
     description: 'DRISHYA is a short-film storytelling challenge. Create and edit a concise original film using your own devices, then introduce the work and explain its idea, choices, and message. Entries are judged on storytelling, visual craft, sound, and how clearly the film leaves its meaning with the audience.',
     details: 'Original short film · device-based production · screening and creator explanation',
   },
+  {
+    id: 'CHAKRAVYUH',
+    selectValue: 'CHAKRAVYUH - Code & Clue Hunt',
+    title: 'CHAKRAVYUH',
+    subtitle: 'Code & Clue Hunt',
+    accent: '#14b8a6',
+    participation: 'Duo (2 participants) · Trio (3 participants) · Quad (4 participants)',
+    icon: Compass,
+    gradient: 'from-teal-500/25 via-cyan-600/15 to-slate-950',
+    border: 'border-teal-400/40',
+    badge: 'text-teal-300 bg-teal-500/15 border-teal-400/35',
+    description:
+      'CHAKRAVYUH is a team clue-and-code hunt across campus spots. At each spot, your team receives a clue and a coding challenge — solve the code to unlock the clue for the next spot. The team that cracks every code and clue and reaches the final spot first wins CHAKRAVYUH.',
+    details: 'Multi-spot trail · solve code at each spot · race to the final checkpoint',
+  },
+  {
+    id: 'VIJAYPATH',
+    selectValue: 'VIJAYPATH - Placement Preparation Series',
+    title: 'VIJAYPATH',
+    subtitle: 'Placement Preparation Series',
+    accent: '#eab308',
+    participation: 'Solo entry only',
+    icon: Briefcase,
+    gradient: 'from-yellow-500/25 via-amber-600/15 to-slate-950',
+    border: 'border-yellow-400/40',
+    badge: 'text-yellow-300 bg-yellow-500/15 border-yellow-400/35',
+    description:
+      'VIJAYPATH is a solo placement preparation series designed to get you ready for upcoming company drives. Experience the complete hiring journey step by step — clearing the Aptitude Test, Group Discussion (GD) round, Coding round, and the final Interview round.',
+    details: 'Aptitude · Group Discussion (GD) · Coding Round · Final Interview',
+  },
 ];
 
 function hexToRgbTuple(hex) {
@@ -139,8 +171,9 @@ function hexToRgbTuple(hex) {
 }
 
 function getEntryModes(competition) {
-  if (competition?.id === 'KALAKRITI' || competition?.id === 'DRISHTI') return ['Solo Entry'];
+  if (competition?.id === 'KALAKRITI' || competition?.id === 'DRISHTI' || competition?.id === 'VIJAYPATH') return ['Solo Entry'];
   if (competition?.id === 'DRISHYA') return ['Solo Entry', 'Duo (2 participants)', 'Trio (3 participants)'];
+  if (competition?.id === 'CHAKRAVYUH') return ['Duo (2 participants)', 'Trio (3 participants)', 'Quad (4 participants)'];
   return ['Solo Entry', 'Duo (2 participants)', 'Quad (4 participants)'];
 }
 
@@ -212,6 +245,16 @@ function EventAtmosphere({ isAarambh, competition }) {
       Icon: Clapperboard,
       accent: '#fb923c',
       background: 'linear-gradient(90deg, rgba(251,146,60,.045) 1px, transparent 1px), radial-gradient(ellipse at 70% 24%, rgba(249,115,22,.19), transparent 36%), radial-gradient(ellipse at 25% 78%, rgba(190,24,93,.14), transparent 36%)',
+    },
+    CHAKRAVYUH: {
+      Icon: Compass,
+      accent: '#14b8a6',
+      background: 'linear-gradient(rgba(20,184,166,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(20,184,166,.05) 1px, transparent 1px), radial-gradient(ellipse at 74% 30%, rgba(20,184,166,.2), transparent 38%), radial-gradient(ellipse at 22% 76%, rgba(251,191,36,.12), transparent 36%)',
+    },
+    VIJAYPATH: {
+      Icon: Briefcase,
+      accent: '#eab308',
+      background: 'linear-gradient(135deg, rgba(234,179,8,.045) 1px, transparent 1px), radial-gradient(ellipse at 76% 28%, rgba(234,179,8,.19), transparent 36%), radial-gradient(ellipse at 24% 74%, rgba(250,204,21,.1), transparent 36%)',
     },
   }[competition.id];
 
@@ -512,7 +555,7 @@ function AarambhStageHeader({ event }) {
       <div className="relative z-10">
         <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/40 bg-cyan-500/15 px-4 py-1.5 font-mono text-xs font-bold tracking-[0.22em] text-cyan-200 uppercase">
           <Sparkles className="h-4 w-4 text-cyan-300" />
-          ACES Annual Mega Festival · 7 Flagship Arenas
+          ACES Annual Mega Festival · 9 Flagship Arenas
         </div>
         <h1
           className="event-display mt-5 max-w-full leading-[0.95] break-words text-white"
@@ -691,11 +734,12 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
   }, [event.id]);
 
   const handleSelectAarambhCompetition = (comp) => {
+    const allowedModes = getEntryModes(comp);
     setExtraDetails((previous) => {
       const next = {
         ...previous,
         competition: comp.selectValue,
-        entry_mode: getEntryModes(comp).includes(previous.entry_mode) ? previous.entry_mode : 'Solo Entry',
+        entry_mode: allowedModes.includes(previous.entry_mode) ? previous.entry_mode : allowedModes[0],
       };
       for (let number = 2; number <= 4; number += 1) {
         delete next[`participant_${number}_name`];
@@ -717,7 +761,7 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
       if (fieldName === 'competition') {
         const competition = AARAMBH_COMPETITIONS.find((item) => item.selectValue === value);
         const allowedModes = getEntryModes(competition);
-        if (!allowedModes.includes(next.entry_mode)) next.entry_mode = 'Solo Entry';
+        if (!allowedModes.includes(next.entry_mode)) next.entry_mode = allowedModes[0];
       }
       if (fieldName === 'entry_mode' || fieldName === 'competition') {
         delete next.participant_2_name;
@@ -803,13 +847,13 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
         <AarambhStageHeader event={event} />
       )}
 
-      {/* AARAMBH 7 Competitions Arena */}
+      {/* AARAMBH 9 Competitions Arena */}
       {isAarambh && !selectedCompetition && (
         <div className="mt-12">
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <div>
               <div className="font-mono text-xs font-bold tracking-[0.22em] text-cyan-300 uppercase">
-                7 Flagship Competitions
+                9 Flagship Competitions
               </div>
               <h2 className="mt-1 font-[family-name:var(--font-display)] text-2xl font-extrabold text-white sm:text-3xl">
                 Choose Your ACES AARAMBH Arena
