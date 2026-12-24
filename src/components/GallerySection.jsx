@@ -71,7 +71,7 @@ export default function GallerySection() {
           caption: `${items.length} ${items.length === 1 ? 'item' : 'photos and videos'} · Open to view the collection`,
           albumCount: items.length,
           isAlbumCover: true,
-          videoUrl: cover.coverLoop ? cover.videoUrl : undefined,
+          videoUrl: cover.videoUrl,
         };
       });
 
@@ -234,7 +234,7 @@ export default function GallerySection() {
                       <ImagePlus className="h-5 w-5" />
                     </div>
                     <span className="mt-3 rounded-full border border-white/15 bg-black/45 px-3 py-0.5 text-[10px] font-semibold tracking-[0.2em] text-white/85 uppercase">
-                      {item.year} · Archive Slot
+                      {item.videoUrl ? 'Video Collection' : `${item.year} · Archive Slot`}
                     </span>
                   </div>
                 )}
