@@ -109,7 +109,7 @@ export default function AboutPage({ onBack, onNavigateSection, onOpenEventPage, 
                 type="button"
                 initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
+                viewport={{ once: false, amount: 0.15 }}
                 transition={{ duration: 0.48, delay: index * 0.05, ease: [0.22, 1, 0.36, 1] }}
                 onClick={() => openExperience(item)}
                 className={`host-shimmer-card group flex cursor-pointer flex-col justify-between rounded-[1.5rem] p-6 text-left sm:p-7 ${featured ? 'sm:col-span-2 lg:col-span-3 lg:flex-row lg:items-center lg:gap-10' : ''}`}

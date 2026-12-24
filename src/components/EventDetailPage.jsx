@@ -6,6 +6,7 @@ import AarambhIgnitionIntro, { AarambhEmberDrift } from './AarambhIgnitionIntro'
 import { authorizedRegistrationFetch } from '../utils/apiAuth';
 import {
   ArrowLeft,
+  ArrowRight,
   Clock,
   MapPin,
   Sparkles,
@@ -802,7 +803,7 @@ export default function EventDetailPage({ event, activeArenaId = null, onSelectA
                     <div className="mt-3 flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs font-semibold" style={{ color: comp.accent, borderColor: `${comp.accent}44`, backgroundColor: `${comp.accent}12` }}>
                       <span>{comp.participation}</span>
                       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white" style={{ backgroundColor: comp.accent }}>
-                        →
+                        <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.25} />
                       </span>
                     </div>
                   </div>

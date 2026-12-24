@@ -111,7 +111,7 @@ export default function EventsSection({
                     key={event.id}
                     initial={{ opacity: 0, y: 26 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.15 }}
+                    viewport={{ once: false, amount: 0.15 }}
                     transition={{ duration: 0.65, delay: idx * 0.12, ease }}
                     className={`group relative flex flex-col justify-between overflow-hidden rounded-[1.75rem] border p-7 transition-all duration-400 hover:-translate-y-1.5 sm:p-9 ${isDisco
                         ? 'border-fuchsia-300/35 bg-[#1d1e1a] hover:border-fuchsia-300/55 hover:shadow-[0_24px_60px_rgba(217,70,239,0.12)]'

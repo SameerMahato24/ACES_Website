@@ -220,7 +220,7 @@ export default function RepresentativesSection() {
                 id="section-faculty"
                 initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
+                viewport={{ once: false, amount: 0.2 }}
                 transition={{ duration: 0.5, ease }}
                 role="button"
                 tabIndex={0}
@@ -282,7 +282,7 @@ export default function RepresentativesSection() {
                     key={member.id}
                     initial={{ opacity: 0, y: 18 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.15 }}
+                    viewport={{ once: false, amount: 0.15 }}
                     transition={{ duration: 0.45, delay: idx * 0.06, ease }}
                   >
                     <ProfileCard
@@ -315,7 +315,7 @@ export default function RepresentativesSection() {
                     key={member.id}
                     initial={{ opacity: 0, y: 18 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.15 }}
+                    viewport={{ once: false, amount: 0.15 }}
                     transition={{ duration: 0.45, delay: idx * 0.06, ease }}
                   >
                     <ProfileCard
@@ -348,7 +348,7 @@ export default function RepresentativesSection() {
                     key={team.id}
                     initial={{ opacity: 0, y: 12 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.12 }}
+                    viewport={{ once: false, amount: 0.12 }}
                     transition={{ duration: 0.35, delay: (idx % 3) * 0.04, ease }}
                     className="antra-card rounded-2xl p-3.5 sm:p-4"
                   >

@@ -38,7 +38,7 @@ function TypewriterText({ text, className }) {
 
 function HeroCount({ value, delay = 0 }) {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.7 });
+  const isInView = useInView(ref, { once: false, amount: 0.7 });
   const [count, setCount] = useState(0);
 
   useEffect(() => {
@@ -114,7 +114,7 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
               <motion.div
                 initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.45 }}
+                viewport={{ once: false, amount: 0.45 }}
                 transition={{ duration: 0.75, delay: 0.3, ease }}
                 className={`grid w-full grid-cols-3 gap-3 border-t pt-6 sm:gap-6 ${isDark ? 'border-white/10' : 'border-slate-900/10'}`}
               >
@@ -225,7 +225,7 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
             <motion.div
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
+              viewport={{ once: false, amount: 0.2 }}
               transition={{ duration: 0.7, ease }}
               className="lg:col-span-8"
             >
@@ -249,7 +249,7 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
                   key={pillar.title}
                   initial={{ opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
+                  viewport={{ once: false, amount: 0.15 }}
                   transition={{ duration: 0.55, delay: idx * 0.08, ease }}
                   className="antra-card flex flex-col justify-between rounded-[1.5rem] p-7"
                 >

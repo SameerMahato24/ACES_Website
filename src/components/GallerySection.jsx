@@ -197,7 +197,7 @@ export default function GallerySection() {
           layout
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.08 }}
+          viewport={{ once: false, amount: 0.08 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           className="mt-10 grid grid-flow-dense auto-rows-[260px] grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3"
         >

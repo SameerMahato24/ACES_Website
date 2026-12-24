@@ -11,11 +11,14 @@ const STATS = [
 
 function CountUp({ value, width, delay = 0 }) {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.7 });
+  const isInView = useInView(ref, { once: false, amount: 0.7 });
   const [count, setCount] = useState(0);
 
   useEffect(() => {
-    if (!isInView) return undefined;
+    if (!isInView) {
+      setCount(0);
+      return undefined;
+    }
 
     let frameId;
     const duration = 1050;
@@ -47,7 +50,7 @@ export default function StatsSection() {
             key={stat.label}
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: false, amount: 0.2 }}
             transition={{ duration: 0.5, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="theme-ink font-[family-name:var(--font-display)] text-5xl font-extrabold tracking-tight sm:text-6xl">
