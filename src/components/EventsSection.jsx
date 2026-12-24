@@ -3,7 +3,6 @@ import {
   Clock,
   MapPin,
   Sparkles,
-  CheckCircle2,
   ArrowUpRight,
   ArrowRight,
   Disc3,
@@ -70,9 +69,9 @@ const HOST_EXPERIENCES = [
     num: '06',
     title: 'Farewell',
     category: 'Tradition',
-    desc: 'A warm send-off celebrating graduating seniors, shared milestones, memories, and lifelong ACES bonds.',
+    desc: 'A warm send-off celebrating graduating seniors, shared milestones, memories, and lifelong ACES bonds. Happening soon.',
     icon: HeartHandshake,
-    action: 'gallery',
+    action: 'soon',
   },
   {
     num: '07',
@@ -100,6 +99,10 @@ export default function EventsSection({
   const isDark = theme === 'dark';
 
   const handleExpClick = (action) => {
+    if (action === 'soon') {
+      window.alert('Farewell is happening soon. Stay tuned for updates!');
+      return;
+    }
     if (action === 'freshers') {
       const target = events.find((e) => e.id === 'aces-freshers-party');
       if (target) onOpenEventPage(target);
@@ -120,7 +123,7 @@ export default function EventsSection({
         id="events"
         className={`relative z-10 overflow-hidden border-t py-24 sm:py-28 transition-colors duration-300 ${
           isDark
-            ? 'arch-grid-dark border-white/10 bg-[#0b1120] text-white'
+            ? 'arch-grid-dark border-white/15 bg-[#080808] text-white'
             : 'arch-grid-bg border-slate-200 bg-[#eef2f7] text-slate-900'
         }`}
       >
@@ -136,7 +139,7 @@ export default function EventsSection({
           aria-hidden="true"
           className={`pointer-events-none absolute inset-0 ${
             isDark
-              ? 'bg-[radial-gradient(ellipse_at_78%_18%,rgba(244,200,74,0.12),transparent_48%),linear-gradient(180deg,rgba(11,17,32,0.92)_0%,rgba(8,13,24,0.97)_100%)]'
+              ? 'bg-[radial-gradient(ellipse_at_78%_18%,rgba(244,200,74,0.08),transparent_48%),linear-gradient(180deg,rgba(10,10,10,0.92)_0%,rgba(5,5,5,0.97)_100%)]'
               : 'bg-[radial-gradient(ellipse_at_78%_18%,rgba(244,200,74,0.18),transparent_48%),linear-gradient(180deg,rgba(238,242,247,0.88)_0%,rgba(246,247,249,0.95)_100%)]'
           }`}
         />
@@ -159,7 +162,7 @@ export default function EventsSection({
                 On The ACES Calendar
               </span>
               <h2
-                className={`mt-5 font-[family-name:var(--font-display)] text-3xl leading-[1.1] font-extrabold tracking-[-0.03em] sm:text-5xl ${
+                className={`mt-5 font-[family-name:var(--font-display)] text-4xl leading-[1.1] font-extrabold tracking-[-0.03em] sm:text-6xl ${
                   isDark ? 'text-white' : 'text-slate-950'
                 }`}
               >
@@ -214,14 +217,14 @@ export default function EventsSection({
                     transition={{ duration: 0.65, delay: idx * 0.12, ease }}
                     className={`group relative flex flex-col justify-between overflow-hidden rounded-[1.75rem] border p-7 transition-all duration-400 hover:-translate-y-1.5 sm:p-9 ${
                       isDisco
-                        ? 'border-fuchsia-400/25 bg-[linear-gradient(155deg,rgba(28,16,38,0.9),rgba(12,11,18,0.96))] hover:border-fuchsia-300/55 hover:shadow-[0_24px_60px_rgba(217,70,239,0.16)]'
-                        : 'border-[#c3a160]/30 bg-[linear-gradient(155deg,rgba(24,21,18,0.94),rgba(12,11,9,0.98))] hover:border-[#d7c090]/65 hover:shadow-[0_24px_60px_rgba(195,161,96,0.16)]'
+                        ? 'border-fuchsia-300/35 bg-[#101010] hover:border-fuchsia-300/55 hover:shadow-[0_24px_60px_rgba(217,70,239,0.12)]'
+                        : 'border-[#c3a160]/35 bg-[#101010] hover:border-[#d7c090]/65 hover:shadow-[0_24px_60px_rgba(195,161,96,0.12)]'
                     }`}
                   >
                     {/* Subtle accent top glow */}
                     <div
                       aria-hidden="true"
-                      className={`pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b ${
+                        className={`pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b ${
                         isDisco
                           ? 'from-fuchsia-500/18 via-purple-500/5 to-transparent'
                           : 'from-[#c3a160]/16 via-[#c3a160]/4 to-transparent'
@@ -245,21 +248,10 @@ export default function EventsSection({
                         )}
                       </div>
 
-                      <h3 className="mt-6 font-[family-name:var(--font-display)] text-3xl leading-tight font-extrabold tracking-[-0.025em] text-white sm:text-4xl">
+                      <h3 className="mt-4 font-[family-name:var(--font-display)] text-3xl leading-tight font-extrabold tracking-[-0.025em] text-white sm:text-4xl">
                         {event.title}
                       </h3>
-                      <p
-                        className={`mt-1.5 font-[family-name:var(--font-serif-accent)] text-xl italic tracking-wide ${
-                          isDisco ? 'text-fuchsia-200' : 'text-[#e2cc9c]'
-                        }`}
-                      >
-                        {event.tagline}
-                      </p>
-                      <p className="mt-4 text-sm leading-relaxed text-[#cfccc4]">
-                        {event.description}
-                      </p>
-
-                      <div className="mt-6 grid gap-3 rounded-2xl border border-white/10 bg-black/30 p-4 text-xs text-[#dfdcd4] sm:grid-cols-2">
+                      <div className="mt-5 grid gap-3 rounded-2xl border border-white/12 bg-[#080808] p-4 text-xs text-[#dfdcd4] sm:grid-cols-2">
                         {isAarambh ? (
                           <div className="flex items-center gap-2 font-semibold text-[#f0dcb1]">
                             <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#c3a160]" />
@@ -277,22 +269,9 @@ export default function EventsSection({
                               isDisco ? 'text-cyan-300' : 'text-[#c3a160]'
                             }`}
                           />
-                          <span className="truncate">{event.venue}</span>
+                          <span className="break-words">{event.venue}</span>
                         </div>
                       </div>
-
-                      <ul className="mt-6 space-y-2.5">
-                        {event.highlights?.slice(isDisco ? 1 : 0).map((item) => (
-                          <li key={item} className="flex items-start gap-2.5 text-[13px] text-white/88">
-                            <CheckCircle2
-                              className={`mt-0.5 h-4 w-4 shrink-0 ${
-                                isDisco ? 'text-fuchsia-300' : 'text-[#c3a160]'
-                              }`}
-                            />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
                     </div>
 
                     {/* Action: ONLY Register button — opens the event's full themed page (Freshers disco stage / AARAMBH ignition) */}
@@ -336,7 +315,7 @@ export default function EventsSection({
               </span>
             </div>
             <div className="lg:col-span-8">
-              <h2 className="theme-ink font-[family-name:var(--font-display)] text-3xl leading-[1.12] font-extrabold tracking-[-0.03em] sm:text-5xl">
+              <h2 className="theme-ink font-[family-name:var(--font-display)] text-4xl leading-[1.12] font-extrabold tracking-[-0.03em] sm:text-6xl">
                 Explore Our{' '}
                 <span className="gold-text-gradient">Signature Campus</span>{' '}
                 Experiences

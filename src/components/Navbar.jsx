@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Menu, X, Database, Sparkles, Sun, Moon } from 'lucide-react';
+import { Menu, X, Sun, Moon } from 'lucide-react';
 
 const NAV_LINKS = [
   { label: 'Upcoming Events', href: '#events' },
@@ -8,8 +8,6 @@ const NAV_LINKS = [
 ];
 
 export default function Navbar({
-  onOpenAdmin,
-  onOpenRegister,
   onNavigateSection,
   isFreshersLocked = false,
   isAarambhLocked = false,
@@ -129,28 +127,7 @@ export default function Navbar({
               {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
           )}
-
-          <button
-            type="button"
-            onClick={onOpenAdmin}
-            className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
-              isDarkUi
-                ? 'border-sky-400/28 bg-[#0b192d]/85 text-sky-100 hover:border-sky-300/60 hover:bg-[#102644]'
-                : 'border-slate-900/15 bg-white text-slate-700 hover:border-sky-500/50 hover:text-slate-950'
-            }`}
-          >
-            <Database className={`h-3.5 w-3.5 ${isDarkUi ? 'text-sky-300' : 'text-sky-600'}`} />
-            <span>Registrations DB</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenRegister}
-            className="aces-register-pill inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold tracking-wide"
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Register Event</span>
-          </button>
+
         </div>
 
         {/* Mobile Controls */}
@@ -207,37 +184,7 @@ export default function Navbar({
               >
                 {item.label}
               </a>
-            ))}
-            <div className={`my-2 h-px ${isDarkUi ? 'bg-white/10' : 'bg-slate-200'}`} />
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  onOpenAdmin();
-                }}
-                className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold ${
-                  isDarkUi
-                    ? 'border-sky-400/30 bg-[#0f1d33] text-sky-100'
-                    : 'border-slate-300 bg-slate-50 text-slate-800'
-                }`}
-              >
-                <Database className="h-3.5 w-3.5 text-sky-400" />
-                Registrations DB
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  onOpenRegister();
-                }}
-                className="aces-register-pill flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-extrabold"
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-                Register Event
-              </button>
-            </div>
-          </div>
+            ))}\n          </div>
         </div>
       )}
     </header>

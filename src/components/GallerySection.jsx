@@ -124,7 +124,7 @@ export default function GallerySection() {
               ACES Moments &amp; Memories
             </span>
             <div className="mt-4 flex flex-wrap items-center gap-4">
-              <h2 className="theme-ink font-[family-name:var(--font-display)] text-3xl leading-[1.1] font-extrabold tracking-[-0.03em] sm:text-5xl">
+              <h2 className="theme-ink font-[family-name:var(--font-display)] text-4xl leading-[1.1] font-extrabold tracking-[-0.03em] sm:text-6xl">
                 {activeAlbum ? (
                   activeAlbum
                 ) : (

@@ -266,7 +266,7 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
                         Featured Event
                       </div>
                       <div
-                        className={`mt-1 font-[family-name:var(--font-display)] text-base font-extrabold ${
+                        className={`mt-1 font-[family-name:var(--font-display)] text-lg font-extrabold ${
                           isDark ? 'text-white' : 'text-slate-900'
                         }`}
                       >
@@ -305,7 +305,7 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
                         <span>Nine Competitions</span>
                       </div>
                       <div
-                        className={`mt-1 font-[family-name:var(--font-display)] text-base font-extrabold ${
+                        className={`mt-1 font-[family-name:var(--font-display)] text-lg font-extrabold ${
                           isDark ? 'text-white' : 'text-slate-900'
                         }`}
                       >
@@ -371,7 +371,7 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
               transition={{ duration: 0.7, ease }}
               className="lg:col-span-8"
             >
-              <h2 className="theme-ink font-[family-name:var(--font-display)] text-3xl leading-[1.12] font-extrabold tracking-[-0.03em] sm:text-5xl">
+              <h2 className="theme-ink font-[family-name:var(--font-display)] text-4xl leading-[1.12] font-extrabold tracking-[-0.03em] sm:text-6xl">
                 Experience <span className="gold-text-gradient">The Spirit Of</span> Computer
                 Engineering
               </h2>

@@ -170,7 +170,7 @@ export default function RepresentativesSection() {
               <span className="h-1.5 w-1.5 rounded-full bg-[#c3a160]" />
               ACES Council 2026–27 · Catalyst for Growth
             </span>
-            <h2 className="theme-ink mt-4 font-[family-name:var(--font-display)] text-3xl leading-[1.1] font-extrabold tracking-[-0.03em] sm:text-5xl">
+            <h2 className="theme-ink mt-4 font-[family-name:var(--font-display)] text-4xl leading-[1.1] font-extrabold tracking-[-0.03em] sm:text-6xl">
               Meet The <span className="gold-text-gradient">Representatives</span> Of ACES Council
             </h2>
             <p className="theme-muted mt-3 max-w-2xl text-sm leading-relaxed sm:text-base">

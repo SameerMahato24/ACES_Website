@@ -12,9 +12,7 @@ import RegistrationModal from './components/RegistrationModal';
 import RegistrationsAdminModal from './components/RegistrationsAdminModal';
 import RegistrationSuccessPage from './components/RegistrationSuccessPage';
 import VerifiedEPassPage from './components/VerifiedEPassPage';
-import ScrollProgressBadge from './components/ScrollProgressBadge';
 import Footer from './components/Footer';
-import { applyScrollThemeProgress } from './utils/scrollTheme';
 
 const aarambhIntroAudio = typeof Audio === 'undefined' ? null : new Audio('/audio/aarambh-intro.mp3');
 if (aarambhIntroAudio) aarambhIntroAudio.preload = 'auto';
@@ -87,6 +85,8 @@ export default function App() {
   useEffect(() => {
     const onPopState = () => {
       setEpassView(readEPassFromUrl());
+      setActiveEventPageId(window.history.state?.acesEventId || null);
+      if (!window.history.state?.acesEventId) setRegistrationSuccess(null);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -104,33 +104,6 @@ export default function App() {
     activeEventPage?.id === 'aces-aarambh' && !registrationSuccess && !epassView;
   const isDarkLocked = isFreshersLocked || isAarambhLocked;
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
-    let rafId = 0;
-
-    const updateProgress = () => {
-      rafId = 0;
-      const doc = document.documentElement;
-      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
-      const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-      applyScrollThemeProgress(progress);
-    };
-
-    const onScrollOrResize = () => {
-      if (!rafId) rafId = window.requestAnimationFrame(updateProgress);
-    };
-
-    updateProgress();
-    window.addEventListener('scroll', onScrollOrResize, { passive: true });
-    window.addEventListener('resize', onScrollOrResize, { passive: true });
-
-    return () => {
-      window.removeEventListener('scroll', onScrollOrResize);
-      window.removeEventListener('resize', onScrollOrResize);
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
-  }, [isFreshersLocked, isAarambhLocked, activeEventPageId, registrationSuccess, epassView]);
-
   const clearEPassQuery = () => {
     if (typeof window !== 'undefined' && window.location.search.includes('epass=')) {
       window.history.pushState({}, '', window.location.pathname);
@@ -142,6 +115,7 @@ export default function App() {
     if (!eventItem) return;
     if (eventItem.id === 'aces-aarambh') playAarambhIntroSound();
     clearEPassQuery();
+    window.history.pushState({ acesEventId: eventItem.id }, '', window.location.pathname);
     setRegistrationSuccess(null);
     setActiveEventPageId(eventItem.id);
   };
@@ -178,6 +152,10 @@ export default function App() {
   };
 
   const handleBackHome = () => {
+    if (window.history.state?.acesEventId) {
+      window.history.back();
+      return;
+    }
     clearEPassQuery();
     setRegistrationSuccess(null);
     setActiveEventPageId(null);
@@ -210,20 +188,10 @@ export default function App() {
             : 'theme-surface'
       }`}
     >
-      {/* Top golden hairline scroll progress bar */}
-      {!isFreshersLocked && (
-        <div
-          aria-hidden="true"
-          className="scroll-progress-bar pointer-events-none fixed top-0 right-0 left-0 z-[60]"
-        />
-      )}
-
       <CircuitCanvas darkMode={isDarkLocked || theme === 'dark'} />
       <IntroOverlay show={showIntro} onFinish={() => setShowIntro(false)} />
 
       <Navbar
-        onOpenAdmin={() => setAdminModalOpen(true)}
-        onOpenRegister={() => openQuickRegister(activeEventPage || events[0])}
         onNavigateSection={handleNavigateSection}
         isOverDarkHero={isOverDarkHero}
         isFreshersLocked={isFreshersLocked}
@@ -290,7 +258,7 @@ export default function App() {
                 <span className="h-1.5 w-1.5 rounded-full bg-[#c3a160]" />
                 Be Part Of ACES 2026–27
               </span>
-              <h2 className="theme-ink mt-5 font-[family-name:var(--font-display)] text-3xl leading-[1.1] font-extrabold tracking-[-0.03em] sm:text-5xl">
+              <h2 className="theme-ink mt-5 font-[family-name:var(--font-display)] text-4xl leading-[1.1] font-extrabold tracking-[-0.03em] sm:text-6xl">
                 Join Our Community <br className="hidden sm:inline" />
                 <span className="gold-text-gradient">Stay Up To Date</span>
               </h2>
@@ -327,7 +295,6 @@ export default function App() {
         onOpenAdmin={() => setAdminModalOpen(true)}
       />
 
-      {!isFreshersLocked && <ScrollProgressBadge />}
 
       <RegistrationModal
         isOpen={registerModalOpen}

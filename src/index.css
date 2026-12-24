@@ -67,16 +67,16 @@
 
 html.dark {
   color-scheme: dark;
-  --aces-bg: #0f1728;
-  --aces-bg-alt: #080d18;
-  --aces-bg-cta: #0a101d;
-  --aces-surface: #151f33;
-  --aces-surface-soft: #1b2740;
+  --aces-bg: #080808;
+  --aces-bg-alt: #101010;
+  --aces-bg-cta: #0b0b0b;
+  --aces-surface: #151515;
+  --aces-surface-soft: #1b1b1b;
   --aces-surface-tint: rgba(244, 200, 74, 0.13);
-  --aces-hero-bg: #060b15;
-  --aces-hero-card: #0e1627;
+  --aces-hero-bg: #080808;
+  --aces-hero-card: #141414;
   --aces-hero-border: rgba(148, 163, 184, 0.22);
-  --aces-nav-bg: rgba(9, 14, 26, 0.84);
+  --aces-nav-bg: rgba(12, 12, 12, 0.9);
   --aces-nav-border: rgba(148, 163, 184, 0.2);
   --aces-nav-ink: #f8fafc;
   --aces-nav-muted: #cbd5e1;
@@ -98,13 +98,13 @@ html.dark {
   --aces-pill-bg: rgba(255, 255, 255, 0.08);
   --aces-pill-ink: #f6e7ba;
   --aces-scrollbar-track: #060a13;
-  --aces-btn-light-bg: #151f33;
+  --aces-btn-light-bg: #151515;
   --aces-btn-light-ink: #f8fafc;
-  --aces-btn-light-hover: #1e2c46;
-  --aces-field-bg: #0c1322;
-  --aces-field-focus-bg: #121b2e;
+  --aces-btn-light-hover: #222222;
+  --aces-field-bg: #0c0c0c;
+  --aces-field-focus-bg: #161616;
   --aces-gold-grad: linear-gradient(115deg, #fce599 0%, #f4c84a 48%, #c99728 100%);
-  --aces-badge-bg: #151f33;
+  --aces-badge-bg: #151515;
   --aces-badge-ink: #f8fafc;
   --aces-events-bg: #070b14;
   --aces-events-ink: #f8fafc;
@@ -682,8 +682,7 @@ html.dark .theme-filter-active {
   background-color: var(--aces-hero-bg);
   background-image:
     radial-gradient(ellipse 60% 55% at 10% 18%, rgba(244, 200, 74, 0.14), transparent 62%),
-    radial-gradient(ellipse 55% 60% at 88% 45%, rgba(56, 189, 248, 0.12), transparent 62%),
-    radial-gradient(ellipse 50% 45% at 50% 100%, rgba(99, 102, 241, 0.08), transparent 60%);
+    radial-gradient(ellipse 50% 45% at 50% 100%, rgba(255, 255, 255, 0.025), transparent 60%);
 }
 html:not(.dark) .aces-hero-bg {
   background-image:
