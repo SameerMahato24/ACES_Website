@@ -339,73 +339,43 @@ export default function RepresentativesSection() {
                 countLabel="9 Teams · 18 Heads"
               />
 
-              <div id="section-teams" className="mt-8 space-y-6">
-                {CLUB_TEAMS.map((team, idx) => (
-                  <motion.div
-                    key={team.id}
-                    initial={{ opacity: 0, y: 18 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.12 }}
-                    transition={{ duration: 0.45, delay: (idx % 3) * 0.05, ease }}
-                    className="antra-card rounded-[1.75rem] p-6"
-                  >
-                    <div className="theme-divider-subtle flex flex-wrap items-center justify-between gap-2 border-b pb-4">
-                      <div>
-                        <div className="flex items-center gap-2 font-mono text-xs font-bold text-[#c3a160]">
-                          <span>TEAM {team.number}</span>
-                          <span className="h-1 w-1 rounded-full bg-[#c3a160]/60" />
-                          <span className="theme-muted font-medium">2 Team Heads</span>
+              <div id="section-teams" className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
+                {CLUB_TEAMS.flatMap((team) =>
+                  team.heads.map((head) => (
+                    <motion.button
+                      key={head.id}
+                      type="button"
+                      aria-label={`View ${head.name}, ${head.role}, ${team.name} Team`}
+                      onClick={() => openProfile(head, `${team.name} Team`)}
+                      whileHover={{ y: -3 }}
+                      initial={{ opacity: 0, y: 12 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.12 }}
+                      transition={{ duration: 0.35, ease }}
+                      className="group relative aspect-[4/5] cursor-pointer overflow-hidden rounded-2xl border border-[var(--aces-border-subtle)] bg-[var(--aces-surface-soft)] text-left shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c3a160]"
+                    >
+                      <img
+                        src={head.photo}
+                        alt={head.name}
+                        loading="lazy"
+                        className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#10110f]/95 via-[#10110f]/15 to-transparent opacity-75 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
+                      <div className="absolute inset-x-0 bottom-0 translate-y-1 p-3 transition-transform group-hover:translate-y-0 group-focus-visible:translate-y-0 sm:p-4">
+                        <div className="font-mono text-[9px] font-bold tracking-[0.16em] text-[#e5d1a4] uppercase">
+                          {team.name} · Team Head
                         </div>
-                        <h4 className="theme-ink mt-1 font-[family-name:var(--font-display)] text-xl font-extrabold sm:text-2xl">
-                          {team.name} Team
-                        </h4>
+                        <div className="mt-1 text-sm leading-tight font-bold text-white sm:text-base">
+                          {head.name}
+                        </div>
+                        <div className="mt-0.5 text-[11px] text-white/75">{head.role}</div>
+                        <div className="mt-2 hidden items-center gap-1 text-[10px] font-semibold text-[#e5d1a4] group-hover:flex group-focus-visible:flex">
+                          View profile <ArrowUpRight className="h-3 w-3" />
+                        </div>
                       </div>
-                      <span className="theme-chip rounded-full px-3.5 py-1 text-[10px] font-bold uppercase">
-                        Wing {team.number}
-                      </span>
-                    </div>
-
-                    <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                      {team.heads.map((head) => (
-                        <motion.article
-                          key={head.id}
-                          role="button"
-                          tabIndex={0}
-                          aria-label={`Open ${head.name}'s profile`}
-                          onClick={() => openProfile(head, `${team.name} Team`)}
-                          onKeyDown={(event) => {
-                            if (event.key === 'Enter' || event.key === ' ') {
-                              event.preventDefault();
-                              openProfile(head, `${team.name} Team`);
-                            }
-                          }}
-                          whileHover={{ y: -3 }}
-                          className="antra-card-sub flex cursor-pointer items-center justify-between gap-4 rounded-2xl p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c3a160]"
-                        >
-                          <div className="flex min-w-0 items-center gap-3.5">
-                            <MemberAvatar photo={head.photo} name={head.name} size="sm" />
-                            <div className="min-w-0">
-                              <div className="theme-ink truncate text-base font-bold">
-                                {head.name}
-                              </div>
-                              <div className="theme-gold-text truncate text-xs font-semibold">
-                                {head.role}
-                              </div>
-                              <div className="theme-subtle mt-0.5 font-mono text-[10px] tracking-wider uppercase">
-                                {team.name} · Head
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="flex shrink-0 items-center gap-2">
-                            {head.linkedin && <LinkedInButton href={head.linkedin} />}
-                            <ArrowUpRight className="h-4 w-4 text-[#c3a160]" />
-                          </div>
-                        </motion.article>
-                      ))}
-                    </div>
-                  </motion.div>
-                ))}
+                    </motion.button>
+                  ))
+                )}
               </div>
             </div>
           </section>

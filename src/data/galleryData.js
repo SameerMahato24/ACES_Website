@@ -283,6 +283,8 @@ export const GALLERY_ITEMS = [
     span: '',
     imageUrl: '',
     videoUrl: '/videos/gallery/2025-26/freshers-party-2025-26.mp4',
+    autoplayPreview: true,
+    coverLoop: true,
     cover: true,
   },
   {
@@ -296,6 +298,7 @@ export const GALLERY_ITEMS = [
     span: '',
     imageUrl: '',
     videoUrl: '/videos/gallery/2025-26/student-gathering-2025-26.mp4',
+    autoplayPreview: true,
   },
   {
     id: 'gal-25-decor',
@@ -308,6 +311,7 @@ export const GALLERY_ITEMS = [
     span: '',
     imageUrl: '',
     videoUrl: '/videos/gallery/2025-26/event-decor-2025-26.mp4',
+    autoplayPreview: true,
   },
   {
     id: 'gal-25-induction',
@@ -320,6 +324,7 @@ export const GALLERY_ITEMS = [
     span: '',
     imageUrl: '',
     videoUrl: '/videos/gallery/2025-26/induction-programme-2025-26.mp4',
+    autoplayPreview: true,
   },
   {
     id: 'gal-25-teachers-day',
@@ -332,6 +337,7 @@ export const GALLERY_ITEMS = [
     span: '',
     imageUrl: '',
     videoUrl: '/videos/gallery/2025-26/teachers-day-2025-26.mp4',
+    autoplayPreview: true,
   },
   {
     id: 'gal-24-induction-address',

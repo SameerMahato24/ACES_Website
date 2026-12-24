@@ -1,5 +1,3 @@
-import { Instagram, Mail, ArrowUpRight } from 'lucide-react';
-
 export default function Footer({ onNavigateSection, onOpenRegister, onOpenAdmin }) {
   const go = (e, href) => {
     if (onNavigateSection) {
@@ -55,6 +53,9 @@ export default function Footer({ onNavigateSection, onOpenRegister, onOpenAdmin 
 
           {/* Col 2: Navigation */}
           <div className="lg:col-span-2">
+            <h3 className="mb-5 font-[family-name:var(--font-display)] text-lg font-bold text-white">
+              Navigate
+            </h3>
             <ul className="space-y-3 text-sm font-semibold text-white/90">
               <li>
                 <a href="#top" onClick={(e) => go(e, '#top')} className="transition hover:text-[#d7c090]">
@@ -63,7 +64,7 @@ export default function Footer({ onNavigateSection, onOpenRegister, onOpenAdmin 
               </li>
               <li>
                 <a href="#about" onClick={(e) => go(e, '#about')} className="transition hover:text-[#d7c090]">
-                  Who We Are
+                  About Us
                 </a>
               </li>
               <li>
@@ -133,33 +134,34 @@ export default function Footer({ onNavigateSection, onOpenRegister, onOpenAdmin 
           {/* Col 4: Contact Highlight (matching video right column) */}
           <div className="lg:col-span-4">
             <div className="font-[family-name:var(--font-display)] text-xl font-extrabold tracking-tight text-white sm:text-2xl">
-              Catalyst for Growth
+              Contact Us
             </div>
             <a
               href="mailto:acesclub2425@gmail.com"
-              className="mt-2 inline-flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-bold text-[#e2cc9c] transition hover:text-white sm:text-xl"
+              className="mt-5 inline-flex items-center gap-3 text-sm font-medium text-[#d2cfc8] transition hover:text-[#e2cc9c] sm:text-base"
             >
+              <img src="/images/icons/gmail.svg" alt="Gmail" className="h-6 w-6 shrink-0" />
               acesclub2425@gmail.com
-              <ArrowUpRight className="h-4 w-4" />
             </a>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3 text-xs font-medium text-[#d2cfc8]">
+            <div className="mt-4 flex flex-col items-start gap-3 text-sm font-medium text-[#d2cfc8]">
+              <a
+                href="https://www.linkedin.com/"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-3 transition hover:text-[#e2cc9c]"
+              >
+                <img src="/images/icons/linkedin.svg" alt="LinkedIn" className="h-6 w-6 shrink-0" />
+                LinkedIn
+              </a>
               <a
                 href="https://www.instagram.com/aces_official_._?evlk=MTl2bHN4ejA0czF1Zw=="
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 transition hover:text-[#e2cc9c]"
+                className="inline-flex items-center gap-3 transition hover:text-[#e2cc9c]"
               >
-                <Instagram className="h-3.5 w-3.5 text-[#c3a160]" />
-                Instagram
-              </a>
-              <span className="text-white/25">-</span>
-              <a
-                href="mailto:acesclub2425@gmail.com"
-                className="inline-flex items-center gap-1.5 transition hover:text-[#e2cc9c]"
-              >
-                <Mail className="h-3.5 w-3.5 text-[#c3a160]" />
-                Email
+                <img src="/images/icons/instagram.svg" alt="Instagram" className="h-6 w-6 shrink-0" />
+                Follow us on Instagram
               </a>
             </div>
           </div>
