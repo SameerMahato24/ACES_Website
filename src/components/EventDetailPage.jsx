@@ -47,7 +47,7 @@ const AARAMBH_COMPETITIONS = [
     title: 'KURUKSHETRA',
     subtitle: 'Gaming Competition',
     accent: '#a78bfa',
-    participation: 'Solo · Duo (2 players) · Quad (4 players)',
+    participation: 'Solo · Duo (2 players) · Trio (3 players) · Quad (4 players)',
     icon: Gamepad2,
     gradient: 'from-fuchsia-500/25 via-purple-600/15 to-slate-950',
     border: 'border-fuchsia-400/40',
@@ -62,7 +62,7 @@ const AARAMBH_COMPETITIONS = [
     title: 'NRITYA',
     subtitle: 'Dancing Competition',
     accent: '#f59e0b',
-    participation: 'Solo · Duo (2 dancers) · Quad (4 dancers)',
+    participation: 'Solo · Duo (2 dancers) · Trio (3 dancers) · Quad (4 dancers)',
     icon: DancingFigure,
     gradient: 'from-amber-400/25 via-orange-500/15 to-slate-950',
     border: 'border-amber-400/40',
@@ -77,7 +77,7 @@ const AARAMBH_COMPETITIONS = [
     title: 'KALPA',
     subtitle: 'Hackathon',
     accent: '#22d3ee',
-    participation: 'Solo · Duo (2 builders) · Quad (4 builders)',
+    participation: 'Solo · Duo (2 builders) · Trio (3 builders) · Quad (4 builders)',
     icon: Code2,
     gradient: 'from-cyan-400/25 via-sky-500/15 to-slate-950',
     border: 'border-cyan-400/40',
@@ -92,7 +92,7 @@ const AARAMBH_COMPETITIONS = [
     title: 'YANTRA',
     subtitle: 'Hardware Model Exhibition',
     accent: '#34d399',
-    participation: 'Solo · Duo (2 makers) · Quad (4 makers)',
+    participation: 'Solo · Duo (2 makers) · Trio (3 makers) · Quad (4 makers)',
     icon: Cpu,
     gradient: 'from-emerald-400/25 via-teal-500/15 to-slate-950',
     border: 'border-emerald-400/40',
@@ -172,6 +172,9 @@ function hexToRgbTuple(hex) {
 
 function getEntryModes(competition) {
   if (competition?.id === 'KALAKRITI' || competition?.id === 'DRISHTI' || competition?.id === 'VIJAYPATH') return ['Solo Entry'];
+  if (['KURUKSHETRA', 'KALPA', 'NRITYA', 'YANTRA'].includes(competition?.id)) {
+    return ['Solo Entry', 'Duo (2 participants)', 'Trio (3 participants)', 'Quad (4 participants)'];
+  }
   if (competition?.id === 'DRISHYA') return ['Solo Entry', 'Duo (2 participants)', 'Trio (3 participants)'];
   if (competition?.id === 'CHAKRAVYUH') return ['Duo (2 participants)', 'Trio (3 participants)', 'Quad (4 participants)'];
   return ['Solo Entry', 'Duo (2 participants)', 'Quad (4 participants)'];

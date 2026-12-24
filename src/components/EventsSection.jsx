@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import ScrollReveal from './ScrollReveal';
 import {
   Clock,
   MapPin,
@@ -55,7 +56,7 @@ export default function EventsSection({
 
         <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
           {/* Header */}
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <ScrollReveal className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div>
               <span className={isDark ? 'antra-pill-dark' : 'antra-pill'}>
                 <span className="h-1.5 w-1.5 rounded-full bg-[#f4c84a]" />
@@ -87,7 +88,7 @@ export default function EventsSection({
               <Sparkles className="h-3.5 w-3.5 text-[#f4c84a]" />
               Verified Digital E-Pass on Registration
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* Two Flagship Event Cards — ONLY Register button */}
           {loading ? (

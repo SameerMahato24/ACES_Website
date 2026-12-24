@@ -2,9 +2,7 @@ import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 
-/**
- * Refined, minimalistic SVG Fire Ignition Flame graphic displayed cleanly above "ACES PRESENTS".
- */
+/** Layered flame with a hot core and restrained, natural flicker. */
 function FlameEmblem() {
   const reduceMotion = useReducedMotion();
 
@@ -15,41 +13,41 @@ function FlameEmblem() {
       transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
       className="relative mb-5 flex items-center justify-center"
     >
-      {/* Subtle warm radial ember aura */}
       <motion.div
         aria-hidden="true"
         animate={
           reduceMotion
             ? undefined
-            : { opacity: [0.35, 0.65, 0.4], scale: [0.92, 1.08, 0.96] }
+            : { opacity: [0.3, 0.52, 0.36], scale: [0.88, 1.06, 0.94] }
         }
-        transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none absolute h-28 w-28 rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.45)_0%,rgba(234,88,12,0.18)_48%,transparent_76%)] blur-xl"
+        transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+        className="pointer-events-none absolute h-32 w-32 rounded-full bg-[radial-gradient(ellipse,rgba(255,132,24,0.34)_0%,rgba(191,58,10,0.16)_43%,transparent_72%)] blur-2xl"
       />
 
       <svg
-        viewBox="0 0 120 132"
-        className="relative z-10 h-24 w-24 overflow-visible sm:h-28 sm:w-28"
+        viewBox="0 0 160 180"
+        className="relative z-10 h-28 w-28 overflow-visible sm:h-32 sm:w-32"
         aria-hidden="true"
       >
         <defs>
-          <linearGradient id="flameOuter" x1="50%" y1="100%" x2="50%" y2="0%">
-            <stop offset="0%" stopColor="#b45309" />
-            <stop offset="45%" stopColor="#ea580c" />
-            <stop offset="82%" stopColor="#f59e0b" />
-            <stop offset="100%" stopColor="#fde68a" />
+          <linearGradient id="flameOuter" x1="18%" y1="94%" x2="82%" y2="8%">
+            <stop offset="0%" stopColor="#7c2410" />
+            <stop offset="34%" stopColor="#c4420c" />
+            <stop offset="68%" stopColor="#f36b12" />
+            <stop offset="100%" stopColor="#ffd15a" />
           </linearGradient>
-          <linearGradient id="flameMid" x1="50%" y1="100%" x2="50%" y2="0%">
-            <stop offset="0%" stopColor="#d97706" />
-            <stop offset="55%" stopColor="#fbbf24" />
-            <stop offset="100%" stopColor="#fef3c7" />
+          <linearGradient id="flameTongue" x1="20%" y1="100%" x2="76%" y2="2%">
+            <stop offset="0%" stopColor="#ef4c0a" />
+            <stop offset="55%" stopColor="#ff9f1c" />
+            <stop offset="100%" stopColor="#fff0a8" />
           </linearGradient>
-          <linearGradient id="flameCore" x1="50%" y1="100%" x2="50%" y2="0%">
-            <stop offset="0%" stopColor="#fde68a" />
-            <stop offset="100%" stopColor="#ffffff" />
-          </linearGradient>
-          <filter id="flameGlow" x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="3" result="blur" />
+          <radialGradient id="flameCore" cx="50%" cy="74%" r="72%">
+            <stop offset="0%" stopColor="#fffef0" />
+            <stop offset="44%" stopColor="#fff1a6" />
+            <stop offset="100%" stopColor="#ff9d24" />
+          </radialGradient>
+          <filter id="flameSoftGlow" x="-45%" y="-35%" width="190%" height="190%">
+            <feGaussianBlur stdDeviation="5" result="blur" />
             <feMerge>
               <feMergeNode in="blur" />
               <feMergeNode in="SourceGraphic" />
@@ -57,65 +55,59 @@ function FlameEmblem() {
           </filter>
         </defs>
 
-        {/* Delicate rising spark ring accents */}
-        <circle cx="60" cy="69" r="52" fill="none" stroke="rgba(245,198,105,0.2)" strokeWidth="0.8" />
-        <circle cx="60" cy="69" r="46" fill="none" stroke="rgba(245,198,105,0.12)" strokeWidth="0.7" strokeDasharray="1 7" />
-
-        <g filter="url(#flameGlow)">
-          {/* Outer stylized ignition flame */}
+        <ellipse cx="80" cy="162" rx="40" ry="8" fill="#f97316" opacity="0.18" filter="url(#flameSoftGlow)" />
+        <g filter="url(#flameSoftGlow)">
           <motion.path
-            d="M60 8 C54 27 69 34 67 48 C82 36 88 23 84 13 C104 32 111 51 106 74 C101 101 82 119 60 122 C36 120 17 102 14 78 C11 57 25 42 39 29 C37 48 48 55 51 67 C56 49 56 26 60 8 Z"
+            d="M80 164 C52 162 31 145 27 119 C23 94 39 75 53 57 C51 78 62 87 65 101 C74 82 73 53 83 17 C97 37 105 53 101 76 C113 66 120 49 119 38 C139 60 148 88 139 117 C132 147 108 164 80 164 Z"
             fill="url(#flameOuter)"
             animate={
               reduceMotion
                 ? undefined
                 : {
-                    scaleY: [1, 1.045, 0.98, 1.03, 1],
-                    scaleX: [1, 0.975, 1.015, 0.985, 1],
+                    scaleY: [1, 1.035, 0.975, 1.02, 1],
+                    scaleX: [1, 0.985, 1.018, 0.99, 1],
+                    rotate: [0, -1.2, 1.3, -0.5, 0],
                   }
             }
-            transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-            style={{ transformOrigin: '60px 118px' }}
+            transition={{ duration: 2.1, repeat: Infinity, ease: 'easeInOut' }}
+            style={{ transformOrigin: '82px 160px' }}
           />
-
-          {/* Mid golden flame tongue */}
           <motion.path
-            d="M60 39 C56 55 69 62 65 77 C62 89 65 97 72 103 C65 113 55 116 48 111 C35 103 29 91 30 77 C31 64 39 55 46 48 C44 65 53 71 54 82 C58 70 58 53 60 39 Z"
-            fill="url(#flameMid)"
+            d="M55 149 C39 139 37 119 46 101 C53 88 64 80 67 65 C80 81 79 96 74 110 C88 99 95 82 95 67 C111 85 119 100 114 120 C109 141 94 153 77 155 C69 155 61 153 55 149 Z"
+            fill="url(#flameTongue)"
+            opacity="0.96"
             animate={
               reduceMotion
                 ? undefined
                 : {
-                    scaleY: [1, 1.07, 0.95, 1.04, 1],
-                    skewX: [0, 1.5, -1.5, 0.8, 0],
+                    scaleY: [1, 1.06, 0.96, 1.035, 1],
+                    scaleX: [1, 0.96, 1.04, 0.98, 1],
                   }
             }
-            transition={{ duration: 1.75, repeat: Infinity, ease: 'easeInOut' }}
-            style={{ transformOrigin: '60px 112px' }}
+            transition={{ duration: 1.55, delay: 0.12, repeat: Infinity, ease: 'easeInOut' }}
+            style={{ transformOrigin: '80px 151px' }}
           />
-
-          {/* Bright white-gold core */}
           <motion.path
-            d="M55 73 C61 82 66 88 64 97 C63 103 59 107 54 108 C48 103 45 97 47 90 C48 83 53 78 55 73 Z"
+            d="M79 151 C67 143 65 131 70 119 C74 111 81 104 82 94 C94 106 99 118 97 130 C96 141 89 149 79 151 Z"
             fill="url(#flameCore)"
             animate={
               reduceMotion
                 ? undefined
-                : { opacity: [0.85, 1, 0.78, 0.96, 0.85] }
+                : { opacity: [0.9, 1, 0.82, 0.98, 0.9], scaleY: [1, 1.04, 0.98, 1.02, 1] }
             }
-            transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+            transition={{ duration: 1.2, delay: 0.08, repeat: Infinity, ease: 'easeInOut' }}
+            style={{ transformOrigin: '82px 150px' }}
           />
         </g>
 
-        {/* Minimalist ignition base line */}
-        <line
-          x1="38"
-          y1="127"
-          x2="82"
-          y2="127"
-          stroke="rgba(240,207,133,0.48)"
-          strokeWidth="1.2"
+        <motion.path
+          d="M48 152 C61 160 99 161 112 150"
+          fill="none"
+          stroke="#ffc45b"
+          strokeWidth="1.4"
           strokeLinecap="round"
+          animate={reduceMotion ? undefined : { opacity: [0.28, 0.72, 0.35] }}
+          transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
         />
       </svg>
     </motion.div>

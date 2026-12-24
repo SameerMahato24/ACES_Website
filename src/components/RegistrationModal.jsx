@@ -17,6 +17,9 @@ const YEAR_OPTIONS = ['First Year (FE)', 'Second Year (SE)', 'Third Year (TE)', 
 
 function getEntryModes(competition) {
   if (competition === 'KALAKRITI' || competition === 'DRISHTI' || competition === 'VIJAYPATH') return ['Solo Entry'];
+  if (['KURUKSHETRA', 'KALPA', 'NRITYA', 'YANTRA'].includes(competition)) {
+    return ['Solo Entry', 'Duo (2 participants)', 'Trio (3 participants)', 'Quad (4 participants)'];
+  }
   if (competition === 'DRISHYA') return ['Solo Entry', 'Duo (2 participants)', 'Trio (3 participants)'];
   if (competition === 'CHAKRAVYUH') return ['Duo (2 participants)', 'Trio (3 participants)', 'Quad (4 participants)'];
   return ['Solo Entry', 'Duo (2 participants)', 'Quad (4 participants)'];

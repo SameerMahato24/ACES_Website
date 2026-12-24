@@ -1,3 +1,5 @@
+import ScrollReveal from './ScrollReveal';
+
 export default function Footer({ onNavigateSection, onOpenAdmin }) {
   const go = (e, href) => {
     if (onNavigateSection) {
@@ -24,7 +26,7 @@ export default function Footer({ onNavigateSection, onOpenAdmin }) {
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <div className="grid gap-12 pb-14 md:grid-cols-2 lg:grid-cols-12">
+        <ScrollReveal className="grid gap-12 pb-14 md:grid-cols-2 lg:grid-cols-12">
           {/* Col 1: Brand Info */}
           <div className="lg:col-span-4">
             <div className="flex items-center gap-3.5">
@@ -138,10 +140,10 @@ export default function Footer({ onNavigateSection, onOpenAdmin }) {
               </a>
             </div>
           </div>
-        </div>
+        </ScrollReveal>
 
         {/* Hairline Copyright Row */}
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-white/10 py-6 text-center text-xs text-[#aba8a0]">
+        <ScrollReveal className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-white/10 py-6 text-center text-xs text-[#aba8a0]" delay={0.1}>
           <span>© 2026 ACES. All Rights Reserved.</span>
           <span className="hidden text-white/25 sm:inline">·</span>
           <span>Sinhgad Institutes · Computer Engineering</span>
@@ -149,7 +151,7 @@ export default function Footer({ onNavigateSection, onOpenAdmin }) {
           <span>
             Developed by <strong className="font-semibold text-[#e2cc9c]">Sameer Mahato</strong>
           </span>
-        </div>
+        </ScrollReveal>
       </div>
 
       {/* Giant Edge-to-Edge Watermark replacing "antra" with "ACES" + same gradient fade */}

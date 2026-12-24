@@ -13,6 +13,7 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import { GALLERY_ITEMS, GALLERY_YEARS } from '../data/galleryData';
+import ScrollReveal from './ScrollReveal';
 
 export default function GallerySection() {
   const [activeYear, setActiveYear] = useState('2026–27 (Current)');
@@ -117,7 +118,7 @@ export default function GallerySection() {
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         {/* Header */}
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <ScrollReveal className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div>
             <span className="antra-pill">
               <Camera className="h-3 w-3 text-[#c3a160]" />
@@ -167,10 +168,10 @@ export default function GallerySection() {
               );
             })}
           </div>
-        </div>
+        </ScrollReveal>
 
         {/* Event Sub-filter */}
-        <div className="mt-7 flex flex-wrap items-center gap-2">
+        <ScrollReveal className="mt-7 flex flex-wrap items-center gap-2" delay={0.08}>
           <span className="theme-subtle mr-1 text-xs font-semibold">Event filter:</span>
           {festOptions.map((fest) => {
             const active = activeFest === fest;
@@ -189,11 +190,15 @@ export default function GallerySection() {
               </button>
             );
           })}
-        </div>
+        </ScrollReveal>
 
         {/* Gallery Grid — Preserves ALL photos, videos & autoplay loops */}
         <motion.div
           layout
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.08 }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           className="mt-10 grid grid-flow-dense auto-rows-[260px] grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3"
         >
           <AnimatePresence mode="popLayout">

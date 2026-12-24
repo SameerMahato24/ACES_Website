@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import ScrollReveal from './ScrollReveal';
 import {
   Linkedin,
   Award,
@@ -60,25 +61,27 @@ function LinkedInButton({ href, label = 'LinkedIn' }) {
 
 function SectionHeading({ number, icon: Icon, title, subtitle, countLabel }) {
   return (
-    <div className="theme-divider flex flex-col gap-3 border-b pb-5 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex items-center gap-4">
-        <div className="theme-chip flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl">
-          <Icon className="h-5 w-5" />
-        </div>
-        <div>
-          <div className="font-mono text-[10px] font-bold tracking-[0.2em] text-[#c3a160] uppercase">
-            Section {number}
+    <ScrollReveal>
+      <div className="theme-divider flex flex-col gap-3 border-b pb-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-4">
+          <div className="theme-chip flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl">
+            <Icon className="h-5 w-5" />
           </div>
-          <h3 className="theme-ink mt-0.5 font-[family-name:var(--font-display)] text-2xl font-extrabold tracking-tight sm:text-3xl">
-            {title}
-          </h3>
-          <p className="theme-muted text-xs sm:text-sm">{subtitle}</p>
+          <div>
+            <div className="font-mono text-[10px] font-bold tracking-[0.2em] text-[#c3a160] uppercase">
+              Section {number}
+            </div>
+            <h3 className="theme-ink mt-0.5 font-[family-name:var(--font-display)] text-2xl font-extrabold tracking-tight sm:text-3xl">
+              {title}
+            </h3>
+            <p className="theme-muted text-xs sm:text-sm">{subtitle}</p>
+          </div>
         </div>
+        <span className="theme-chip self-start rounded-full px-4 py-1.5 font-mono text-xs font-bold sm:self-center">
+          {countLabel}
+        </span>
       </div>
-      <span className="theme-chip self-start rounded-full px-4 py-1.5 font-mono text-xs font-bold sm:self-center">
-        {countLabel}
-      </span>
-    </div>
+    </ScrollReveal>
   );
 }
 
@@ -164,7 +167,7 @@ export default function RepresentativesSection() {
       />
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         {/* Heading */}
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <ScrollReveal className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div>
             <span className="antra-pill">
               <span className="h-1.5 w-1.5 rounded-full bg-[#c3a160]" />
@@ -199,7 +202,7 @@ export default function RepresentativesSection() {
               </button>
             ))}
           </div>
-        </div>
+        </ScrollReveal>
 
         {/* SECTION 01: Faculty Co-ordinator */}
         {showFaculty && (
@@ -329,8 +332,8 @@ export default function RepresentativesSection() {
 
         {/* SECTION 04: Team Heads (Each Respective Team) */}
         {showTeams && (
-          <section aria-labelledby="section-teams" className="mt-12">
-            <div className="rounded-[2rem] border border-[var(--aces-border-subtle)] bg-[var(--aces-surface-soft)]/55 p-6 sm:p-8">
+          <section aria-labelledby="section-teams" className="mt-8">
+            <div className="rounded-[1.75rem] border border-[var(--aces-border-subtle)] bg-[var(--aces-surface-soft)]/55 p-4 sm:p-5">
               <SectionHeading
                 number="04"
                 icon={Users}
@@ -339,7 +342,7 @@ export default function RepresentativesSection() {
                 countLabel="9 Teams · 18 Heads"
               />
 
-              <div id="section-teams" className="mt-7 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <div id="section-teams" className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {CLUB_TEAMS.map((team, idx) => (
                   <motion.article
                     key={team.id}
@@ -347,23 +350,20 @@ export default function RepresentativesSection() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.12 }}
                     transition={{ duration: 0.35, delay: (idx % 3) * 0.04, ease }}
-                    className="antra-card rounded-2xl p-4 sm:p-5"
+                    className="antra-card rounded-2xl p-3.5 sm:p-4"
                   >
-                    <div className="theme-divider-subtle mb-4 flex items-center justify-between gap-3 border-b pb-3">
+                    <div className="theme-divider-subtle mb-3 flex items-center justify-between gap-3 border-b pb-2.5">
                       <div className="min-w-0">
-                        <div className="font-mono text-[10px] font-bold tracking-[0.18em] text-[#c3a160] uppercase">
-                          Team {team.number}
-                        </div>
-                        <h4 className="theme-ink mt-0.5 truncate font-[family-name:var(--font-display)] text-lg font-extrabold">
+                        <h4 className="theme-ink truncate font-[family-name:var(--font-display)] text-base font-extrabold">
                           {team.name}
                         </h4>
                       </div>
-                      <span className="theme-chip shrink-0 rounded-full px-3 py-1 font-mono text-[10px] font-semibold">
-                        2 Heads
+                      <span className="theme-chip shrink-0 rounded-full px-2.5 py-1 font-mono text-[9px] font-semibold">
+                        TEAM {team.number}
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid gap-2">
                       {team.heads.map((head) => (
                         <motion.button
                           key={head.id}
@@ -371,18 +371,18 @@ export default function RepresentativesSection() {
                           aria-label={`Open ${head.name}'s profile`}
                           onClick={() => openProfile(head, `${team.name} Team`)}
                           whileHover={{ y: -2 }}
-                          className="group antra-card-sub flex min-w-0 cursor-pointer flex-col items-center rounded-xl p-3 text-center transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c3a160]"
+                          className="group antra-card-sub flex min-w-0 cursor-pointer items-center gap-3 rounded-xl p-2 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c3a160]"
                         >
-                          <MemberAvatar photo={head.photo} name={head.name} size="lg" />
-                          <div className="theme-ink mt-2 w-full truncate text-sm font-bold group-hover:text-[#c3a160]">
-                            {head.name}
+                          <MemberAvatar photo={head.photo} name={head.name} size="sm" />
+                          <div className="min-w-0 flex-1">
+                            <div className="theme-ink truncate text-sm font-bold transition-colors group-hover:text-[#c3a160]">
+                              {head.name}
+                            </div>
+                            <div className="theme-muted mt-0.5 truncate text-[11px]">
+                              {head.role}
+                            </div>
                           </div>
-                          <div className="theme-muted mt-0.5 w-full truncate text-[11px]">
-                            {head.role}
-                          </div>
-                          <span className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold text-[#c3a160] opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-                            View profile <ArrowUpRight className="h-3 w-3" />
-                          </span>
+                          <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#c3a160] opacity-65 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
                         </motion.button>
                       ))}
                     </div>

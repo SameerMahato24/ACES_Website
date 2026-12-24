@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import ScrollReveal from './ScrollReveal';
 import {
   ArrowLeft,
   ArrowRight,
@@ -70,15 +71,17 @@ export default function AboutPage({ onBack, onNavigateSection, onOpenEventPage, 
   return (
     <main className="theme-surface relative z-10 min-h-[80vh] overflow-hidden pt-28 pb-20 sm:pt-36">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <button
-          type="button"
-          onClick={onBack}
-          className="theme-ink mb-10 inline-flex items-center gap-2 rounded-full border border-[var(--aces-border)] px-4 py-2 text-sm font-semibold transition hover:border-[#c3a160] hover:text-[#c3a160]"
-        >
-          <ArrowLeft className="h-4 w-4" /> Back to Home
-        </button>
+        <ScrollReveal className="mb-10">
+          <button
+            type="button"
+            onClick={onBack}
+            className="theme-ink inline-flex items-center gap-2 rounded-full border border-[var(--aces-border)] px-4 py-2 text-sm font-semibold transition hover:border-[#c3a160] hover:text-[#c3a160]"
+          >
+            <ArrowLeft className="h-4 w-4" /> Back to Home
+          </button>
+        </ScrollReveal>
 
-        <div className="grid items-start gap-8 lg:grid-cols-12">
+        <ScrollReveal className="grid items-start gap-8 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <span className="antra-pill">
               <span className="h-1.5 w-1.5 rounded-full bg-[#c3a160]" />
@@ -94,7 +97,7 @@ export default function AboutPage({ onBack, onNavigateSection, onOpenEventPage, 
               celebrating innovation, culture, and farewells.
             </p>
           </div>
-        </div>
+        </ScrollReveal>
 
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {EXPERIENCES.map((item, index) => {

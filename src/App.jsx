@@ -15,6 +15,7 @@ import RegistrationsAdminModal from './components/RegistrationsAdminModal';
 import RegistrationSuccessPage from './components/RegistrationSuccessPage';
 import VerifiedEPassPage from './components/VerifiedEPassPage';
 import Footer from './components/Footer';
+import ScrollReveal from './components/ScrollReveal';
 
 const aarambhIntroAudio = typeof Audio === 'undefined' ? null : new Audio('/audio/aarambh-intro.mp3');
 if (aarambhIntroAudio) aarambhIntroAudio.preload = 'auto';
@@ -335,7 +336,7 @@ export default function App() {
 
           {/* Compact Antra "Stay Up To Date" Band (sec_035) */}
           <section className="theme-surface-cta arch-grid-bg relative z-10 border-t py-20 text-center sm:py-24">
-            <div className="mx-auto max-w-3xl px-5 sm:px-8">
+            <ScrollReveal className="mx-auto max-w-3xl px-5 sm:px-8">
               <span className="antra-pill">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#c3a160]" />
                 Be Part Of ACES 2026–27
@@ -366,7 +367,7 @@ export default function App() {
                   <span>Follow on Instagram</span>
                 </a>
               </div>
-            </div>
+            </ScrollReveal>
           </section>
         </main>
       )}
