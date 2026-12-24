@@ -125,14 +125,14 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
                       isDark ? 'text-slate-400' : 'text-slate-500'
                     }`}
                   >
-                    Council Leads
+                    Leadership
                   </div>
                   <div
                     className={`mt-1.5 font-[family-name:var(--font-display)] text-lg font-extrabold sm:text-2xl ${
                       isDark ? 'text-white' : 'text-slate-900'
                     }`}
                   >
-                    8+
+                    10 leads
                   </div>
                   <div
                     className={`mt-0.5 text-[11px] sm:text-xs ${
@@ -156,14 +156,14 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
                       isDark ? 'text-white' : 'text-slate-900'
                     }`}
                   >
-                    6+
+                    9 teams
                   </div>
                   <div
                     className={`mt-0.5 text-[11px] sm:text-xs ${
                       isDark ? 'text-slate-400' : 'text-slate-500'
                     }`}
                   >
-                    15+
+                    18 team heads
                   </div>
                 </div>
 
@@ -180,7 +180,7 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
                       isDark ? 'text-white' : 'text-slate-900'
                     }`}
                   >
-                    07+
+                    9 arenas
                   </div>
                   <div
                     className={`mt-0.5 text-[11px] sm:text-xs ${

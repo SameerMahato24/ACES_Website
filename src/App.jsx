@@ -9,6 +9,7 @@ import EventDetailPage from './components/EventDetailPage';
 import GallerySection from './components/GallerySection';
 import RepresentativesSection from './components/RepresentativesSection';
 import StatsSection from './components/StatsSection';
+import AboutPage from './components/AboutPage';
 import RegistrationModal from './components/RegistrationModal';
 import RegistrationsAdminModal from './components/RegistrationsAdminModal';
 import RegistrationSuccessPage from './components/RegistrationSuccessPage';
@@ -43,6 +44,7 @@ export default function App() {
   const [events, setEvents] = useState([]);
   const [loadingEvents, setLoadingEvents] = useState(true);
   const [activeEventPageId, setActiveEventPageId] = useState(null);
+  const [aboutPageOpen, setAboutPageOpen] = useState(false);
   const [registerModalOpen, setRegisterModalOpen] = useState(false);
   const [selectedEventForModal, setSelectedEventForModal] = useState(null);
   const [adminModalOpen, setAdminModalOpen] = useState(false);
@@ -87,6 +89,7 @@ export default function App() {
     const onPopState = () => {
       setEpassView(readEPassFromUrl());
       setActiveEventPageId(window.history.state?.acesEventId || null);
+      setAboutPageOpen(window.history.state?.acesPage === 'about');
       if (!window.history.state?.acesEventId) setRegistrationSuccess(null);
     };
     window.addEventListener('popstate', onPopState);
@@ -118,6 +121,7 @@ export default function App() {
     clearEPassQuery();
     window.history.pushState({ acesEventId: eventItem.id }, '', window.location.pathname);
     setRegistrationSuccess(null);
+    setAboutPageOpen(false);
     setActiveEventPageId(eventItem.id);
   };
 
@@ -163,7 +167,32 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const openAboutPage = () => {
+    clearEPassQuery();
+    window.history.pushState({ acesPage: 'about' }, '', window.location.pathname);
+    setRegistrationSuccess(null);
+    setActiveEventPageId(null);
+    setAboutPageOpen(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleBackAbout = () => {
+    if (window.history.state?.acesPage === 'about') {
+      window.history.back();
+      return;
+    }
+    setAboutPageOpen(false);
+  };
+
   const handleNavigateSection = (href) => {
+    if (href === '#about') {
+      openAboutPage();
+      return;
+    }
+    if (aboutPageOpen) {
+      window.history.replaceState({}, '', window.location.pathname);
+      setAboutPageOpen(false);
+    }
     clearEPassQuery();
     setRegistrationSuccess(null);
     setActiveEventPageId(null);
@@ -224,6 +253,13 @@ export default function App() {
               handleNavigateSection('#events');
             }
           }}
+        />
+      ) : aboutPageOpen ? (
+        <AboutPage
+          onBack={handleBackAbout}
+          onNavigateSection={handleNavigateSection}
+          onOpenEventPage={openEventPage}
+          events={events}
         />
       ) : activeEventPage ? (
         <EventDetailPage

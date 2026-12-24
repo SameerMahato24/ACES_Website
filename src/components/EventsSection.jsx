@@ -5,83 +5,11 @@ import {
   CheckCircle2,
   Sparkles,
   ArrowUpRight,
-  ArrowRight,
   Disc3,
   Trophy,
-  GraduationCap,
-  Cpu,
-  Music,
-  HeartHandshake,
-  Flame,
-  PartyPopper,
 } from 'lucide-react';
 
 const ease = [0.22, 1, 0.36, 1];
-
-const HOST_EXPERIENCES = [
-  {
-    num: '01',
-    title: 'Induction Program',
-    category: 'Orientation',
-    desc: 'Welcoming incoming Computer Engineering students with orientation, council installation, and faculty mentorship.',
-    icon: GraduationCap,
-    action: 'gallery',
-  },
-  {
-    num: '02',
-    title: 'Engineers Day',
-    category: 'Celebration',
-    desc: 'Honoring engineering excellence and faculty mentors through lamp lighting, awards, and heartfelt tributes.',
-    icon: Trophy,
-    action: 'gallery',
-  },
-  {
-    num: '03',
-    title: 'Technical Events',
-    category: 'Innovation',
-    desc: 'Hands-on GENESIS workshops, generative AI labs, coding sprints, and engineering bootcamps for real-world skills.',
-    icon: Cpu,
-    action: 'gallery',
-  },
-  {
-    num: '04',
-    title: 'Cultural Events',
-    category: 'Campus Life',
-    desc: 'Vibrant traditional days, music, dance, and festive gatherings uniting every Computer Engineering batch.',
-    icon: Music,
-    action: 'gallery',
-  },
-  {
-    num: '05',
-    title: 'Freshers',
-    category: 'Flagship Night',
-    desc: 'Disco lights, live DJ beats, spotlight beams, and an unforgettable welcome evening for the newest ACES batch.',
-    icon: PartyPopper,
-    action: 'freshers',
-  },
-  {
-    num: '06',
-    title: 'Farewell',
-    category: 'Tradition',
-    desc: 'A warm send-off celebrating graduating seniors, shared milestones, memories, and lifelong ACES bonds. Happening soon.',
-    icon: HeartHandshake,
-    action: 'soon',
-  },
-  {
-    num: '07',
-    title: 'AARAMBH',
-    category: 'Annual Conclave',
-    desc: 'Our flagship 9-arena festival spanning art, esports, dance, hackathons, hardware, photography, film & placements.',
-    icon: Flame,
-    action: 'aarambh',
-  },
-];
-
-function handleShimmerMove(e) {
-  const rect = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-  e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
-}
 
 export default function EventsSection({
   events,
@@ -91,24 +19,6 @@ export default function EventsSection({
   theme = 'dark',
 }) {
   const isDark = theme === 'dark';
-
-  const handleExpClick = (action) => {
-    if (action === 'soon') {
-      window.alert('Farewell is happening soon. Stay tuned for updates!');
-      return;
-    }
-    if (action === 'freshers') {
-      const target = events.find((e) => e.id === 'aces-freshers-party');
-      if (target) onOpenEventPage(target);
-      return;
-    }
-    if (action === 'aarambh') {
-      const target = events.find((e) => e.id === 'aces-aarambh');
-      if (target) onOpenEventPage(target);
-      return;
-    }
-    document.querySelector('#gallery')?.scrollIntoView({ behavior: 'smooth' });
-  };
 
   return (
     <>
@@ -303,106 +213,6 @@ export default function EventsSection({
         </div>
       </section>
 
-      {/* Part B: Structured "What We Host" Showcase — NO Photo, Shimmering Cursor Highlight Cards */}
-      <section className="theme-surface relative z-10 overflow-hidden py-20 sm:py-24">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-          {/* Header */}
-          <div className="grid items-start gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-4">
-              <span className="antra-pill">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#c3a160]" />
-                What We Host
-              </span>
-            </div>
-            <div className="lg:col-span-8">
-              <h2 className="theme-ink font-[family-name:var(--font-display)] text-4xl leading-[1.12] font-extrabold tracking-[-0.03em] sm:text-6xl">
-                Explore Our{' '}
-                <span className="gold-text-gradient">Signature Campus</span>{' '}
-                Experiences
-              </h2>
-              <p className="theme-muted mt-3 max-w-2xl text-sm leading-relaxed sm:text-base">
-                Seven flagship pillars shaping the ACES academic year — from welcoming new talent
-                to celebrating innovation, culture, and farewells.
-              </p>
-            </div>
-          </div>
-
-          {/* Full-width Structured Grid with Cursor-Tracking Shimmer Effect */}
-          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {HOST_EXPERIENCES.map((item, idx) => {
-              const Icon = item.icon;
-              const isFeaturedLast = idx === HOST_EXPERIENCES.length - 1;
-              return (
-                <motion.button
-                  key={item.num}
-                  type="button"
-                  initial={{ opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.48, delay: idx * 0.05, ease }}
-                  onMouseMove={handleShimmerMove}
-                  onClick={() => handleExpClick(item.action)}
-                  className={`host-shimmer-card group flex cursor-pointer flex-col justify-between rounded-[1.5rem] p-6 text-left sm:p-7 ${isFeaturedLast ? 'sm:col-span-2 lg:col-span-3 lg:flex-row lg:items-center lg:gap-10' : ''
-                    }`}
-                >
-                  <div className={`relative z-10 ${isFeaturedLast ? 'lg:flex lg:flex-1 lg:items-center lg:gap-8' : ''}`}>
-                    <div className="flex items-center justify-between gap-4 lg:shrink-0">
-                      <div className="flex items-center gap-3.5">
-                        <div className="theme-chip flex h-11 w-11 items-center justify-center rounded-xl transition duration-300 group-hover:scale-105 group-hover:border-[#f4c84a] group-hover:bg-[#f4c84a]/18">
-                          <Icon className="h-5 w-5" strokeWidth={1.6} />
-                        </div>
-                        <span className="font-mono text-xs font-bold tracking-[0.16em] text-[#c3a160]">
-                          {item.num}
-                        </span>
-                      </div>
-                      {!isFeaturedLast && (
-                        <span className="theme-subtle rounded-full border border-[var(--aces-border-subtle)] px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider uppercase">
-                          {item.category}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className={isFeaturedLast ? 'mt-4 lg:mt-0' : 'mt-5'}>
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <h3 className="theme-ink font-[family-name:var(--font-display)] text-xl font-extrabold tracking-tight transition-colors duration-300 group-hover:text-[#f4c84a] sm:text-2xl">
-                          {item.title}
-                        </h3>
-                        {isFeaturedLast && (
-                          <span className="theme-chip rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider uppercase">
-                            {item.category}
-                          </span>
-                        )}
-                      </div>
-                      <p className="theme-muted mt-2 max-w-2xl text-[13.5px] leading-relaxed">
-                        {item.desc}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div
-                    className={`relative z-10 flex items-center justify-between ${isFeaturedLast
-                        ? 'mt-5 shrink-0 gap-4 lg:mt-0 lg:border-l lg:border-[var(--aces-border-subtle)] lg:pl-8'
-                        : 'theme-divider-subtle mt-6 border-t pt-4'
-                      }`}
-                  >
-                    <span className="theme-subtle font-mono text-[10px] font-semibold tracking-[0.16em] uppercase transition-colors group-hover:text-[#c3a160]">
-                      {item.action === 'aarambh'
-                        ? 'Open AARAMBH'
-                        : item.action === 'freshers'
-                          ? "Open Freshers'"
-                          : 'View Highlights'}
-                    </span>
-                    <span className="theme-filter-inactive flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all duration-300 group-hover:border-[#f4c84a] group-hover:bg-[#f4c84a] group-hover:text-[#0f172a]">
-                      <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
-                    </span>
-                  </div>
-                </motion.button>
-              );
-            })}
-          </div>
-
-        </div>
-      </section>
     </>
   );
 }
