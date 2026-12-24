@@ -136,9 +136,9 @@ export default function EventsSection({
         />
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute right-[-2%] bottom-[-4%] select-none font-[family-name:var(--font-display)] font-extrabold leading-none tracking-[-0.04em] ${isDark ? 'text-white/[0.075]' : 'text-slate-900/[0.035]'
+          className={`pointer-events-none absolute right-0 bottom-0 select-none font-[family-name:var(--font-display)] font-extrabold leading-none tracking-[-0.04em] ${isDark ? 'text-white/[0.12]' : 'text-slate-900/[0.06]'
             }`}
-          style={{ fontSize: 'clamp(7rem, 22vw, 20rem)' }}
+          style={{ fontSize: 'clamp(7rem, 20vw, 20rem)' }}
         >
           ACES
         </div>

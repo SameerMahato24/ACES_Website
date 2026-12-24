@@ -49,7 +49,7 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
         className="aces-hero-bg relative isolate flex min-h-[96vh] items-center overflow-hidden pt-28 pb-14 sm:pt-32 sm:pb-16 lg:min-h-screen"
       >
         <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
-          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
             {/* Right column: Badge, Headline, Subtitle, Dual Buttons, 3-Column Stats */}
             <div className="lg:col-span-6">
               <motion.div
@@ -228,7 +228,7 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
               initial={{ opacity: 0, y: 26, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.85, delay: 0.28, ease }}
-              className="order-first flex flex-col items-center gap-6 lg:order-first lg:col-span-6"
+              className="flex flex-col items-center gap-6 lg:col-span-6"
             >
               {/* Pure Glowing Logo Floating Directly Over Hero Canvas (No Dark Square Box) */}
               <AnimatedAcesLogo theme={theme} />
