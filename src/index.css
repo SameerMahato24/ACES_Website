@@ -677,6 +677,54 @@ html.dark .theme-filter-active {
   animation: acesAmbientFloat 6.2s ease-in-out infinite;
 }
 
+.aces-logo-stage {
+  isolation: isolate;
+}
+
+.aces-logo-halo {
+  position: absolute;
+  z-index: -2;
+  inset: 4% 5% 9%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 46%,
+    rgba(56, 189, 248, 0.23) 0%,
+    rgba(14, 165, 233, 0.18) 34%,
+    rgba(37, 99, 235, 0.1) 54%,
+    transparent 74%
+  );
+  filter: blur(25px);
+  animation: acesLogoAuraPulse 5.2s ease-in-out infinite;
+}
+
+.aces-logo-aura-ring {
+  position: absolute;
+  z-index: -1;
+  inset: 8% 10% 18%;
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: 50%;
+  box-shadow: 0 0 20px rgba(14, 165, 233, 0.12), inset 0 0 18px rgba(56, 189, 248, 0.05);
+  opacity: 0.65;
+  animation: acesLogoAuraPulse 5.2s ease-in-out infinite;
+}
+
+.aces-logo-art {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.12));
+}
+
+@keyframes acesLogoAuraPulse {
+  0%, 100% {
+    opacity: 0.42;
+    transform: scale(0.97);
+  }
+  50% {
+    opacity: 0.82;
+    transform: scale(1.025);
+  }
+}
+
 /* Subtle hero radial ambience matching reference image */
 .aces-hero-bg {
   background-color: var(--aces-hero-bg);
@@ -784,10 +832,13 @@ html:not(.dark) .aces-hero-bg {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.85) 50%,
+    rgba(56, 189, 248, 0.18) 28%,
+    rgba(255, 255, 255, 0.78) 48%,
+    rgba(125, 211, 252, 0.52) 60%,
     transparent 100%
   );
-  animation: acesLogoShimmerSweep 3.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  filter: drop-shadow(0 0 7px rgba(56, 189, 248, 0.42));
+  animation: acesLogoShimmerSweep 4.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 /* Shimmering cursor-tracking highlight card for "What We Host" */

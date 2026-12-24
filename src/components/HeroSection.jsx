@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { motion, useInView } from 'framer-motion';
 import {
   ArrowRight,
   Code2,
@@ -34,6 +34,34 @@ function TypewriterText({ text, className }) {
       {visibleText.length < text.length && <span aria-hidden="true" className="ml-0.5 inline-block h-[1em] w-0.5 animate-pulse bg-current align-middle" />}
     </p>
   );
+}
+
+function HeroCount({ value, delay = 0 }) {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, amount: 0.7 });
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    if (!isInView) return undefined;
+
+    let frameId;
+    const duration = 1000;
+    const startedAt = performance.now() + delay;
+    const update = (now) => {
+      if (now < startedAt) {
+        frameId = requestAnimationFrame(update);
+        return;
+      }
+      const progress = Math.min((now - startedAt) / duration, 1);
+      setCount(Math.round(value * (1 - (1 - progress) ** 3)));
+      if (progress < 1) frameId = requestAnimationFrame(update);
+    };
+
+    frameId = requestAnimationFrame(update);
+    return () => cancelAnimationFrame(frameId);
+  }, [delay, isInView, value]);
+
+  return <span ref={ref}>{count}</span>;
 }
 
 const PILLARS = [
@@ -91,17 +119,17 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
               >
                 <div>
                   <div className={`font-mono text-[10px] font-semibold tracking-[0.16em] uppercase ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Leadership</div>
-                  <div className={`mt-1.5 font-[family-name:var(--font-display)] text-lg font-extrabold sm:text-2xl ${isDark ? 'text-white' : 'text-slate-900'}`}>10 leads</div>
+                  <div className={`mt-1.5 font-[family-name:var(--font-display)] text-lg font-extrabold sm:text-2xl ${isDark ? 'text-white' : 'text-slate-900'}`}><HeroCount value={10} delay={0} /> leads</div>
                   <div className={`mt-0.5 text-[11px] sm:text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>5 executive · 5 core</div>
                 </div>
                 <div>
                   <div className={`font-mono text-[10px] font-semibold tracking-[0.16em] uppercase ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Club Wings</div>
-                  <div className={`mt-1.5 font-[family-name:var(--font-display)] text-lg font-extrabold sm:text-2xl ${isDark ? 'text-white' : 'text-slate-900'}`}>9 teams</div>
+                  <div className={`mt-1.5 font-[family-name:var(--font-display)] text-lg font-extrabold sm:text-2xl ${isDark ? 'text-white' : 'text-slate-900'}`}><HeroCount value={9} delay={140} /> teams</div>
                   <div className={`mt-0.5 text-[11px] sm:text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>18 team heads</div>
                 </div>
                 <div>
                   <div className={`font-mono text-[10px] font-semibold tracking-[0.16em] uppercase ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>AARAMBH</div>
-                  <div className={`mt-1.5 font-[family-name:var(--font-display)] text-lg font-extrabold sm:text-2xl ${isDark ? 'text-white' : 'text-slate-900'}`}>9 arenas</div>
+                  <div className={`mt-1.5 font-[family-name:var(--font-display)] text-lg font-extrabold sm:text-2xl ${isDark ? 'text-white' : 'text-slate-900'}`}><HeroCount value={9} delay={280} /> arenas</div>
                   <div className={`mt-0.5 text-[11px] sm:text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Art · code · career</div>
                 </div>
               </motion.div>
