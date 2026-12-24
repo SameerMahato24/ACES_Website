@@ -744,17 +744,22 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
                   }}
                   role="button"
                   tabIndex={0}
-                  className={`antra-card flex cursor-pointer flex-col justify-between rounded-[1.75rem] p-6 sm:p-7 ${
-                    isSelected ? 'ring-2 ring-[#c3a160]/60' : ''
-                  }`}
+                  className="antra-card flex cursor-pointer flex-col justify-between rounded-[1.75rem] border p-6 transition-colors sm:p-7"
+                  style={{
+                    borderColor: `${comp.accent}55`,
+                    boxShadow: isSelected ? `0 0 0 2px ${comp.accent}88` : undefined,
+                  }}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="theme-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-bold tracking-wider uppercase">
+                      <span
+                        className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[10px] font-bold tracking-wider uppercase"
+                        style={{ color: comp.accent, borderColor: `${comp.accent}66`, backgroundColor: `${comp.accent}18` }}
+                      >
                         <Icon className="h-3.5 w-3.5" />
                         {comp.subtitle}
                       </span>
-                      <span className="font-mono text-xs font-bold text-[#c3a160]">
+                      <span className="font-mono text-xs font-bold" style={{ color: comp.accent }}>
                         {String(idx + 1).padStart(2, '0')}
                       </span>
                     </div>
@@ -770,9 +775,9 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
                     <div className="theme-divider-subtle theme-subtle border-t pt-3.5 font-mono text-[11px]">
                       {comp.details}
                     </div>
-                    <div className="theme-chip theme-ink mt-3 flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold">
+                    <div className="mt-3 flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs font-semibold" style={{ color: comp.accent, borderColor: `${comp.accent}44`, backgroundColor: `${comp.accent}12` }}>
                       <span>{comp.participation}</span>
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#c3a160] text-white">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white" style={{ backgroundColor: comp.accent }}>
                         →
                       </span>
                     </div>

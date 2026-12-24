@@ -104,7 +104,7 @@ function ThemeMotifSvg({ motif, palette, isLight }) {
   }
   if (motif === 'compass') {
     return (
-      <svg aria-hidden="true" viewBox="0 0 480 280" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full" opacity="0.22">
+      <svg aria-hidden="true" viewBox="0 0 480 280" preserveAspectRatio="xMidYMid meet" className="pointer-events-none absolute inset-0 h-full w-full" opacity="0.09">
         <circle cx="408" cy="76" r="54" fill="none" stroke={palette.accent} strokeWidth="1" strokeDasharray="4 4" />
         <circle cx="408" cy="76" r="32" fill="none" stroke={palette.accentSecondary} strokeWidth="0.9" />
         <path d="M408 32 L416 76 L408 120 L400 76 Z" fill="none" stroke={palette.accent} strokeWidth="0.9" />
@@ -438,9 +438,9 @@ export default function DigitalPassCard({
                 </div>
 
                 {/* Clean Metadata Grid */}
-                <div className="grid gap-x-5 gap-y-3 text-xs sm:grid-cols-2">
+                <div className="grid gap-x-5 gap-y-4 text-sm sm:grid-cols-2">
                   <div>
-                    <div className="font-mono text-[9px] tracking-[0.16em] uppercase" style={{ color: p.textMuted }}>
+                    <div className="font-mono text-[10px] tracking-[0.14em] uppercase" style={{ color: p.textMuted }}>
                       Department &amp; Year
                     </div>
                     <div className="mt-0.5 font-medium" style={{ color: p.textPrimary }}>
@@ -448,7 +448,7 @@ export default function DigitalPassCard({
                     </div>
                   </div>
                   <div>
-                    <div className="font-mono text-[9px] tracking-[0.16em] uppercase" style={{ color: p.textMuted }}>
+                    <div className="font-mono text-[10px] tracking-[0.14em] uppercase" style={{ color: p.textMuted }}>
                       Participation Format
                     </div>
                     <div className="mt-0.5 font-semibold" style={{ color: p.accent }}>
@@ -456,7 +456,7 @@ export default function DigitalPassCard({
                     </div>
                   </div>
                   <div>
-                    <div className="font-mono text-[9px] tracking-[0.16em] uppercase" style={{ color: p.textMuted }}>
+                    <div className="font-mono text-[10px] tracking-[0.14em] uppercase" style={{ color: p.textMuted }}>
                       Registered Email
                     </div>
                     <div className="mt-0.5 break-all" style={{ color: p.textPrimary }}>
@@ -464,7 +464,7 @@ export default function DigitalPassCard({
                     </div>
                   </div>
                   <div>
-                    <div className="font-mono text-[9px] tracking-[0.16em] uppercase" style={{ color: p.textMuted }}>
+                    <div className="font-mono text-[10px] tracking-[0.14em] uppercase" style={{ color: p.textMuted }}>
                       Phone / WhatsApp
                     </div>
                     <div className="mt-0.5 tabular-nums" style={{ color: p.textPrimary }}>
@@ -474,7 +474,7 @@ export default function DigitalPassCard({
                   <div className="flex items-start gap-1.5">
                     <Calendar className="mt-0.5 h-3.5 w-3.5 shrink-0" style={{ color: p.accent }} />
                     <div>
-                      <div className="font-mono text-[9px] tracking-[0.16em] uppercase" style={{ color: p.textMuted }}>
+                      <div className="font-mono text-[10px] tracking-[0.14em] uppercase" style={{ color: p.textMuted }}>
                         Date &amp; Time
                       </div>
                       <div className="mt-0.5" style={{ color: p.textPrimary }}>
@@ -485,7 +485,7 @@ export default function DigitalPassCard({
                   <div className="flex items-start gap-1.5">
                     <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" style={{ color: p.accent }} />
                     <div>
-                      <div className="font-mono text-[9px] tracking-[0.16em] uppercase" style={{ color: p.textMuted }}>
+                      <div className="font-mono text-[10px] tracking-[0.14em] uppercase" style={{ color: p.textMuted }}>
                         Venue
                       </div>
                       <div className="mt-0.5" style={{ color: p.textPrimary }}>

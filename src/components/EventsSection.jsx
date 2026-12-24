@@ -146,7 +146,7 @@ export default function EventsSection({
         <div
           aria-hidden="true"
           className={`pointer-events-none absolute right-[-2%] bottom-[-4%] select-none font-[family-name:var(--font-display)] font-extrabold leading-none tracking-[-0.04em] ${
-            isDark ? 'text-white/[0.025]' : 'text-slate-900/[0.035]'
+            isDark ? 'text-white/[0.075]' : 'text-slate-900/[0.035]'
           }`}
           style={{ fontSize: 'clamp(7rem, 22vw, 20rem)' }}
         >
@@ -251,6 +251,16 @@ export default function EventsSection({
                       <h3 className="mt-4 font-[family-name:var(--font-display)] text-3xl leading-tight font-extrabold tracking-[-0.025em] text-white sm:text-4xl">
                         {event.title}
                       </h3>
+                      <p
+                        className={`mt-1.5 font-[family-name:var(--font-serif-accent)] text-xl italic tracking-wide ${
+                          isDisco ? 'text-fuchsia-200' : 'text-[#e2cc9c]'
+                        }`}
+                      >
+                        {event.tagline}
+                      </p>
+                      <p className="mt-4 text-sm leading-relaxed text-[#cfccc4]">
+                        {event.description}
+                      </p>
                       <div className="mt-5 grid gap-3 rounded-2xl border border-white/12 bg-[#080808] p-4 text-xs text-[#dfdcd4] sm:grid-cols-2">
                         {isAarambh ? (
                           <div className="flex items-center gap-2 font-semibold text-[#f0dcb1]">
@@ -272,6 +282,16 @@ export default function EventsSection({
                           <span className="break-words">{event.venue}</span>
                         </div>
                       </div>
+                      {isDisco && (
+                        <ul className="mt-6 space-y-2.5">
+                          {event.highlights?.slice(1).map((item) => (
+                            <li key={item} className="flex items-start gap-2.5 text-[13px] text-white/88">
+                              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-fuchsia-300" />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </div>
 
                     {/* Action: ONLY Register button — opens the event's full themed page (Freshers disco stage / AARAMBH ignition) */}

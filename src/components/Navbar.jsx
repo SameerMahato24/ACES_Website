@@ -2,9 +2,11 @@ import { useState, useEffect } from 'react';
 import { Menu, X, Sun, Moon } from 'lucide-react';
 
 const NAV_LINKS = [
+  { label: 'About', href: '#about' },
   { label: 'Upcoming Events', href: '#events' },
   { label: 'Photo Gallery', href: '#gallery' },
   { label: 'Representatives', href: '#representatives' },
+  { label: 'Contact', href: '#contact' },
 ];
 
 export default function Navbar({
