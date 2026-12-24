@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import {
   Clock,
   MapPin,
+  CheckCircle2,
   Sparkles,
   ArrowUpRight,
   ArrowRight,
@@ -121,33 +122,29 @@ export default function EventsSection({
       {/* Part A: Adaptive Flagship Events Band */}
       <section
         id="events"
-        className={`relative z-10 overflow-hidden border-t py-24 sm:py-28 transition-colors duration-300 ${
-          isDark
+        className={`relative z-10 overflow-hidden border-t py-24 sm:py-28 transition-colors duration-300 ${isDark
             ? 'arch-grid-dark border-white/15 bg-[#080808] text-white'
             : 'arch-grid-bg border-slate-200 bg-[#eef2f7] text-slate-900'
-        }`}
+          }`}
       >
         <img
           src="/images/gallery/2026-27/council-inauguration-puja.jpg"
           alt=""
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 h-full w-full object-cover grayscale ${
-            isDark ? 'opacity-[0.06]' : 'opacity-[0.04]'
-          }`}
+          className={`pointer-events-none absolute inset-0 h-full w-full object-cover grayscale ${isDark ? 'opacity-[0.06]' : 'opacity-[0.04]'
+            }`}
         />
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 ${
-            isDark
+          className={`pointer-events-none absolute inset-0 ${isDark
               ? 'bg-[radial-gradient(ellipse_at_78%_18%,rgba(244,200,74,0.08),transparent_48%),linear-gradient(180deg,rgba(10,10,10,0.92)_0%,rgba(5,5,5,0.97)_100%)]'
               : 'bg-[radial-gradient(ellipse_at_78%_18%,rgba(244,200,74,0.18),transparent_48%),linear-gradient(180deg,rgba(238,242,247,0.88)_0%,rgba(246,247,249,0.95)_100%)]'
-          }`}
+            }`}
         />
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute right-[-2%] bottom-[-4%] select-none font-[family-name:var(--font-display)] font-extrabold leading-none tracking-[-0.04em] ${
-            isDark ? 'text-white/[0.075]' : 'text-slate-900/[0.035]'
-          }`}
+          className={`pointer-events-none absolute right-[-2%] bottom-[-4%] select-none font-[family-name:var(--font-display)] font-extrabold leading-none tracking-[-0.04em] ${isDark ? 'text-white/[0.075]' : 'text-slate-900/[0.035]'
+            }`}
           style={{ fontSize: 'clamp(7rem, 22vw, 20rem)' }}
         >
           ACES
@@ -162,9 +159,8 @@ export default function EventsSection({
                 On The ACES Calendar
               </span>
               <h2
-                className={`mt-5 font-[family-name:var(--font-display)] text-4xl leading-[1.1] font-extrabold tracking-[-0.03em] sm:text-6xl ${
-                  isDark ? 'text-white' : 'text-slate-950'
-                }`}
+                className={`mt-5 font-[family-name:var(--font-display)] text-4xl leading-[1.1] font-extrabold tracking-[-0.03em] sm:text-6xl ${isDark ? 'text-white' : 'text-slate-950'
+                  }`}
               >
                 Where Ideas Inspire, And{' '}
                 <span className={isDark ? 'gold-text-gradient-dark' : 'gold-text-gradient'}>
@@ -172,20 +168,18 @@ export default function EventsSection({
                 </span>
               </h2>
               <p
-                className={`mt-4 max-w-2xl text-sm leading-relaxed sm:text-base ${
-                  isDark ? 'text-slate-300' : 'text-slate-600'
-                }`}
+                className={`mt-4 max-w-2xl text-sm leading-relaxed sm:text-base ${isDark ? 'text-slate-300' : 'text-slate-600'
+                  }`}
               >
                 Explore our two flagship experiences for the 2026–27 session and reserve your
                 verified QR E-Pass directly.
               </p>
             </div>
             <div
-              className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 font-mono text-[11px] font-medium backdrop-blur-sm ${
-                isDark
+              className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 font-mono text-[11px] font-medium backdrop-blur-sm ${isDark
                   ? 'border-white/15 bg-white/6 text-[#f6e1a4]'
                   : 'border-amber-500/30 bg-white text-amber-800 shadow-sm'
-              }`}
+                }`}
             >
               <Sparkles className="h-3.5 w-3.5 text-[#f4c84a]" />
               Verified Digital E-Pass on Registration
@@ -215,30 +209,27 @@ export default function EventsSection({
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.15 }}
                     transition={{ duration: 0.65, delay: idx * 0.12, ease }}
-                    className={`group relative flex flex-col justify-between overflow-hidden rounded-[1.75rem] border p-7 transition-all duration-400 hover:-translate-y-1.5 sm:p-9 ${
-                      isDisco
+                    className={`group relative flex flex-col justify-between overflow-hidden rounded-[1.75rem] border p-7 transition-all duration-400 hover:-translate-y-1.5 sm:p-9 ${isDisco
                         ? 'border-fuchsia-300/35 bg-[#101010] hover:border-fuchsia-300/55 hover:shadow-[0_24px_60px_rgba(217,70,239,0.12)]'
                         : 'border-[#c3a160]/35 bg-[#101010] hover:border-[#d7c090]/65 hover:shadow-[0_24px_60px_rgba(195,161,96,0.12)]'
-                    }`}
+                      }`}
                   >
                     {/* Subtle accent top glow */}
                     <div
                       aria-hidden="true"
-                        className={`pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b ${
-                        isDisco
+                      className={`pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b ${isDisco
                           ? 'from-fuchsia-500/18 via-purple-500/5 to-transparent'
                           : 'from-[#c3a160]/16 via-[#c3a160]/4 to-transparent'
-                      }`}
+                        }`}
                     />
 
                     <div className="relative z-10">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span
-                          className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-[11px] font-bold tracking-wider uppercase ${
-                            isDisco
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-[11px] font-bold tracking-wider uppercase ${isDisco
                               ? 'border-fuchsia-400/40 bg-fuchsia-500/15 text-fuchsia-200'
                               : 'border-[#c3a160]/45 bg-[#c3a160]/15 text-[#f0dcb1]'
-                          }`}
+                            }`}
                         >
                           <Icon className={`h-3.5 w-3.5 ${isDisco ? 'animate-spin' : ''}`} />
                           {isAarambh ? 'Coming Soon' : event.status}
@@ -252,9 +243,8 @@ export default function EventsSection({
                         {event.title}
                       </h3>
                       <p
-                        className={`mt-1.5 font-[family-name:var(--font-serif-accent)] text-xl italic tracking-wide ${
-                          isDisco ? 'text-fuchsia-200' : 'text-[#e2cc9c]'
-                        }`}
+                        className={`mt-1.5 font-[family-name:var(--font-serif-accent)] text-xl italic tracking-wide ${isDisco ? 'text-fuchsia-200' : 'text-[#e2cc9c]'
+                          }`}
                       >
                         {event.tagline}
                       </p>
@@ -275,9 +265,8 @@ export default function EventsSection({
                         )}
                         <div className="flex items-center gap-2">
                           <MapPin
-                            className={`h-3.5 w-3.5 shrink-0 ${
-                              isDisco ? 'text-cyan-300' : 'text-[#c3a160]'
-                            }`}
+                            className={`h-3.5 w-3.5 shrink-0 ${isDisco ? 'text-cyan-300' : 'text-[#c3a160]'
+                              }`}
                           />
                           <span className="break-words">{event.venue}</span>
                         </div>
@@ -299,17 +288,15 @@ export default function EventsSection({
                       <button
                         type="button"
                         onClick={() => (onOpenEventPage ? onOpenEventPage(event) : onQuickRegister(event))}
-                        className={`group/btn inline-flex w-full cursor-pointer items-center justify-between gap-3 rounded-full py-2 pr-2 pl-6 text-sm font-bold tracking-wide text-white transition ${
-                          isDisco
+                        className={`group/btn inline-flex w-full cursor-pointer items-center justify-between gap-3 rounded-full py-2 pr-2 pl-6 text-sm font-bold tracking-wide text-white transition ${isDisco
                             ? 'border border-fuchsia-400/45 bg-fuchsia-500/18 hover:border-fuchsia-300 hover:bg-fuchsia-500/30'
                             : 'border border-[#c3a160]/50 bg-[#c3a160]/18 hover:border-[#e5d1a4] hover:bg-[#c3a160]/30'
-                        }`}
+                          }`}
                       >
                         <span>Register</span>
                         <span
-                          className={`flex h-9 w-9 items-center justify-center rounded-full text-white transition-transform duration-300 group-hover/btn:rotate-45 ${
-                            isDisco ? 'bg-fuchsia-500' : 'bg-[#c3a160]'
-                          }`}
+                          className={`flex h-9 w-9 items-center justify-center rounded-full text-white transition-transform duration-300 group-hover/btn:rotate-45 ${isDisco ? 'bg-fuchsia-500' : 'bg-[#c3a160]'
+                            }`}
                         >
                           <ArrowUpRight className="h-4 w-4" />
                         </span>
@@ -362,9 +349,8 @@ export default function EventsSection({
                   transition={{ duration: 0.48, delay: idx * 0.05, ease }}
                   onMouseMove={handleShimmerMove}
                   onClick={() => handleExpClick(item.action)}
-                  className={`host-shimmer-card group flex cursor-pointer flex-col justify-between rounded-[1.5rem] p-6 text-left sm:p-7 ${
-                    isFeaturedLast ? 'sm:col-span-2 lg:col-span-3 lg:flex-row lg:items-center lg:gap-10' : ''
-                  }`}
+                  className={`host-shimmer-card group flex cursor-pointer flex-col justify-between rounded-[1.5rem] p-6 text-left sm:p-7 ${isFeaturedLast ? 'sm:col-span-2 lg:col-span-3 lg:flex-row lg:items-center lg:gap-10' : ''
+                    }`}
                 >
                   <div className={`relative z-10 ${isFeaturedLast ? 'lg:flex lg:flex-1 lg:items-center lg:gap-8' : ''}`}>
                     <div className="flex items-center justify-between gap-4 lg:shrink-0">
@@ -401,11 +387,10 @@ export default function EventsSection({
                   </div>
 
                   <div
-                    className={`relative z-10 flex items-center justify-between ${
-                      isFeaturedLast
+                    className={`relative z-10 flex items-center justify-between ${isFeaturedLast
                         ? 'mt-5 shrink-0 gap-4 lg:mt-0 lg:border-l lg:border-[var(--aces-border-subtle)] lg:pl-8'
                         : 'theme-divider-subtle mt-6 border-t pt-4'
-                    }`}
+                      }`}
                   >
                     <span className="theme-subtle font-mono text-[10px] font-semibold tracking-[0.16em] uppercase transition-colors group-hover:text-[#c3a160]">
                       {item.action === 'aarambh'
