@@ -1,32 +1,119 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Syne", sans-serif;
+  --font-display: "Plus Jakarta Sans", "Outfit", system-ui, sans-serif;
+  --font-syne: "Syne", sans-serif;
   --font-serif-accent: "Cormorant Garamond", serif;
   --font-event-display: "Cormorant Garamond", serif;
-  --font-sans: "Outfit", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Outfit", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", monospace;
 }
 
 :root {
-  --scroll-bg-1: rgb(7, 12, 24);
-  --scroll-bg-2: rgb(14, 19, 34);
-  --scroll-bg-3: rgb(18, 22, 34);
-  --scroll-glow-a: 245, 158, 11;
-  --scroll-glow-b: 56, 189, 248;
-  --scroll-accent: rgb(56, 189, 248);
-  --scroll-accent-rgb: 56, 189, 248;
-  --scroll-accent-2: rgb(251, 191, 36);
-  --scroll-accent-2-rgb: 251, 191, 36;
+  color-scheme: light;
+  --aces-bg: #f6f7f9;
+  --aces-bg-alt: #eef1f5;
+  --aces-bg-cta: #fbfcfd;
+  --aces-surface: #ffffff;
+  --aces-surface-soft: #f2f4f8;
+  --aces-surface-tint: rgba(202, 154, 48, 0.11);
+  --aces-hero-bg: #f4f6fa;
+  --aces-hero-card: #ffffff;
+  --aces-hero-border: rgba(15, 23, 42, 0.1);
+  --aces-nav-bg: rgba(255, 255, 255, 0.84);
+  --aces-nav-border: rgba(15, 23, 42, 0.1);
+  --aces-nav-ink: #0f172a;
+  --aces-nav-muted: #475569;
+  --aces-accent-gold: #c9971d;
+  --aces-accent-amber: #f5c942;
+  --aces-accent-cyan: #0891b2;
+  --aces-dark: #0a101d;
+  --aces-dark-2: #0f172a;
+  --aces-dark-3: #1e293b;
+  --aces-gold: #c3a160;
+  --aces-gold-light: #d7c090;
+  --aces-gold-dark: #9c7938;
+  --aces-border: rgba(15, 23, 42, 0.11);
+  --aces-border-subtle: rgba(15, 23, 42, 0.08);
+  --aces-border-dark: rgba(255, 255, 255, 0.12);
+  --aces-ink: #0f172a;
+  --aces-ink-soft: #1e293b;
+  --aces-muted: #475569;
+  --aces-subtle: #64748b;
+  --aces-grid-line: rgba(15, 23, 42, 0.045);
+  --aces-card-shadow: 0 10px 32px rgba(15, 23, 42, 0.06);
+  --aces-card-hover-shadow: 0 22px 48px rgba(15, 23, 42, 0.11);
+  --aces-watermark-start: rgba(15, 23, 42, 0.06);
+  --aces-watermark-end: rgba(15, 23, 42, 0.01);
+  --aces-pill-bg: rgba(255, 255, 255, 0.92);
+  --aces-pill-ink: #0f172a;
+  --aces-scrollbar-track: #e8ecf2;
+  --aces-btn-light-bg: #ffffff;
+  --aces-btn-light-ink: #0f172a;
+  --aces-btn-light-hover: #f8fafc;
+  --aces-field-bg: #f4f6fa;
+  --aces-field-focus-bg: #ffffff;
+  --aces-gold-grad: linear-gradient(115deg, #d8a528 0%, #c39324 46%, #8f6510 100%);
+  --aces-badge-bg: #ffffff;
+  --aces-badge-ink: #0f172a;
+  --aces-events-bg: #eef2f7;
+  --aces-events-ink: #0f172a;
+  --aces-events-muted: #475569;
+  --scroll-accent: #c3a160;
+  --scroll-accent-rgb: 195, 161, 96;
   --scroll-progress: 0;
+}
+
+html.dark {
+  color-scheme: dark;
+  --aces-bg: #080d18;
+  --aces-bg-alt: #0b1220;
+  --aces-bg-cta: #090f1b;
+  --aces-surface: #0f172a;
+  --aces-surface-soft: #151f35;
+  --aces-surface-tint: rgba(244, 200, 74, 0.11);
+  --aces-hero-bg: #080d18;
+  --aces-hero-card: #0e1525;
+  --aces-hero-border: rgba(148, 163, 184, 0.16);
+  --aces-nav-bg: rgba(10, 15, 28, 0.78);
+  --aces-nav-border: rgba(148, 163, 184, 0.16);
+  --aces-nav-ink: #f8fafc;
+  --aces-nav-muted: #cbd5e1;
+  --aces-accent-gold: #f7d154;
+  --aces-accent-amber: #f4c84a;
+  --aces-accent-cyan: #67e8f9;
+  --aces-border: rgba(148, 163, 184, 0.16);
+  --aces-border-subtle: rgba(148, 163, 184, 0.1);
+  --aces-ink: #f8fafc;
+  --aces-ink-soft: #e2e8f0;
+  --aces-muted: #a6b2c6;
+  --aces-subtle: #7f8ea8;
+  --aces-grid-line: rgba(148, 163, 184, 0.05);
+  --aces-card-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+  --aces-card-hover-shadow: 0 24px 56px rgba(0, 0, 0, 0.58);
+  --aces-watermark-start: rgba(255, 255, 255, 0.05);
+  --aces-watermark-end: rgba(255, 255, 255, 0.01);
+  --aces-pill-bg: rgba(255, 255, 255, 0.06);
+  --aces-pill-ink: #f6e7ba;
+  --aces-scrollbar-track: #090e1a;
+  --aces-btn-light-bg: #131c31;
+  --aces-btn-light-ink: #f8fafc;
+  --aces-btn-light-hover: #1c2842;
+  --aces-field-bg: #0c1322;
+  --aces-field-focus-bg: #121b2e;
+  --aces-gold-grad: linear-gradient(115deg, #fce599 0%, #f4c84a 48%, #c99728 100%);
+  --aces-badge-bg: #11192b;
+  --aces-badge-ink: #f8fafc;
+  --aces-events-bg: #0b1120;
+  --aces-events-ink: #f8fafc;
+  --aces-events-muted: #b5c0d3;
 }
 
 @layer base {
   html {
-    color-scheme: dark;
     font-family: var(--font-sans);
-    background-color: var(--scroll-bg-1);
-    color: #f1f5f9;
+    background-color: var(--aces-bg);
+    color: var(--aces-ink);
     scroll-behavior: smooth;
     overflow-x: clip;
     transition: background-color 0.35s ease, color 0.35s ease;
@@ -34,64 +121,290 @@
 
   body {
     overflow-x: clip;
-    background-color: var(--scroll-bg-1);
+    background-color: var(--aces-bg);
+    color: var(--aces-ink);
+    transition: background-color 0.35s ease, color 0.35s ease;
   }
 
   ::-webkit-scrollbar {
     width: 8px;
   }
   ::-webkit-scrollbar-track {
-    background: var(--scroll-bg-1);
+    background: var(--aces-scrollbar-track);
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(var(--scroll-accent-rgb), 0.36);
+    background: linear-gradient(180deg, #c6af83, #a88645);
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(var(--scroll-accent-rgb), 0.62);
+    background: #9c7938;
   }
 }
 
-/* Dark scroll-driven ambient color-changing gradient backdrop */
-.scroll-theme-backdrop {
-  background:
-    radial-gradient(ellipse 68% 55% at 12% 18%, rgba(var(--scroll-glow-a), 0.16), transparent 62%),
-    radial-gradient(ellipse 62% 52% at 88% 72%, rgba(var(--scroll-glow-b), 0.15), transparent 62%),
-    linear-gradient(160deg, var(--scroll-bg-1) 0%, var(--scroll-bg-2) 52%, var(--scroll-bg-3) 100%);
+/* Signature Antra Champagne-Gold Font Gradients */
+.gold-text-gradient {
+  background: var(--aces-gold-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-.aces-scroll-themed {
-  background-color: var(--scroll-bg-1);
+.gold-text-gradient-dark {
+  background: linear-gradient(115deg, #f0dcb1 0%, #cfa962 48%, #a98442 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
+.footer-watermark-gradient {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(215, 192, 144, 0.14) 55%, rgba(255, 255, 255, 0.02) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.section-watermark-text {
+  background: linear-gradient(180deg, var(--aces-watermark-start) 0%, var(--aces-watermark-end) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Subtle top progress hairline */
 .scroll-progress-bar {
-  height: 3px;
+  height: 2px;
   transform-origin: left center;
   transform: scaleX(var(--scroll-progress));
-  background: linear-gradient(90deg, var(--scroll-accent), var(--scroll-accent-2));
-  box-shadow: 0 0 12px rgba(var(--scroll-accent-rgb), 0.55);
+  background: linear-gradient(90deg, #c3a160, #e5d1a4, #a98442);
+  box-shadow: 0 0 10px rgba(195, 161, 96, 0.45);
 }
 
-.aces-scroll-themed .aces-hero {
-  background: transparent;
+/* Adaptive Theme Surfaces */
+.theme-surface {
+  background-color: var(--aces-bg);
+  color: var(--aces-ink);
+  transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
 }
 
-.aces-scroll-themed .aces-hero-background > div:first-child {
-  background:
-    radial-gradient(ellipse at 78% 42%, rgba(var(--scroll-glow-a), 0.18), transparent 46%),
-    radial-gradient(ellipse at 20% 75%, rgba(var(--scroll-glow-b), 0.12), transparent 50%);
+.theme-surface-alt {
+  background-color: var(--aces-bg-alt);
+  color: var(--aces-ink);
+  border-color: var(--aces-border-subtle);
+  transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
 }
 
-.aces-scroll-themed .aces-hero-background > div:last-child {
-  background: linear-gradient(to top, rgba(var(--scroll-accent-rgb), 0.04), transparent);
+.theme-surface-cta {
+  background-color: var(--aces-bg-cta);
+  color: var(--aces-ink);
+  border-color: var(--aces-border-subtle);
+  transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
 }
 
-.aces-scroll-themed .aces-footer {
-  background: rgba(2, 6, 18, 0.58);
-  backdrop-filter: blur(18px);
-  border-color: rgba(var(--scroll-accent-rgb), 0.2);
+.theme-divider {
+  border-color: var(--aces-border);
 }
 
+.theme-divider-subtle {
+  border-color: var(--aces-border-subtle);
+}
+
+.theme-hr {
+  background-color: var(--aces-border-subtle);
+}
+
+.theme-ink {
+  color: var(--aces-ink);
+}
+
+.theme-muted {
+  color: var(--aces-muted);
+}
+
+.theme-subtle {
+  color: var(--aces-subtle);
+}
+
+.theme-gold-text {
+  color: #9c7938;
+}
+html.dark .theme-gold-text {
+  color: #e5d1a4;
+}
+
+.theme-chip {
+  background-color: var(--aces-surface-tint);
+  border: 1px solid rgba(195, 161, 96, 0.36);
+  color: #8c6b2d;
+}
+html.dark .theme-chip {
+  color: #f0dcb1;
+}
+
+.theme-filter-inactive {
+  background-color: var(--aces-surface);
+  border: 1px solid var(--aces-border);
+  color: var(--aces-muted);
+}
+.theme-filter-inactive:hover {
+  border-color: rgba(195, 161, 96, 0.65);
+  color: var(--aces-ink);
+}
+
+.theme-filter-active {
+  background-color: #141513;
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(20, 21, 19, 0.22);
+}
+html.dark .theme-filter-active {
+  background: linear-gradient(135deg, #d4bc89 0%, #c3a160 55%, #b18d4b 100%);
+  color: #141513;
+  box-shadow: 0 8px 22px rgba(195, 161, 96, 0.28);
+}
+
+/* Antra Architectural Wireframe Grid Background */
+.arch-grid-bg {
+  background-image:
+    linear-gradient(to right, var(--aces-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--aces-grid-line) 1px, transparent 1px);
+  background-size: 88px 88px;
+}
+
+.arch-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+/* Eyebrow badge matching reference video */
+.antra-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid var(--aces-border);
+  background: var(--aces-pill-bg);
+  padding: 0.375rem 0.9rem;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--aces-pill-ink);
+  box-shadow: 0 2px 8px rgba(20, 21, 19, 0.04);
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+.antra-pill-dark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(215, 192, 144, 0.28);
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(10px);
+  padding: 0.375rem 0.95rem;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f3ead4;
+}
+
+/* Antra Gold Action Buttons */
+.antra-btn-gold {
+  background: linear-gradient(135deg, #d4bc89 0%, #c3a160 55%, #b18d4b 100%);
+  color: #ffffff;
+  font-weight: 700;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, filter 0.25s ease;
+  box-shadow: 0 8px 24px rgba(195, 161, 96, 0.28);
+}
+
+.antra-btn-gold:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+  box-shadow: 0 12px 30px rgba(195, 161, 96, 0.4);
+}
+
+.antra-btn-outline {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(20, 21, 19, 0.25);
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.antra-btn-outline:hover {
+  border-color: #d7c090;
+  background: rgba(255, 255, 255, 0.12);
+  transform: translateY(-2px);
+}
+
+.antra-btn-outline-light {
+  border: 1px solid var(--aces-border);
+  background: var(--aces-btn-light-bg);
+  color: var(--aces-btn-light-ink);
+  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.antra-btn-outline-light:hover {
+  border-color: #c3a160;
+  background: var(--aces-btn-light-hover);
+  transform: translateY(-2px);
+}
+
+/* Crisp Adaptive Editorial Cards */
+.antra-card {
+  background: var(--aces-surface);
+  border: 1px solid var(--aces-border-subtle);
+  box-shadow: var(--aces-card-shadow);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease, background-color 0.35s ease;
+}
+
+.antra-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(195, 161, 96, 0.52);
+  box-shadow: var(--aces-card-hover-shadow);
+}
+
+.antra-card-sub {
+  background: var(--aces-surface-soft);
+  border: 1px solid var(--aces-border-subtle);
+  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+}
+.antra-card-sub:hover {
+  border-color: rgba(195, 161, 96, 0.55);
+  background: var(--aces-surface);
+}
+
+/* Glass card for dark panels (preserved for Freshers & Admin/Pass Modals) */
+.glass-panel {
+  background: linear-gradient(145deg, rgba(16, 20, 28, 0.88), rgba(6, 9, 16, 0.94));
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(215, 192, 144, 0.2);
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.registration-panel {
+  background: linear-gradient(145deg, rgba(12, 14, 18, 0.98), rgba(7, 8, 12, 0.99));
+  backdrop-filter: blur(24px);
+  box-shadow: 0 28px 75px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.glass-card-hover {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.glass-card-hover:hover {
+  transform: translateY(-5px);
+  border-color: rgba(215, 192, 144, 0.5);
+  box-shadow: 0 26px 64px rgba(195, 161, 96, 0.16), inset 0 1px 0 rgba(255, 245, 220, 0.16);
+}
+
+.aces-logo-blend {
+  mix-blend-mode: lighten;
+}
+
+/* Freshers party locked disco animations (kept 100% intact) */
 @keyframes floatSlow {
   0%, 100% {
     transform: translateY(0px);
@@ -172,40 +485,14 @@
   text-wrap: balance;
 }
 
-
-.glass-panel {
-  background: linear-gradient(145deg, rgba(12, 20, 42, 0.76), rgba(3, 8, 22, 0.9));
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(56, 189, 248, 0.16);
-  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-
-.registration-panel {
-  background: linear-gradient(145deg, rgba(5, 11, 26, 0.98), rgba(2, 6, 17, 0.99));
-  backdrop-filter: blur(24px);
-  box-shadow: 0 28px 75px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-.glass-card-hover {
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
-}
-
-.glass-card-hover:hover {
-  transform: translateY(-5px);
-  border-color: rgba(34, 211, 238, 0.45);
-  box-shadow: 0 26px 64px rgba(6, 182, 212, 0.18), inset 0 1px 0 rgba(165, 243, 252, 0.18);
-}
-
-.aces-logo-blend {
-  mix-blend-mode: lighten;
-}
-
 /* =========================================================================
-   Event-matched minimal form controls (clean, high-contrast, human-made)
+   Event Registration Form Controls
+   - Dark disco mode for Freshers Party
+   - Adaptive Antra Light/Dark mode for AARAMBH
    ========================================================================= */
 .event-form-shell {
-  --ev-accent: #38bdf8;
-  --ev-accent-rgb: 56, 189, 248;
+  --ev-accent: #e879f9;
+  --ev-accent-rgb: 232, 121, 249;
   background: linear-gradient(160deg, rgba(8, 13, 27, 0.94), rgba(4, 8, 18, 0.97));
   border-color: rgba(var(--ev-accent-rgb), 0.28);
   box-shadow:
@@ -214,12 +501,22 @@
     0 1px 0 rgba(255, 255, 255, 0.08) inset;
 }
 
+.event-form-shell-light {
+  --ev-accent: #c3a160;
+  --ev-accent-rgb: 195, 161, 96;
+  background: var(--aces-surface);
+  border-color: var(--aces-border);
+  box-shadow: var(--aces-card-hover-shadow);
+  color: var(--aces-ink);
+  transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+}
+
 .event-field {
   width: 100%;
   border-radius: 0.75rem;
   border: 1px solid rgba(255, 255, 255, 0.13);
   background-color: rgba(11, 17, 32, 0.9);
-  padding: 0.7rem 0.95rem;
+  padding: 0.72rem 0.95rem;
   font-size: 0.9rem;
   line-height: 1.4;
   color: #f8fafc;
@@ -247,19 +544,61 @@
   color: #f8fafc;
 }
 
+.event-field-light {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid var(--aces-border);
+  background-color: var(--aces-field-bg);
+  padding: 0.72rem 0.95rem;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--aces-ink);
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.event-field-light::placeholder {
+  color: var(--aces-subtle);
+}
+
+.event-field-light:hover {
+  border-color: rgba(195, 161, 96, 0.55);
+  background-color: var(--aces-field-focus-bg);
+}
+
+.event-field-light:focus {
+  border-color: #c3a160;
+  background-color: var(--aces-field-focus-bg);
+  box-shadow: 0 0 0 3px rgba(195, 161, 96, 0.2);
+}
+
+.event-field-light option {
+  background-color: var(--aces-surface);
+  color: var(--aces-ink);
+}
+
 .event-label {
   display: block;
   margin-bottom: 0.42rem;
   font-size: 0.78rem;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.01em;
   color: #e2e8f0;
+}
+
+.event-label-light {
+  display: block;
+  margin-bottom: 0.42rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--aces-ink-soft);
 }
 
 .event-cta-btn {
   position: relative;
   overflow: hidden;
-  background-color: var(--ev-accent);
+  background: linear-gradient(135deg, var(--ev-accent), color-mix(in srgb, var(--ev-accent) 82%, #7d5b20));
   color: #060a14;
   font-weight: 700;
   box-shadow: 0 10px 28px rgba(var(--ev-accent-rgb), 0.26);
@@ -302,4 +641,67 @@
 
 .pass-sheen-sweep {
   animation: passSheenSweep 5.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* ACES Hero Register Event gradient button matching reference image */
+.aces-register-pill {
+  background: linear-gradient(95deg, #38e8ff 0%, #5cb8ff 46%, #d96bff 100%);
+  color: #07101f;
+  font-weight: 800;
+  box-shadow: 0 8px 24px rgba(56, 232, 255, 0.25), 0 0 18px rgba(217, 107, 255, 0.2);
+  transition: transform 0.22s ease, box-shadow 0.25s ease, filter 0.22s ease;
+}
+.aces-register-pill:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 12px 30px rgba(56, 232, 255, 0.34), 0 0 26px rgba(217, 107, 255, 0.28);
+}
+
+/* Animated ACES Logo cosmic stroke glow utilities */
+@keyframes acesAmbientFloat {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-5px) scale(1.015);
+  }
+}
+.aces-logo-float {
+  animation: acesAmbientFloat 6.2s ease-in-out infinite;
+}
+
+/* Subtle hero radial ambience matching reference image */
+.aces-hero-bg {
+  background-color: var(--aces-hero-bg);
+  background-image:
+    radial-gradient(ellipse 60% 55% at 10% 18%, rgba(244, 200, 74, 0.14), transparent 62%),
+    radial-gradient(ellipse 55% 60% at 88% 45%, rgba(56, 189, 248, 0.12), transparent 62%),
+    radial-gradient(ellipse 50% 45% at 50% 100%, rgba(99, 102, 241, 0.08), transparent 60%);
+}
+html:not(.dark) .aces-hero-bg {
+  background-image:
+    radial-gradient(ellipse 60% 55% at 10% 16%, rgba(244, 200, 74, 0.22), transparent 60%),
+    radial-gradient(ellipse 52% 55% at 88% 42%, rgba(56, 189, 248, 0.15), transparent 60%),
+    radial-gradient(ellipse 45% 40% at 50% 100%, rgba(15, 23, 42, 0.04), transparent 60%);
+}
+
+/* AARAMBH Fire / Molten Ignition text shimmer */
+@keyframes aarambhFireShimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+.aarambh-fire-text {
+  background: linear-gradient(110deg, #fff5d6 0%, #fbbf24 26%, #f97316 52%, #ef4444 74%, #fde68a 100%);
+  background-size: 220% 220%;
+  animation: aarambhFireShimmer 4.4s ease-in-out infinite;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }

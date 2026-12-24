@@ -26,7 +26,7 @@ export default function RegistrationSuccessPage({
       <button
         type="button"
         onClick={onBackHome}
-        className="mb-6 inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/75 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-cyan-400/60 hover:text-cyan-200 cursor-pointer"
+        className="theme-filter-inactive mb-6 inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold shadow-sm transition"
       >
         <ArrowLeft className="h-4 w-4" />
         Back to ACES Home

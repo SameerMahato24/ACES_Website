@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import DiscoBall from './DiscoBall';
 import DigitalPassCard from './DigitalPassCard';
+import AarambhIgnitionIntro, { AarambhEmberDrift } from './AarambhIgnitionIntro';
 import { authorizedRegistrationFetch } from '../utils/apiAuth';
 import {
   ArrowLeft,
@@ -18,7 +19,6 @@ import {
   Clapperboard,
   Compass,
   Briefcase,
-  Flame,
   Ticket,
   Loader2,
   ShieldCheck,
@@ -207,219 +207,75 @@ const BRANCH_OPTIONS = [
 
 const YEAR_OPTIONS = ['First Year (FE)', 'Second Year (SE)', 'Third Year (TE)', 'Final Year (BE)'];
 
-function EventAtmosphere({ isAarambh, competition }) {
+function EventAtmosphere({ isAarambh }) {
   const reduceMotion = useReducedMotion();
   const sparks = Array.from({ length: 18 }, (_, index) => index);
-  const selectedTheme = competition && {
-    KALAKRITI: {
-      Icon: Palette,
-      accent: '#fb7185',
-      background: 'radial-gradient(ellipse at 18% 28%, rgba(244,63,94,.19), transparent 34%), radial-gradient(ellipse at 78% 24%, rgba(250,204,21,.15), transparent 34%), radial-gradient(ellipse at 70% 80%, rgba(45,212,191,.14), transparent 35%)',
-    },
-    KURUKSHETRA: {
-      Icon: Gamepad2,
-      accent: '#a78bfa',
-      background: 'linear-gradient(rgba(129,140,248,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(129,140,248,.06) 1px, transparent 1px), radial-gradient(ellipse at 72% 36%, rgba(168,85,247,.2), transparent 38%), radial-gradient(ellipse at 22% 72%, rgba(34,211,238,.12), transparent 36%)',
-    },
-    NRITYA: {
-      Icon: DancingFigure,
-      accent: '#fb7185',
-      background: 'radial-gradient(ellipse at 52% 38%, rgba(236,72,153,.18), transparent 34%), radial-gradient(ellipse at 18% 74%, rgba(251,146,60,.14), transparent 36%), radial-gradient(ellipse at 88% 74%, rgba(34,211,238,.13), transparent 35%)',
-    },
-    KALPA: {
-      Icon: Code2,
-      accent: '#22d3ee',
-      background: 'linear-gradient(rgba(34,211,238,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(34,211,238,.045) 1px, transparent 1px), radial-gradient(ellipse at 75% 32%, rgba(6,182,212,.2), transparent 38%), radial-gradient(ellipse at 18% 78%, rgba(99,102,241,.14), transparent 35%)',
-    },
-    YANTRA: {
-      Icon: Cpu,
-      accent: '#34d399',
-      background: 'linear-gradient(45deg, rgba(52,211,153,.04) 1px, transparent 1px), radial-gradient(ellipse at 76% 28%, rgba(16,185,129,.2), transparent 35%), radial-gradient(ellipse at 22% 76%, rgba(251,191,36,.14), transparent 36%)',
-    },
-    DRISHTI: {
-      Icon: Camera,
-      accent: '#38bdf8',
-      background: 'radial-gradient(ellipse at 78% 24%, rgba(56,189,248,.2), transparent 34%), radial-gradient(ellipse at 25% 70%, rgba(251,191,36,.13), transparent 36%), linear-gradient(135deg, rgba(15,23,42,.2), rgba(2,6,23,.35))',
-    },
-    DRISHYA: {
-      Icon: Clapperboard,
-      accent: '#fb923c',
-      background: 'linear-gradient(90deg, rgba(251,146,60,.045) 1px, transparent 1px), radial-gradient(ellipse at 70% 24%, rgba(249,115,22,.19), transparent 36%), radial-gradient(ellipse at 25% 78%, rgba(190,24,93,.14), transparent 36%)',
-    },
-    CHAKRAVYUH: {
-      Icon: Compass,
-      accent: '#14b8a6',
-      background: 'linear-gradient(rgba(20,184,166,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(20,184,166,.05) 1px, transparent 1px), radial-gradient(ellipse at 74% 30%, rgba(20,184,166,.2), transparent 38%), radial-gradient(ellipse at 22% 76%, rgba(251,191,36,.12), transparent 36%)',
-    },
-    VIJAYPATH: {
-      Icon: Briefcase,
-      accent: '#eab308',
-      background: 'linear-gradient(135deg, rgba(234,179,8,.045) 1px, transparent 1px), radial-gradient(ellipse at 76% 28%, rgba(234,179,8,.19), transparent 36%), radial-gradient(ellipse at 24% 74%, rgba(250,204,21,.1), transparent 36%)',
-    },
-  }[competition.id];
+
+  if (isAarambh) {
+    return (
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[1] overflow-hidden">
+        <div className="arch-grid-bg absolute inset-0 opacity-85" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_18%,rgba(249,115,22,0.12),transparent_44%),radial-gradient(ellipse_at_15%_75%,rgba(244,200,74,0.09),transparent_42%)]" />
+        {sparks.slice(0, 14).map((spark) => (
+          <motion.span
+            key={spark}
+            className={`absolute rounded-full ${
+              spark % 3 === 0
+                ? 'h-1.5 w-2 bg-stone-300/35'
+                : 'h-1.5 w-1.5 bg-orange-400/55 shadow-[0_0_12px_rgba(249,115,22,0.65)]'
+            }`}
+            style={{ left: `${(spark * 29 + 6) % 94}%`, bottom: '-10px' }}
+            animate={
+              reduceMotion
+                ? undefined
+                : {
+                    y: [0, -(420 + (spark % 4) * 140)],
+                    x: [0, (spark % 2 === 0 ? 1 : -1) * 32, 0],
+                    opacity: [0, 0.72, 0],
+                  }
+            }
+            transition={{
+              duration: 5.5 + (spark % 5) * 0.9,
+              delay: spark * 0.35,
+              repeat: Infinity,
+              ease: 'easeOut',
+            }}
+          />
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[1] overflow-hidden">
-      {selectedTheme ? (
-        <>
-          <div className="absolute inset-0" style={{ backgroundImage: selectedTheme.background, backgroundSize: '46px 46px, 46px 46px, auto, auto' }} />
-          <motion.div
-            className="absolute top-[12%] right-[5%] flex h-[44vw] w-[44vw] items-center justify-center sm:top-[15%] sm:right-[12%] sm:h-[34vw] sm:w-[34vw]"
-            animate={reduceMotion ? undefined : competition.id === 'NRITYA'
-              ? { rotate: [-9, 8, -5, 9], y: [0, -16, 4, 0], scale: [0.94, 1.04, 0.98] }
-              : { rotate: [0, 7, -4, 0], scale: [0.96, 1.04, 0.96], opacity: [0.045, 0.13, 0.045] }}
-            transition={{ duration: competition.id === 'NRITYA' ? 4.8 : 8, repeat: Infinity, ease: 'easeInOut' }}
-            style={{ color: selectedTheme.accent, filter: `drop-shadow(0 0 42px ${selectedTheme.accent})` }}
-          >
-            <selectedTheme.Icon className="h-full w-full" strokeWidth={0.55} />
-          </motion.div>
-          {competition.id === 'DRISHTI' && (
-            <motion.div
-              className="absolute top-[25%] right-[14%] h-52 w-52 rounded-full border border-sky-200/20 sm:top-[24%] sm:right-[21%] sm:h-72 sm:w-72"
-              animate={reduceMotion ? undefined : { scale: [0.86, 1.1, 0.86], opacity: [0.12, 0.44, 0.12] }}
-              transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-            >
-              <span className="absolute top-1/2 left-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-sky-100 shadow-[0_0_20px_rgba(186,230,253,.9)]" />
-              <span className="absolute inset-[18%] rounded-full border border-sky-200/15" />
-            </motion.div>
-          )}
-          {competition.id === 'DRISHYA' && (
-            <motion.div
-              className="absolute top-[30%] right-[12%] h-56 w-72 rounded-3xl border border-orange-200/15 sm:top-[30%] sm:right-[17%] sm:h-72 sm:w-96"
-              animate={reduceMotion ? undefined : { opacity: [0.08, 0.3, 0.08], scale: [0.98, 1.02, 0.98] }}
-              transition={{ duration: 5.2, repeat: Infinity, ease: 'easeInOut' }}
-            >
-              <span className="absolute inset-3 rounded-2xl border border-dashed border-orange-200/15" />
-              <span className="absolute top-1/2 left-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-orange-100/70 shadow-[0_0_20px_rgba(253,186,116,.9)]" />
-              <span className="absolute -bottom-3 left-1/2 h-px w-2/3 -translate-x-1/2 bg-gradient-to-r from-transparent via-orange-200/50 to-transparent" />
-            </motion.div>
-          )}
-          {sparks.slice(0, 14).map((spark) => (
-            <motion.span
-              key={spark}
-              className="absolute h-1.5 w-1.5 rounded-full"
-              style={{ left: `${(spark * 31 + 6) % 100}%`, top: `${(spark * 19 + 7) % 100}%`, backgroundColor: selectedTheme.accent, boxShadow: `0 0 18px ${selectedTheme.accent}` }}
-              animate={reduceMotion ? undefined : { x: [0, (spark % 2 ? 24 : -24), 0], y: [12, -50 - (spark % 5) * 15, 12], opacity: [0, 0.9, 0], scale: [0.6, 1.3, 0.6] }}
-              transition={{ duration: 3.4 + (spark % 5) * 0.4, delay: spark * 0.17, repeat: Infinity, ease: 'easeInOut' }}
-            />
-          ))}
-        </>
-      ) : isAarambh ? (
-        <>
-          <motion.div
-            className="absolute top-[18%] right-[8%] text-orange-300/20 sm:right-[14%]"
-            animate={reduceMotion ? undefined : { y: [0, -12, 0], scale: [0.94, 1.08, 0.94], opacity: [0.32, 0.7, 0.32] }}
-            transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
-          >
-            <Flame className="h-32 w-32 drop-shadow-[0_0_35px_rgba(251,146,60,0.9)] sm:h-48 sm:w-48" strokeWidth={1.2} />
-          </motion.div>
-          <div className="absolute top-[22%] right-[8%] h-44 w-44 rounded-full bg-orange-500/10 blur-[90px] sm:right-[14%] sm:h-64 sm:w-64" />
-          {sparks.slice(0, 10).map((spark) => (
-            <motion.span
-              key={spark}
-              className="absolute h-1 w-1 rounded-full bg-amber-200 shadow-[0_0_12px_rgba(251,191,36,0.9)]"
-              style={{ left: `${55 + ((spark * 17) % 39)}%`, top: `${34 + ((spark * 11) % 48)}%` }}
-              animate={reduceMotion ? undefined : { y: [20, -90 - (spark % 4) * 18], x: [0, (spark % 2 ? 1 : -1) * 18], opacity: [0, 0.9, 0] }}
-              transition={{ duration: 2.4 + (spark % 4) * 0.45, delay: spark * 0.23, repeat: Infinity, ease: 'easeOut' }}
-            />
-          ))}
-        </>
-      ) : (
-        <>
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_72%_34%,rgba(217,70,239,0.13),transparent_35%),radial-gradient(ellipse_at_26%_62%,rgba(56,189,248,0.1),transparent_38%)]" />
-          <motion.div
-            className="absolute -top-[18vh] left-[18%] h-[135vh] w-[24vw] min-w-32 bg-gradient-to-b from-fuchsia-200/20 via-purple-400/8 to-transparent blur-xl"
-            style={{ clipPath: 'polygon(42% 0, 58% 0, 100% 100%, 0 100%)', transformOrigin: 'top center' }}
-            animate={reduceMotion ? undefined : { rotate: [14, -12, 14], opacity: [0.12, 0.34, 0.12] }}
-            transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-          />
-          <motion.div
-            className="absolute -top-[14vh] right-[16%] h-[125vh] w-[20vw] min-w-28 bg-gradient-to-b from-cyan-100/20 via-sky-300/8 to-transparent blur-xl"
-            style={{ clipPath: 'polygon(42% 0, 58% 0, 100% 100%, 0 100%)', transformOrigin: 'top center' }}
-            animate={reduceMotion ? undefined : { rotate: [-12, 15, -12], opacity: [0.1, 0.3, 0.1] }}
-            transition={{ duration: 8.5, repeat: Infinity, ease: 'easeInOut' }}
-          />
-          {sparks.map((spark) => (
-            <motion.span
-              key={spark}
-              className={`absolute rounded-full blur-[1px] ${spark % 3 === 0 ? 'h-2 w-2 bg-fuchsia-200 shadow-[0_0_20px_rgba(232,121,249,0.95)]' : 'h-1 w-1 bg-cyan-100 shadow-[0_0_15px_rgba(103,232,249,0.9)]'}`}
-              style={{ left: `${(spark * 37 + 9) % 100}%`, top: `${(spark * 23 + 8) % 100}%` }}
-              animate={reduceMotion ? undefined : { x: [0, 42 - (spark % 4) * 20, 0], y: [0, -38 - (spark % 5) * 12, 0], opacity: [0.15, 0.95, 0.15], scale: [0.6, 1.25, 0.6] }}
-              transition={{ duration: 3.2 + (spark % 6) * 0.5, delay: spark * 0.12, repeat: Infinity, ease: 'easeInOut' }}
-            />
-          ))}
-        </>
-      )}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_72%_34%,rgba(217,70,239,0.13),transparent_35%),radial-gradient(ellipse_at_26%_62%,rgba(56,189,248,0.1),transparent_38%)]" />
+      <motion.div
+        className="absolute -top-[18vh] left-[18%] h-[135vh] w-[24vw] min-w-32 bg-gradient-to-b from-fuchsia-200/20 via-purple-400/8 to-transparent blur-xl"
+        style={{ clipPath: 'polygon(42% 0, 58% 0, 100% 100%, 0 100%)', transformOrigin: 'top center' }}
+        animate={reduceMotion ? undefined : { rotate: [14, -12, 14], opacity: [0.12, 0.34, 0.12] }}
+        transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+      />
+      <motion.div
+        className="absolute -top-[14vh] right-[16%] h-[125vh] w-[20vw] min-w-28 bg-gradient-to-b from-cyan-100/20 via-sky-300/8 to-transparent blur-xl"
+        style={{ clipPath: 'polygon(42% 0, 58% 0, 100% 100%, 0 100%)', transformOrigin: 'top center' }}
+        animate={reduceMotion ? undefined : { rotate: [-12, 15, -12], opacity: [0.1, 0.3, 0.1] }}
+        transition={{ duration: 8.5, repeat: Infinity, ease: 'easeInOut' }}
+      />
+      {sparks.map((spark) => (
+        <motion.span
+          key={spark}
+          className={`absolute rounded-full blur-[1px] ${spark % 3 === 0 ? 'h-2 w-2 bg-fuchsia-200 shadow-[0_0_20px_rgba(232,121,249,0.95)]' : 'h-1 w-1 bg-cyan-100 shadow-[0_0_15px_rgba(103,232,249,0.9)]'}`}
+          style={{ left: `${(spark * 37 + 9) % 100}%`, top: `${(spark * 23 + 8) % 100}%` }}
+          animate={reduceMotion ? undefined : { x: [0, 42 - (spark % 4) * 20, 0], y: [0, -38 - (spark % 5) * 12, 0], opacity: [0.15, 0.95, 0.15], scale: [0.6, 1.25, 0.6] }}
+          transition={{ duration: 3.2 + (spark % 6) * 0.5, delay: spark * 0.12, repeat: Infinity, ease: 'easeInOut' }}
+        />
+      ))}
     </div>
   );
 }
 
 function AarambhIntro({ isOpen, onEnter }) {
-  const reduceMotion = useReducedMotion();
-  const embers = Array.from({ length: 12 }, (_, index) => index);
-
-  return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          role="dialog"
-          aria-modal="true"
-          aria-label="ACES AARAMBH festival introduction"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0, scale: 1.04, transition: { duration: 0.55 } }}
-          className="fixed inset-0 z-[70] flex h-[100dvh] w-full items-center justify-center overflow-hidden bg-[#030712]/95 px-4 text-center backdrop-blur-xl sm:px-6"
-        >
-          <motion.div
-            aria-hidden="true"
-            className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_70%,rgba(249,115,22,0.18),transparent_38%),radial-gradient(ellipse_at_50%_30%,rgba(34,211,238,0.14),transparent_42%)]"
-            animate={reduceMotion ? undefined : { opacity: [0.5, 1, 0.55] }}
-            transition={{ duration: 2.1, repeat: Infinity, ease: 'easeInOut' }}
-          />
-          <div className="absolute inset-x-0 top-1/2 h-px bg-gradient-to-r from-transparent via-orange-200/80 to-transparent shadow-[0_0_35px_rgba(251,146,60,.9)]" />
-          {embers.map((ember) => (
-            <motion.span
-              key={ember}
-              aria-hidden="true"
-              className="absolute bottom-[15%] h-1.5 w-1.5 rounded-full bg-amber-200 shadow-[0_0_16px_rgba(251,191,36,.95)]"
-              style={{ left: `${8 + ((ember * 37) % 84)}%` }}
-              animate={reduceMotion ? undefined : { y: [0, '-75vh'], opacity: [0, 1, 0], scale: [0.5, 1.2, 0.4] }}
-              transition={{ duration: 1.8 + (ember % 4) * 0.35, delay: ember * 0.08, repeat: Infinity, ease: 'easeOut' }}
-            />
-          ))}
-          <motion.div
-            initial={{ opacity: 0, y: 28, scale: 0.94, filter: 'blur(10px)' }}
-            animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-            transition={{ duration: reduceMotion ? 0.01 : 0.9, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 flex w-full max-w-full flex-col items-center px-2"
-          >
-            <motion.div
-              animate={reduceMotion ? undefined : { y: [0, -8, 0], scale: [0.94, 1.06, 0.94] }}
-              transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
-              className="mb-5 text-orange-300 drop-shadow-[0_0_38px_rgba(251,146,60,.85)]"
-            >
-              <Flame className="h-14 w-14 sm:h-20 sm:w-20" strokeWidth={1.1} />
-            </motion.div>
-            <p className="font-mono text-[10px] font-semibold tracking-[0.34em] text-cyan-100/75 uppercase sm:text-xs sm:tracking-[0.42em]">ACES presents</p>
-            <h2
-              className="mt-3 max-w-full whitespace-nowrap font-[family-name:var(--font-display)] leading-none font-extrabold tracking-[0.05em] text-white sm:tracking-[0.1em]"
-              style={{ fontSize: 'clamp(1.85rem, 9.2vw, 6rem)' }}
-            >
-              AARAMBH
-            </h2>
-            <p className="mt-4 font-[family-name:var(--font-serif-accent)] text-xl italic tracking-wide text-amber-100 sm:text-2xl">Where ideas ignite</p>
-            <button
-              type="button"
-              onClick={onEnter}
-              className="mt-9 rounded-full border border-amber-200/40 bg-amber-300/10 px-6 py-3 font-mono text-[10px] font-bold tracking-[0.2em] text-amber-50 uppercase transition hover:bg-amber-300/20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-200"
-            >
-              Enter the festival
-            </button>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
+  return <AarambhIgnitionIntro isOpen={isOpen} onEnter={onEnter} />;
 }
 
 function DiscoStageHeader({ event }) {
@@ -536,47 +392,45 @@ function DiscoStageHeader({ event }) {
 
 function AarambhStageHeader({ event }) {
   return (
-    <div className="aarambh-stage relative overflow-hidden rounded-3xl border border-cyan-400/35 bg-[#040b1d] p-8 sm:p-12">
+    <div className="aarambh-stage arch-grid-dark relative overflow-hidden rounded-[2rem] border border-orange-500/35 bg-[radial-gradient(ellipse_at_50%_120%,rgba(234,88,12,0.28)_0%,rgba(28,13,7,0.92)_46%,#0e0908_100%)] p-8 text-white shadow-[0_28px_70px_rgba(12,6,3,0.45)] sm:p-12">
       <div
-        className="pointer-events-none absolute inset-0 opacity-20"
-        style={{
-          backgroundImage:
-            'linear-gradient(to right, rgba(34,211,238,0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(34,211,238,0.16) 1px, transparent 1px)',
-          backgroundSize: '40px 40px',
-        }}
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 right-0 h-80 w-80 rounded-full bg-amber-500/18 blur-3xl"
       />
-      <div className="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-cyan-400/20 blur-3xl" />
-      <div className="pointer-events-none absolute bottom-0 left-0 h-64 w-64 rounded-full bg-indigo-500/20 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute top-8 right-8 hidden items-center gap-3 rounded-full border border-orange-300/20 bg-orange-950/25 px-4 py-2 text-orange-100/80 shadow-[0_0_55px_rgba(249,115,22,0.22)] sm:flex">
-        <Flame className="h-7 w-7 animate-pulse text-orange-300 drop-shadow-[0_0_18px_rgba(251,146,60,0.95)]" />
-        <span className="font-mono text-[10px] font-bold tracking-[0.18em] uppercase">The ignition begins</span>
+      <AarambhEmberDrift count={20} />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-[-2%] bottom-[-8%] select-none font-[family-name:var(--font-display)] font-extrabold leading-none tracking-[-0.04em] text-orange-200/[0.045]"
+        style={{ fontSize: 'clamp(4.5rem, 15vw, 13rem)' }}
+      >
+        AARAMBH
       </div>
 
       <div className="relative z-10">
-        <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/40 bg-cyan-500/15 px-4 py-1.5 font-mono text-xs font-bold tracking-[0.22em] text-cyan-200 uppercase">
-          <Sparkles className="h-4 w-4 text-cyan-300" />
+        <span className="inline-flex items-center gap-2 rounded-full border border-orange-400/35 bg-orange-950/55 px-3.5 py-1.5 font-mono text-[10px] font-bold tracking-[0.16em] text-amber-200 uppercase backdrop-blur-md">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-orange-400" />
           ACES Annual Mega Festival · 9 Flagship Arenas
-        </div>
+        </span>
         <h1
-          className="event-display mt-5 max-w-full leading-[0.95] break-words text-white"
-          style={{ fontSize: 'clamp(2.35rem, 10vw, 4.5rem)' }}
+          className="aarambh-fire-text mt-5 max-w-full font-[family-name:var(--font-display)] leading-[0.98] font-extrabold tracking-[-0.035em] break-words"
+          style={{ fontSize: 'clamp(2.5rem, 8.5vw, 4.8rem)' }}
         >
           {event.title}
         </h1>
-        <p className="mt-3 font-[family-name:var(--font-event-display)] text-2xl italic text-cyan-100 sm:text-3xl">
+        <p className="mt-3 font-[family-name:var(--font-serif-accent)] text-2xl italic text-amber-200 sm:text-3xl">
           &ldquo;{event.tagline}&rdquo;
         </p>
-        <p className="mt-4 max-w-3xl text-sm leading-relaxed text-slate-300 sm:text-base">
+        <p className="mt-4 max-w-3xl text-sm leading-relaxed text-stone-300 sm:text-base">
           {event.description}
         </p>
 
-        <div className="mt-6 flex flex-wrap gap-4 text-xs font-medium text-slate-200">
-          <span className="inline-flex items-center gap-2 rounded-xl border border-amber-400/30 bg-black/40 px-4 py-2 text-amber-100">
-            <Sparkles className="h-4 w-4 text-amber-300" />
+        <div className="mt-7 flex flex-wrap gap-3 text-xs font-semibold text-white/90">
+          <span className="inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-orange-500/18 px-4 py-2 text-amber-200">
+            <Sparkles className="h-3.5 w-3.5 text-orange-300" />
             Coming Soon
           </span>
-          <span className="inline-flex items-center gap-2 rounded-xl border border-indigo-400/30 bg-black/40 px-4 py-2">
-            <MapPin className="h-4 w-4 text-indigo-300" />
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/6 px-4 py-2">
+            <MapPin className="h-3.5 w-3.5 text-amber-400" />
             {event.venue}
           </span>
         </div>
@@ -591,14 +445,15 @@ function CompetitionStageHeader({ competition, onBack, onRegister }) {
   return (
     <motion.section
       key={competition.id}
-      initial={{ opacity: 0, y: 24, scale: 0.985 }}
+      initial={{ opacity: 0, y: 20, scale: 0.99 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.6, ease: 'easeOut' }}
-      className="relative isolate overflow-hidden rounded-[2rem] border bg-[#050b18]/90 p-6 shadow-[0_30px_100px_rgba(0,0,0,.46)] backdrop-blur-xl sm:p-10 lg:p-14"
-      style={{ borderColor: `${competition.accent}66` }}
+      transition={{ duration: 0.55, ease: 'easeOut' }}
+      className="arch-grid-dark relative isolate overflow-hidden rounded-[2rem] border border-[#c3a160]/35 bg-[#141513] p-6 text-white shadow-[0_28px_75px_rgba(20,21,19,0.22)] sm:p-10 lg:p-14"
     >
-      <div className="pointer-events-none absolute inset-0 opacity-80" style={{ background: `radial-gradient(ellipse at 76% 40%, ${competition.accent}24, transparent 42%), linear-gradient(125deg, ${competition.accent}0c, transparent 55%)` }} />
-      <div className="pointer-events-none absolute inset-0 opacity-20" style={{ backgroundImage: `linear-gradient(${competition.accent}12 1px, transparent 1px), linear-gradient(90deg, ${competition.accent}12 1px, transparent 1px)`, backgroundSize: '54px 54px', maskImage: 'linear-gradient(to right, transparent, black)' }} />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_78%_38%,rgba(195,161,96,0.22),transparent_44%)]"
+      />
       <div className="relative z-10 grid items-center gap-8 lg:grid-cols-[1.25fr_.75fr] lg:gap-12">
         <div>
           <motion.button
@@ -606,27 +461,33 @@ function CompetitionStageHeader({ competition, onBack, onRegister }) {
             whileTap={reduceMotion ? undefined : { scale: 0.97 }}
             type="button"
             onClick={onBack}
-            className="mb-8 inline-flex items-center gap-2 rounded-xl border border-white/15 bg-black/25 px-4 py-2.5 text-xs font-semibold text-slate-200 transition hover:border-white/40 hover:bg-white/10 hover:text-white cursor-pointer"
+            className="mb-8 inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/18 bg-white/8 px-4 py-2 text-xs font-semibold text-white/90 transition hover:border-[#c3a160] hover:text-[#e5d1a4]"
           >
-            <ArrowLeft className="h-4 w-4" /> All AARAMBH arenas
+            <ArrowLeft className="h-3.5 w-3.5" /> All AARAMBH arenas
           </motion.button>
-          <div className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-[10px] font-bold tracking-[0.14em] uppercase ${competition.badge}`}>
-            <Icon className="h-4 w-4" /> {competition.subtitle}
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#c3a160]/40 bg-[#c3a160]/15 px-3.5 py-1.5 font-mono text-[10px] font-bold tracking-[0.14em] text-[#f0dcb1] uppercase">
+            <Icon className="h-3.5 w-3.5 text-[#d7c090]" /> {competition.subtitle}
           </div>
           <h1
-            className="event-display mt-5 max-w-full leading-[.92] break-words text-white"
-            style={{ fontSize: 'clamp(2.2rem, 9vw, 5.5rem)' }}
+            className="gold-text-gradient-dark mt-5 max-w-full font-[family-name:var(--font-display)] leading-[0.95] font-extrabold tracking-[-0.03em] break-words"
+            style={{ fontSize: 'clamp(2.2rem, 8vw, 5rem)' }}
           >
             {competition.title}
           </h1>
-          <p className="mt-5 max-w-3xl text-base leading-7 text-slate-200 sm:text-lg sm:leading-8">{competition.description}</p>
+          <p className="mt-5 max-w-3xl text-base leading-7 text-[#d4d1c9] sm:text-lg sm:leading-8">
+            {competition.description}
+          </p>
           <div className="mt-7 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl border border-white/10 bg-black/25 p-4">
-              <div className="font-mono text-[10px] font-bold tracking-[.17em] text-slate-400 uppercase">The experience</div>
-              <p className="mt-2 text-sm leading-relaxed text-slate-200">{competition.details}</p>
+            <div className="rounded-2xl border border-white/12 bg-white/5 p-4">
+              <div className="font-mono text-[10px] font-bold tracking-[0.17em] text-[#a6a39a] uppercase">
+                The experience
+              </div>
+              <p className="mt-2 text-sm leading-relaxed text-white/90">{competition.details}</p>
             </div>
-            <div className="rounded-2xl border bg-black/25 p-4" style={{ borderColor: `${competition.accent}55` }}>
-              <div className="font-mono text-[10px] font-bold tracking-[.17em] uppercase" style={{ color: competition.accent }}>Entry format</div>
+            <div className="rounded-2xl border border-[#c3a160]/35 bg-[#c3a160]/10 p-4">
+              <div className="font-mono text-[10px] font-bold tracking-[0.17em] text-[#e5d1a4] uppercase">
+                Entry format
+              </div>
               <p className="mt-2 text-sm font-semibold text-white">{competition.participation}</p>
             </div>
           </div>
@@ -635,53 +496,42 @@ function CompetitionStageHeader({ competition, onBack, onRegister }) {
             whileTap={reduceMotion ? undefined : { scale: 0.97 }}
             type="button"
             onClick={onRegister}
-            className="event-cta-btn mt-7 inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm cursor-pointer"
-            style={{
-              '--ev-accent': competition.accent,
-              '--ev-accent-rgb': hexToRgbTuple(competition.accent),
-              color: '#060a14',
-            }}
+            className="antra-btn-gold mt-7 inline-flex cursor-pointer items-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-white"
           >
             Register for {competition.title} <Ticket className="h-4 w-4" />
           </motion.button>
         </div>
-        <div className="relative mx-auto flex aspect-square w-full max-w-sm items-center justify-center lg:max-w-lg">
+
+        <div className="relative mx-auto flex aspect-square w-full max-w-xs items-center justify-center lg:max-w-md">
           <motion.div
             aria-hidden="true"
-            className="absolute inset-[12%] rounded-full border"
-            style={{ borderColor: `${competition.accent}44`, boxShadow: `0 0 70px ${competition.accent}22, inset 0 0 50px ${competition.accent}12` }}
-            animate={reduceMotion ? undefined : { rotate: 360, scale: [0.96, 1.04, 0.96] }}
+            className="absolute inset-[10%] rounded-full border border-[#c3a160]/35 shadow-[0_0_60px_rgba(195,161,96,0.16)]"
+            animate={reduceMotion ? undefined : { rotate: 360, scale: [0.97, 1.03, 0.97] }}
             transition={{ rotate: { duration: 32, repeat: Infinity, ease: 'linear' }, scale: { duration: 5, repeat: Infinity, ease: 'easeInOut' } }}
           />
           <motion.div
             aria-hidden="true"
-            className="absolute inset-[23%] rounded-full border border-dashed"
-            style={{ borderColor: `${competition.accent}55` }}
+            className="absolute inset-[22%] rounded-full border border-dashed border-[#d7c090]/40"
             animate={reduceMotion ? undefined : { rotate: -360 }}
             transition={{ duration: 48, repeat: Infinity, ease: 'linear' }}
           />
           {competition.id === 'NRITYA' ? (
             <motion.div
-              className="relative z-10 h-[72%] w-[58%]"
-              style={{ color: competition.accent, filter: `drop-shadow(0 0 28px ${competition.accent}88)` }}
-              animate={reduceMotion ? undefined : { rotate: [-7, 8, -3, 7], y: [0, -10, 4, 0] }}
+              className="relative z-10 h-[66%] w-[54%] text-[#e5d1a4]"
+              animate={reduceMotion ? undefined : { rotate: [-6, 6, -3, 6], y: [0, -8, 4, 0] }}
               transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
             >
               <DancingFigure className="h-full w-full" />
             </motion.div>
           ) : (
             <motion.div
-              className="relative z-10 flex h-[62%] w-[62%] items-center justify-center"
-              style={{ color: competition.accent, filter: `drop-shadow(0 0 30px ${competition.accent}99)` }}
-              animate={reduceMotion ? undefined : { y: [0, -8, 0], rotate: competition.id === 'DRISHTI' ? [-2, 2, -2] : [0, 0, 0], scale: [0.98, 1.035, 0.98] }}
+              className="relative z-10 flex h-[54%] w-[54%] items-center justify-center text-[#e5d1a4]"
+              animate={reduceMotion ? undefined : { y: [0, -7, 0], scale: [0.98, 1.03, 0.98] }}
               transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
             >
-              <Icon className="h-full w-full" strokeWidth={0.8} />
+              <Icon className="h-full w-full" strokeWidth={0.85} />
             </motion.div>
           )}
-          {competition.id === 'DRISHTI' && <div className="absolute inset-[30%] rounded-full border border-sky-100/30" />}
-          {competition.id === 'DRISHYA' && <div className="absolute bottom-[18%] flex gap-2 opacity-60">{Array.from({ length: 7 }, (_, index) => <span key={index} className="h-1.5 w-5 rounded-sm bg-orange-100/70" />)}</div>}
-          {competition.id === 'NRITYA' && <motion.div className="absolute bottom-[18%] h-10 w-2/3 rounded-full blur-xl" style={{ backgroundColor: `${competition.accent}66` }} animate={{ opacity: [0.35, 0.8, 0.35], scaleX: [0.85, 1.08, 0.85] }} transition={{ duration: 3.5, repeat: Infinity }} />}
         </div>
       </div>
     </motion.section>
@@ -706,7 +556,7 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
   const selectedCompetition = AARAMBH_COMPETITIONS.find(
     (competition) => competition.selectValue === extraDetails.competition
   );
-  const activeFormAccent = selectedCompetition?.accent || (isDisco ? '#e879f9' : '#22d3ee');
+  const activeFormAccent = isAarambh ? '#c3a160' : selectedCompetition?.accent || (isDisco ? '#e879f9' : '#c3a160');
   const activeFormAccentRgb = hexToRgbTuple(activeFormAccent);
   const reduceMotion = useReducedMotion();
   const [submitting, setSubmitting] = useState(false);
@@ -727,7 +577,7 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
     setError('');
     setShowAarambhIntro(event.id === 'aces-aarambh');
     const introTimer = event.id === 'aces-aarambh'
-      ? window.setTimeout(() => setShowAarambhIntro(false), 3200)
+      ? window.setTimeout(() => setShowAarambhIntro(false), 5200)
       : undefined;
     return () => window.clearTimeout(introTimer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -826,7 +676,11 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
       <button
         type="button"
         onClick={onBack}
-        className="mb-6 inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900/75 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-cyan-400/60 hover:text-cyan-200 cursor-pointer"
+        className={`mb-6 inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition ${
+          isDisco
+            ? 'border-slate-700/80 bg-slate-900/75 text-slate-200 hover:border-fuchsia-400/60 hover:text-fuchsia-200'
+            : 'theme-filter-inactive shadow-sm hover:border-[#c3a160]'
+        }`}
       >
         <ArrowLeft className="h-4 w-4" />
         Back to ACES Home
@@ -847,24 +701,25 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
         <AarambhStageHeader event={event} />
       )}
 
-      {/* AARAMBH 9 Competitions Arena */}
+      {/* AARAMBH 9 Competitions Arena — Matched to Website Antra Theme */}
       {isAarambh && !selectedCompetition && (
-        <div className="mt-12">
-          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+        <div className="mt-14">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <div className="font-mono text-xs font-bold tracking-[0.22em] text-cyan-300 uppercase">
+              <span className="antra-pill">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#c3a160]" />
                 9 Flagship Competitions
-              </div>
-              <h2 className="mt-1 font-[family-name:var(--font-display)] text-2xl font-extrabold text-white sm:text-3xl">
-                Choose Your ACES AARAMBH Arena
+              </span>
+              <h2 className="theme-ink mt-3 font-[family-name:var(--font-display)] text-2xl font-extrabold tracking-[-0.025em] sm:text-4xl">
+                Choose Your <span className="gold-text-gradient">AARAMBH</span> Arena
               </h2>
             </div>
-            <span className="text-xs text-slate-400">
+            <span className="theme-muted text-xs font-medium">
               Open a competition to read its brief and begin registration
             </span>
           </div>
 
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {AARAMBH_COMPETITIONS.map((comp, idx) => {
               const Icon = comp.icon;
               const isSelected = extraDetails.competition === comp.selectValue;
@@ -873,9 +728,9 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
                   key={comp.id}
                   initial={{ opacity: 0, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
-                  whileHover={reduceMotion ? undefined : { y: -5, scale: 1.01 }}
-                  whileTap={reduceMotion ? undefined : { scale: 0.985 }}
-                  transition={{ delay: idx * 0.06, type: 'spring', stiffness: 280, damping: 24 }}
+                  whileHover={reduceMotion ? undefined : { y: -5 }}
+                  whileTap={reduceMotion ? undefined : { scale: 0.99 }}
+                  transition={{ delay: idx * 0.05, type: 'spring', stiffness: 280, damping: 24 }}
                   onClick={() => handleSelectAarambhCompetition(comp)}
                   onKeyDown={(keyboardEvent) => {
                     if (keyboardEvent.key === 'Enter' || keyboardEvent.key === ' ') {
@@ -885,36 +740,38 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
                   }}
                   role="button"
                   tabIndex={0}
-                  className={`glass-panel glass-card-hover cursor-pointer rounded-3xl border bg-gradient-to-br ${comp.gradient} p-6 ${
-                    isSelected
-                      ? 'border-cyan-300 ring-2 ring-cyan-400/40'
-                      : comp.border
+                  className={`antra-card flex cursor-pointer flex-col justify-between rounded-[1.75rem] p-6 sm:p-7 ${
+                    isSelected ? 'ring-2 ring-[#c3a160]/60' : ''
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[10px] font-bold uppercase ${comp.badge}`}
-                    >
-                      <Icon className="h-3.5 w-3.5" />
-                      {comp.subtitle}
-                    </span>
-                    {isSelected && (
-                      <span className="font-mono text-[10px] font-bold text-cyan-300 uppercase">
-                        Selected ✓
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="theme-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-bold tracking-wider uppercase">
+                        <Icon className="h-3.5 w-3.5" />
+                        {comp.subtitle}
                       </span>
-                    )}
+                      <span className="font-mono text-xs font-bold text-[#c3a160]">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                    </div>
+                    <h3 className="theme-ink mt-5 font-[family-name:var(--font-display)] text-2xl font-extrabold tracking-tight sm:text-[1.7rem]">
+                      {comp.title}
+                    </h3>
+                    <p className="theme-muted mt-2 text-[13.5px] leading-relaxed">
+                      {comp.description}
+                    </p>
                   </div>
-                  <h3 className="event-display mt-4 text-3xl text-white">
-                    {comp.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                    Open the full competition brief, participation options, and registration.
-                  </p>
-                  <div className="mt-4 border-t border-white/10 pt-3 font-mono text-[11px] text-slate-300">
-                    {comp.details}
-                  </div>
-                  <div className="mt-3 rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-xs font-semibold text-cyan-100">
-                    Participation: {comp.participation}
+
+                  <div className="mt-6">
+                    <div className="theme-divider-subtle theme-subtle border-t pt-3.5 font-mono text-[11px]">
+                      {comp.details}
+                    </div>
+                    <div className="theme-chip theme-ink mt-3 flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold">
+                      <span>{comp.participation}</span>
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#c3a160] text-white">
+                        →
+                      </span>
+                    </div>
                   </div>
                 </motion.div>
               );
@@ -956,7 +813,7 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
             '--ev-accent': activeFormAccent,
             '--ev-accent-rgb': activeFormAccentRgb,
           }}
-          className={`event-form-shell rounded-3xl border p-6 backdrop-blur-xl sm:p-8 ${isAarambh ? 'w-full' : 'lg:col-span-7'}`}
+          className={`${isAarambh ? 'event-form-shell-light' : 'event-form-shell'} rounded-3xl border p-6 backdrop-blur-xl sm:p-8 ${isAarambh ? 'w-full' : 'lg:col-span-7'}`}
         >
           {confirmed ? (
             <DigitalPassCard
@@ -969,33 +826,39 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
             />
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="flex flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-5">
+              <div className={`flex flex-wrap items-end justify-between gap-3 border-b pb-5 ${isAarambh ? 'theme-divider' : 'border-white/10'}`}>
                 <div>
                   <div
-                    className="font-mono text-[11px] font-semibold tracking-[0.2em] uppercase"
-                    style={{ color: activeFormAccent }}
+                    className={`font-mono text-[11px] font-bold tracking-[0.2em] uppercase ${isAarambh ? 'theme-gold-text' : ''}`}
+                    style={isAarambh ? undefined : { color: activeFormAccent }}
                   >
                     {selectedCompetition ? `${selectedCompetition.subtitle} · Registration` : 'Official Registration'}
                   </div>
-                  <h3 className="mt-1.5 font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-white sm:text-[1.75rem]">
+                  <h3 className={`mt-1.5 font-[family-name:var(--font-display)] text-2xl font-extrabold tracking-tight sm:text-[1.75rem] ${isAarambh ? 'theme-ink' : 'text-white'}`}>
                     Register for {selectedCompetition ? selectedCompetition.title : event.title}
                   </h3>
-                  <p className="mt-1 text-xs text-slate-400">
+                  <p className={`mt-1 text-xs ${isAarambh ? 'theme-muted' : 'text-slate-400'}`}>
                     Enter your verified student details to receive an instant QR E-Pass.
                   </p>
                 </div>
                 {selectedCompetition && (
                   <span
-                    className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[10px] font-semibold uppercase"
-                    style={{
-                      borderColor: `rgba(${activeFormAccentRgb}, 0.4)`,
-                      backgroundColor: `rgba(${activeFormAccentRgb}, 0.1)`,
-                      color: activeFormAccent,
-                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[10px] font-bold uppercase ${
+                      isAarambh ? 'theme-chip' : ''
+                    }`}
+                    style={
+                      isAarambh
+                        ? undefined
+                        : {
+                            borderColor: `rgba(${activeFormAccentRgb}, 0.4)`,
+                            backgroundColor: `rgba(${activeFormAccentRgb}, 0.1)`,
+                            color: activeFormAccent,
+                          }
+                    }
                   >
                     <span
                       className="h-1.5 w-1.5 rounded-full"
-                      style={{ backgroundColor: activeFormAccent }}
+                      style={{ backgroundColor: isAarambh ? '#c3a160' : activeFormAccent }}
                     />
                     {selectedCompetition.title}
                   </span>
@@ -1006,19 +869,23 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
                 <motion.div
                   initial={{ opacity: 0, y: -6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="rounded-xl border border-rose-500/40 bg-rose-500/12 px-4 py-3 text-xs font-medium text-rose-100"
+                  className={`rounded-xl border px-4 py-3 text-xs font-medium ${
+                    isAarambh
+                      ? 'border-rose-300 bg-rose-50 text-rose-700'
+                      : 'border-rose-500/40 bg-rose-500/12 text-rose-100'
+                  }`}
                 >
                   {error}
                 </motion.div>
               )}
 
               <div>
-                <div className="mb-3 font-mono text-[10px] font-semibold tracking-[0.2em] text-slate-400 uppercase">
+                <div className={`mb-3 font-mono text-[10px] font-bold tracking-[0.2em] uppercase ${isAarambh ? 'theme-gold-text' : 'text-slate-400'}`}>
                   01 · Participant Details
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="event-label">
+                    <label className={isAarambh ? 'event-label-light' : 'event-label'}>
                       {isAarambh && selectedCompetition && participantCount > 1 ? 'Participant 1 full name *' : 'Full Name *'}
                     </label>
                     <input
@@ -1027,11 +894,11 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Your full name"
-                      className="event-field"
+                      className={isAarambh ? 'event-field-light' : 'event-field'}
                     />
                   </div>
                   <div>
-                    <label className="event-label">
+                    <label className={isAarambh ? 'event-label-light' : 'event-label'}>
                       Email Address *
                     </label>
                     <input
@@ -1040,11 +907,11 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@college.edu"
-                      className="event-field"
+                      className={isAarambh ? 'event-field-light' : 'event-field'}
                     />
                   </div>
                   <div>
-                    <label className="event-label">
+                    <label className={isAarambh ? 'event-label-light' : 'event-label'}>
                       Phone / WhatsApp *
                     </label>
                     <input
@@ -1053,11 +920,11 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+91 98765 43210"
-                      className="event-field"
+                      className={isAarambh ? 'event-field-light' : 'event-field'}
                     />
                   </div>
                   <div>
-                    <label className="event-label">
+                    <label className={isAarambh ? 'event-label-light' : 'event-label'}>
                       {isAarambh && selectedCompetition && participantCount > 1 ? 'Participant 1 roll number / PRN *' : 'Roll No. / PRN *'}
                     </label>
                     <input
@@ -1066,17 +933,17 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
                       value={rollNumber}
                       onChange={(e) => setRollNumber(e.target.value)}
                       placeholder="e.g. CE2026-042"
-                      className="event-field font-mono uppercase placeholder:font-sans placeholder:normal-case"
+                      className={`${isAarambh ? 'event-field-light' : 'event-field'} font-mono uppercase placeholder:font-sans placeholder:normal-case`}
                     />
                   </div>
                   <div>
-                    <label className="event-label">
+                    <label className={isAarambh ? 'event-label-light' : 'event-label'}>
                       Branch *
                     </label>
                     <select
                       value={branch}
                       onChange={(e) => setBranch(e.target.value)}
-                      className="event-field cursor-pointer"
+                      className={`${isAarambh ? 'event-field-light' : 'event-field'} cursor-pointer`}
                     >
                       {BRANCH_OPTIONS.map((b) => (
                         <option key={b} value={b}>
@@ -1086,13 +953,13 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
                     </select>
                   </div>
                   <div>
-                    <label className="event-label">
+                    <label className={isAarambh ? 'event-label-light' : 'event-label'}>
                       Academic Year *
                     </label>
                     <select
                       value={yearOfStudy}
                       onChange={(e) => setYearOfStudy(e.target.value)}
-                      className="event-field cursor-pointer"
+                      className={`${isAarambh ? 'event-field-light' : 'event-field'} cursor-pointer`}
                     >
                       {YEAR_OPTIONS.map((y) => (
                         <option key={y} value={y}>
@@ -1106,15 +973,21 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
 
               {visibleCustomFields.length > 0 && (
                 <div
-                  className="space-y-4 rounded-2xl border p-4 sm:p-5"
-                  style={{
-                    borderColor: `rgba(${activeFormAccentRgb}, 0.24)`,
-                    backgroundColor: `rgba(${activeFormAccentRgb}, 0.055)`,
-                  }}
+                  className={`space-y-4 rounded-2xl border p-4 sm:p-5 ${
+                    isAarambh ? 'theme-chip' : ''
+                  }`}
+                  style={
+                    isAarambh
+                      ? undefined
+                      : {
+                          borderColor: `rgba(${activeFormAccentRgb}, 0.24)`,
+                          backgroundColor: `rgba(${activeFormAccentRgb}, 0.055)`,
+                        }
+                  }
                 >
                   <div
-                    className="font-mono text-[10px] font-semibold tracking-[0.2em] uppercase"
-                    style={{ color: activeFormAccent }}
+                    className={`font-mono text-[10px] font-bold tracking-[0.2em] uppercase ${isAarambh ? 'theme-gold-text' : ''}`}
+                    style={isAarambh ? undefined : { color: activeFormAccent }}
                   >
                     02 · {selectedCompetition ? `${selectedCompetition.title} Preferences` : 'Event Preferences'}
                   </div>
@@ -1128,7 +1001,7 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
                           key={field.name}
                           className={visibleCustomFields.length === 1 || field.type === 'text' ? 'sm:col-span-2' : ''}
                         >
-                          <label className="event-label">
+                          <label className={isAarambh ? 'event-label-light' : 'event-label'}>
                             {field.label} {field.required ? '*' : ''}
                           </label>
                           {field.type === 'select' ? (
@@ -1136,7 +1009,7 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
                               required={field.required}
                               value={extraDetails[field.name] || ''}
                               onChange={(e) => handleEventFieldChange(field.name, e.target.value)}
-                              className="event-field cursor-pointer"
+                              className={`${isAarambh ? 'event-field-light' : 'event-field'} cursor-pointer`}
                             >
                               {field.name === 'competition' && <option value="">Choose a competition</option>}
                               {fieldOptions?.map((opt) => (
@@ -1152,7 +1025,7 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
                               value={extraDetails[field.name] || ''}
                               onChange={(e) => handleEventFieldChange(field.name, e.target.value)}
                               placeholder={field.placeholder || ''}
-                              className="event-field"
+                              className={isAarambh ? 'event-field-light' : 'event-field'}
                             />
                           )}
                         </div>
@@ -1170,38 +1043,31 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
                         transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                         className="overflow-hidden"
                       >
-                        <div
-                          className="grid gap-4 border-t pt-4 sm:grid-cols-2"
-                          style={{ borderColor: `rgba(${activeFormAccentRgb}, 0.2)` }}
-                        >
+                        <div className="grid gap-4 border-t border-[#c3a160]/25 pt-4 sm:grid-cols-2">
                           {Array.from({ length: participantCount - 1 }, (_, index) => index + 2).map((participantNumber) => (
                             <fieldset
                               key={participantNumber}
-                              className="rounded-xl border bg-slate-950/65 p-4"
-                              style={{ borderColor: `rgba(${activeFormAccentRgb}, 0.22)` }}
+                              className="antra-card-sub rounded-xl p-4"
                             >
-                              <legend
-                                className="px-1.5 font-mono text-[10px] font-bold tracking-[0.14em] uppercase"
-                                style={{ color: activeFormAccent }}
-                              >
+                              <legend className="theme-gold-text px-1.5 font-mono text-[10px] font-bold tracking-[0.14em] uppercase">
                                 Participant {participantNumber}
                               </legend>
-                              <label className="event-label mt-1" htmlFor={`participant-${participantNumber}-name`}>Full name *</label>
+                              <label className="event-label-light mt-1" htmlFor={`participant-${participantNumber}-name`}>Full name *</label>
                               <input
                                 id={`participant-${participantNumber}-name`}
                                 required
                                 value={extraDetails[`participant_${participantNumber}_name`] || ''}
                                 onChange={(changeEvent) => handleEventFieldChange(`participant_${participantNumber}_name`, changeEvent.target.value)}
-                                className="event-field"
+                                className="event-field-light"
                                 placeholder={`Participant ${participantNumber} name`}
                               />
-                              <label className="event-label mt-3" htmlFor={`participant-${participantNumber}-roll`}>Roll number / PRN *</label>
+                              <label className="event-label-light mt-3" htmlFor={`participant-${participantNumber}-roll`}>Roll number / PRN *</label>
                               <input
                                 id={`participant-${participantNumber}-roll`}
                                 required
                                 value={extraDetails[`participant_${participantNumber}_roll_number`] || ''}
                                 onChange={(changeEvent) => handleEventFieldChange(`participant_${participantNumber}_roll_number`, changeEvent.target.value)}
-                                className="event-field font-mono uppercase placeholder:font-sans placeholder:normal-case"
+                                className="event-field-light font-mono uppercase placeholder:font-sans placeholder:normal-case"
                                 placeholder="e.g. CE2026-043"
                               />
                             </fieldset>
@@ -1213,15 +1079,15 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
-                <div className="flex items-center gap-2 text-xs text-slate-300">
-                  <ShieldCheck className="h-4 w-4 shrink-0" style={{ color: activeFormAccent }} />
+              <div className={`flex flex-wrap items-center justify-between gap-4 border-t pt-5 ${isAarambh ? 'theme-divider' : 'border-white/10'}`}>
+                <div className={`flex items-center gap-2 text-xs ${isAarambh ? 'theme-muted' : 'text-slate-300'}`}>
+                  <ShieldCheck className="h-4 w-4 shrink-0" style={{ color: isAarambh ? '#c3a160' : activeFormAccent }} />
                   <span>Instant verified pass saved &amp; emailed automatically</span>
                 </div>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="event-cta-btn inline-flex min-w-[200px] items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                  className={`${isAarambh ? 'antra-btn-gold text-white' : 'event-cta-btn'} inline-flex min-w-[200px] cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-3 text-sm disabled:cursor-not-allowed disabled:opacity-60`}
                 >
                   {submitting ? (
                     <>
@@ -1238,7 +1104,7 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
         </motion.div>
       </div>
       ) : (
-        <div className="mt-6 rounded-2xl border border-dashed border-cyan-300/25 bg-cyan-950/15 px-5 py-4 text-sm text-slate-300">
+        <div className="antra-card theme-muted mt-8 rounded-2xl border-dashed border-[#c3a160]/50 px-5 py-4 text-sm font-medium">
           Choose an AARAMBH arena above. Its registration form will appear after you review the competition brief.
         </div>
       )}

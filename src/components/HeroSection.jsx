@@ -1,157 +1,416 @@
 import { motion } from 'framer-motion';
-import { ArrowRight, Calendar, Code2, Cpu, Layers } from 'lucide-react';
+import {
+  ArrowRight,
+  Code2,
+  Sparkles,
+  Users,
+  Trophy,
+  Calendar,
+  Compass,
+  Award,
+} from 'lucide-react';
+import AnimatedAcesLogo from './AnimatedAcesLogo';
 
 const ease = [0.22, 1, 0.36, 1];
 
-export default function HeroSection({ events, onOpenEventPage, onQuickRegister }) {
+const PILLARS = [
+  {
+    title: 'Technical Workshops & AI',
+    desc: 'Hands-on GENESIS sessions, generative AI labs, and engineering bootcamps built for real-world skills.',
+    icon: Code2,
+  },
+  {
+    title: 'AARAMBH Conclave',
+    desc: 'Nine flagship competitions across painting, esports, dance, hackathons, hardware, film, and placements.',
+    icon: Trophy,
+  },
+  {
+    title: 'Vibrant Campus Culture',
+    desc: "From Freshers' Party disco nights to Engineers' Day and Cultural Days — celebrating student unity.",
+    icon: Sparkles,
+  },
+  {
+    title: 'Student Leadership',
+    desc: 'Co-led by 10 council leads and 9 dedicated club wings empowering every Computer Engineering student.',
+    icon: Users,
+  },
+];
+
+export default function HeroSection({ events, onOpenEventPage, onQuickRegister, theme = 'dark' }) {
   const freshers = events.find((event) => event.id === 'aces-freshers-party') || events[0];
   const aarambh = events.find((event) => event.id === 'aces-aarambh') || events[1];
+  const isDark = theme === 'dark';
 
   return (
-    <section
-      id="top"
-      className="aces-hero relative isolate flex min-h-screen items-center overflow-hidden bg-[#080d18] pt-28 pb-16 sm:pt-32"
-    >
-      <div className="aces-hero-background pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_78%_42%,rgba(179,104,52,0.14),transparent_44%),linear-gradient(115deg,#080d18_0%,#0b1220_62%,#11151d_100%)]" />
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#080d18] to-transparent" />
-      </div>
+    <>
+      {/* Reference-Image Structured Hero (2-Column Editorial Grid) */}
+      <section
+        id="top"
+        className="aces-hero-bg relative isolate flex min-h-[96vh] items-center overflow-hidden pt-28 pb-14 sm:pt-32 sm:pb-16 lg:min-h-screen"
+      >
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
+          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+            {/* LEFT COLUMN: Badge, Headline, Subtitle, Dual Buttons, 3-Column Stats */}
+            <div className="lg:col-span-6">
+              <motion.div
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.65, delay: 0.1, ease }}
+                className="flex flex-wrap items-center gap-2.5 text-xs font-semibold"
+              >
+                <span className="h-4 w-[2px] rounded-full bg-[#f4c84a]" />
+                <Award
+                  className={`h-3.5 w-3.5 ${isDark ? 'text-[#f4c84a]' : 'text-amber-600'}`}
+                />
+                <span className={isDark ? 'text-slate-100' : 'text-slate-900'}>
+                  ACES · Computer Engineering
+                </span>
+                <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>
+                  Sinhgad Institutes
+                </span>
+              </motion.div>
 
-      <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-14 lg:px-10">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.85, ease }}
-          className="lg:col-span-6"
-        >
-          <div className="flex flex-wrap items-center gap-3 text-xs tracking-wide text-slate-300">
-            <span className="inline-flex items-center gap-2 border-l-2 border-amber-400 pl-3 font-medium text-amber-100">
-              <Cpu className="h-3.5 w-3.5" />
-              ACES · Computer Engineering
-            </span>
-            <span className="text-slate-500">Sinhgad Institutes</span>
-          </div>
+              <motion.h1
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.2, ease }}
+                className={`mt-6 font-[family-name:var(--font-display)] text-[2.7rem] leading-[1.06] font-extrabold tracking-[-0.035em] sm:text-6xl lg:text-[4.25rem] ${
+                  isDark ? 'text-white' : 'text-slate-950'
+                }`}
+              >
+                A place to learn,
+                <br />
+                make, and{' '}
+                <span
+                  className={`font-[family-name:var(--font-serif-accent)] text-[1.09em] font-semibold italic ${
+                    isDark ? 'text-[#ffe082]' : 'text-amber-600'
+                  }`}
+                >
+                  grow
+                </span>
+                <br />
+                <span
+                  className={`font-[family-name:var(--font-serif-accent)] text-[1.09em] font-semibold italic ${
+                    isDark ? 'text-[#ffe082]' : 'text-amber-600'
+                  }`}
+                >
+                  together.
+                </span>
+              </motion.h1>
 
-          <h1 className="aces-hero-title mt-7 max-w-3xl font-[family-name:var(--font-display)] text-4xl leading-[1.08] font-semibold tracking-[-0.04em] text-[#f7f3ed] sm:text-6xl lg:text-[4.35rem]">
-            A place to learn, make, and{' '}
-            <span className="font-[family-name:var(--font-serif-accent)] font-semibold italic text-amber-200">
-              grow together.
-            </span>
-          </h1>
+              <motion.p
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.75, delay: 0.32, ease }}
+                className={`mt-6 max-w-lg text-[15px] leading-relaxed sm:text-[17px] ${
+                  isDark ? 'text-slate-300' : 'text-slate-600'
+                }`}
+              >
+                ACES brings Computer Engineering students together through workshops, competitions,
+                and campus events. Find your people, try something new, and build what comes next.
+              </motion.p>
 
-          <p className="mt-6 max-w-xl text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">
-            ACES brings Computer Engineering students together through workshops, competitions, and campus events. Find your people, try something new, and build what comes next.
-          </p>
-
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={() => freshers && onOpenEventPage(freshers)}
-              className="group inline-flex min-h-12 items-center gap-3 bg-amber-300 px-5 py-3 text-sm font-semibold text-[#21170d] transition-colors hover:bg-amber-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-200"
-            >
-              Explore ACES Freshers&apos; Party
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </button>
-            <button
-              type="button"
-              onClick={() => aarambh && onOpenEventPage(aarambh)}
-              className="inline-flex min-h-12 items-center gap-2 border border-white/20 px-5 py-3 text-sm font-medium text-slate-100 transition-colors hover:border-amber-200/60 hover:text-amber-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-200"
-            >
-              <Code2 className="h-4 w-4 text-amber-200" />
-              See AARAMBH
-            </button>
-          </div>
-
-          <div className="mt-12 grid max-w-xl grid-cols-3 border-t border-white/10 pt-6">
-            <div className="pr-3">
-              <div className="text-[10px] font-medium tracking-[0.16em] text-slate-400 uppercase">Leadership</div>
-              <div className="mt-2 font-[family-name:var(--font-display)] text-xl font-semibold text-white sm:text-2xl">10 leads</div>
-              <div className="mt-1 text-xs text-slate-400">5 executive · 5 core</div>
-            </div>
-            <div className="border-l border-white/10 px-4">
-              <div className="text-[10px] font-medium tracking-[0.16em] text-slate-400 uppercase">Club wings</div>
-              <div className="mt-2 font-[family-name:var(--font-display)] text-xl font-semibold text-white sm:text-2xl">9 teams</div>
-              <div className="mt-1 text-xs text-slate-400">18 team heads</div>
-            </div>
-            <div className="border-l border-white/10 pl-4">
-              <div className="text-[10px] font-medium tracking-[0.16em] text-slate-400 uppercase">AARAMBH</div>
-              <div className="mt-2 font-[family-name:var(--font-display)] text-xl font-semibold text-white sm:text-2xl">9 arenas</div>
-              <div className="mt-1 text-xs text-slate-400">Art · code · career</div>
-            </div>
-          </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 22, scale: 0.985 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.9, delay: 0.12, ease }}
-          className="lg:col-span-6"
-        >
-          <div className="aces-hero-media relative overflow-hidden border border-white/10 bg-[#111722] shadow-[0_30px_80px_rgba(0,0,0,0.35)]">
-            <div className="relative aspect-[4/3] overflow-hidden sm:aspect-[1.35/1]">
-              <motion.img
-                initial={{ scale: 1.08 }}
-                animate={{ scale: 1 }}
-                transition={{ duration: 1.8, ease: 'easeOut' }}
-                src="/images/gallery/2026-27/cultural-night-celebration.jpg"
-                alt="ACES students celebrating together at a campus cultural event"
-                className="h-full w-full object-cover object-center"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#090b10]/90 via-[#090b10]/5 to-[#090b10]/10" />
-              <div className="aces-hero-badge absolute top-4 left-4 flex items-center gap-2 bg-[#0b0e13]/75 px-3 py-2 backdrop-blur-sm">
-                <img src="/images/aces-logo.jpg" alt="" className="aces-logo-blend h-7 w-7 rounded-full object-contain" />
-                <span className="text-[10px] font-semibold tracking-[0.14em] text-white/90 uppercase">Life at ACES</span>
-              </div>
-              <div className="absolute right-5 bottom-5 left-5 sm:right-7 sm:bottom-7 sm:left-7">
-                <p className="text-[10px] font-semibold tracking-[0.2em] text-amber-200 uppercase">More than a classroom</p>
-                <h2 className="mt-2 max-w-lg font-[family-name:var(--font-serif-accent)] text-3xl leading-tight font-semibold text-white sm:text-4xl">
-                  The best ideas happen together.
-                </h2>
-              </div>
-            </div>
-
-            <div className="grid sm:grid-cols-2">
-              {freshers && (
+              {/* CTA Buttons matching reference picture */}
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.75, delay: 0.42, ease }}
+                className="mt-8 flex flex-wrap items-center gap-3.5"
+              >
                 <button
                   type="button"
-                  onClick={() => onOpenEventPage(freshers)}
-                  className="group flex min-h-[116px] flex-col justify-center border-t border-white/10 px-5 py-4 text-left transition-colors hover:bg-white/[0.04] sm:border-r"
+                  onClick={() => (freshers ? onOpenEventPage(freshers) : onQuickRegister())}
+                  className="group inline-flex cursor-pointer items-center gap-2.5 rounded-lg bg-[#f4c84a] px-6 py-3.5 text-sm font-bold text-[#0f172a] shadow-[0_10px_28px_rgba(244,200,74,0.28)] transition hover:-translate-y-0.5 hover:bg-[#ffda66] hover:shadow-[0_14px_34px_rgba(244,200,74,0.38)]"
                 >
-                  <span className="text-[10px] font-semibold tracking-[0.15em] text-amber-200 uppercase">Featured event</span>
-                  <span className="mt-2 flex items-center justify-between gap-2 text-sm font-semibold text-white">
-                    {freshers.title}<ArrowRight className="h-4 w-4 shrink-0 text-amber-200 transition-transform group-hover:translate-x-1" />
-                  </span>
-                  <span className="mt-1 text-xs text-slate-400">Open event details</span>
+                  <span>Explore ACES Freshers&apos; Party</span>
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                 </button>
-              )}
-              {aarambh && (
+
                 <button
                   type="button"
-                  onClick={() => onOpenEventPage(aarambh)}
-                  className="group flex min-h-[116px] flex-col justify-center border-t border-white/10 px-5 py-4 text-left transition-colors hover:bg-white/[0.04]"
+                  onClick={() => (aarambh ? onOpenEventPage(aarambh) : onQuickRegister())}
+                  className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-5 py-3.5 text-sm font-semibold transition hover:-translate-y-0.5 ${
+                    isDark
+                      ? 'border-slate-500/35 bg-white/[0.03] text-slate-100 hover:border-[#f4c84a]/60 hover:bg-white/[0.08]'
+                      : 'border-slate-300 bg-white text-slate-800 shadow-sm hover:border-amber-500 hover:bg-amber-50/60'
+                  }`}
                 >
-                  <span className="text-[10px] font-semibold tracking-[0.15em] text-amber-200 uppercase">
-                    <Layers className="mr-1 inline h-3 w-3" /> Nine competitions
-                  </span>
-                  <span className="mt-2 flex items-center justify-between gap-2 text-sm font-semibold text-white">
-                    {aarambh.title}<ArrowRight className="h-4 w-4 shrink-0 text-amber-200 transition-transform group-hover:translate-x-1" />
-                  </span>
-                  <span className="mt-1 text-xs text-slate-400">Kalakriti · Kurukshetra · Nritya · Kalpa · Yantra · Drishti · Drishya · Chakravyuh · Vijaypath</span>
+                  <Code2 className="h-4 w-4 text-[#f4c84a]" />
+                  <span>See AARAMBH</span>
                 </button>
-              )}
+              </motion.div>
+
+              {/* Bottom 3-Column Stats matching reference picture */}
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.75, delay: 0.52, ease }}
+                className={`mt-12 grid grid-cols-3 gap-4 border-t pt-6 sm:gap-6 ${
+                  isDark ? 'border-white/10' : 'border-slate-900/10'
+                }`}
+              >
+                <div>
+                  <div
+                    className={`font-mono text-[10px] font-semibold tracking-[0.16em] uppercase ${
+                      isDark ? 'text-slate-400' : 'text-slate-500'
+                    }`}
+                  >
+                    Leadership
+                  </div>
+                  <div
+                    className={`mt-1.5 font-[family-name:var(--font-display)] text-lg font-extrabold sm:text-2xl ${
+                      isDark ? 'text-white' : 'text-slate-900'
+                    }`}
+                  >
+                    10 leads
+                  </div>
+                  <div
+                    className={`mt-0.5 text-[11px] sm:text-xs ${
+                      isDark ? 'text-slate-400' : 'text-slate-500'
+                    }`}
+                  >
+                    5 executive · 5 core
+                  </div>
+                </div>
+
+                <div>
+                  <div
+                    className={`font-mono text-[10px] font-semibold tracking-[0.16em] uppercase ${
+                      isDark ? 'text-slate-400' : 'text-slate-500'
+                    }`}
+                  >
+                    Club Wings
+                  </div>
+                  <div
+                    className={`mt-1.5 font-[family-name:var(--font-display)] text-lg font-extrabold sm:text-2xl ${
+                      isDark ? 'text-white' : 'text-slate-900'
+                    }`}
+                  >
+                    9 teams
+                  </div>
+                  <div
+                    className={`mt-0.5 text-[11px] sm:text-xs ${
+                      isDark ? 'text-slate-400' : 'text-slate-500'
+                    }`}
+                  >
+                    18 team heads
+                  </div>
+                </div>
+
+                <div>
+                  <div
+                    className={`font-mono text-[10px] font-semibold tracking-[0.16em] uppercase ${
+                      isDark ? 'text-slate-400' : 'text-slate-500'
+                    }`}
+                  >
+                    AARAMBH
+                  </div>
+                  <div
+                    className={`mt-1.5 font-[family-name:var(--font-display)] text-lg font-extrabold sm:text-2xl ${
+                      isDark ? 'text-white' : 'text-slate-900'
+                    }`}
+                  >
+                    9 arenas
+                  </div>
+                  <div
+                    className={`mt-0.5 text-[11px] sm:text-xs ${
+                      isDark ? 'text-slate-400' : 'text-slate-500'
+                    }`}
+                  >
+                    Art · code · career
+                  </div>
+                </div>
+              </motion.div>
             </div>
 
-            <button
-              type="button"
-              onClick={onQuickRegister}
-              className="aces-hero-quick flex w-full items-center justify-center gap-2 border-t border-white/10 bg-[#0d121b] py-3 text-xs font-medium text-slate-300 transition-colors hover:text-amber-100 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-amber-200"
+            {/* RIGHT COLUMN: Framed Showcase Card — Animated ACES Logo (Video Effect) + Reference Picture Footer Cards */}
+            <motion.div
+              initial={{ opacity: 0, y: 26, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.85, delay: 0.28, ease }}
+              className="lg:col-span-6"
             >
-              <Calendar className="h-3.5 w-3.5 text-amber-200" />
-              Quick registration
-            </button>
+              <div
+                className={`overflow-hidden rounded-2xl border shadow-[0_28px_72px_rgba(2,6,23,0.42)] ${
+                  isDark
+                    ? 'border-[var(--aces-hero-border)] bg-[#0c1322]'
+                    : 'border-slate-900/12 bg-white shadow-[0_26px_64px_rgba(15,23,42,0.14)]'
+                }`}
+              >
+                {/* TOP: Animated Neon ACES Logo matching uploaded video */}
+                <AnimatedAcesLogo />
+
+                {/* MIDDLE ROW: 2-Column Split (Featured Event + ACES AARAMBH) */}
+                <div
+                  className={`grid border-t sm:grid-cols-2 ${
+                    isDark
+                      ? 'divide-y divide-white/10 border-white/10 sm:divide-x sm:divide-y-0'
+                      : 'divide-y divide-slate-200 border-slate-200 sm:divide-x sm:divide-y-0'
+                  }`}
+                >
+                  {/* Featured Event Cell */}
+                  <button
+                    type="button"
+                    onClick={() => (freshers ? onOpenEventPage(freshers) : onQuickRegister())}
+                    className={`group flex cursor-pointer items-center justify-between gap-3 p-5 text-left transition ${
+                      isDark ? 'hover:bg-white/[0.04]' : 'hover:bg-amber-50/50'
+                    }`}
+                  >
+                    <div>
+                      <div
+                        className={`font-mono text-[10px] font-bold tracking-[0.14em] uppercase ${
+                          isDark ? 'text-[#f4c84a]' : 'text-amber-600'
+                        }`}
+                      >
+                        Featured Event
+                      </div>
+                      <div
+                        className={`mt-1 font-[family-name:var(--font-display)] text-base font-extrabold ${
+                          isDark ? 'text-white' : 'text-slate-900'
+                        }`}
+                      >
+                        ACES Freshers&apos; Party
+                      </div>
+                      <div
+                        className={`mt-0.5 text-xs ${
+                          isDark ? 'text-slate-400' : 'text-slate-500'
+                        }`}
+                      >
+                        Open event details
+                      </div>
+                    </div>
+                    <ArrowRight
+                      className={`h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1 ${
+                        isDark ? 'text-[#f4c84a]' : 'text-amber-600'
+                      }`}
+                    />
+                  </button>
+
+                  {/* ACES AARAMBH Cell */}
+                  <button
+                    type="button"
+                    onClick={() => (aarambh ? onOpenEventPage(aarambh) : onQuickRegister())}
+                    className={`group flex cursor-pointer items-center justify-between gap-3 p-5 text-left transition ${
+                      isDark ? 'hover:bg-white/[0.04]' : 'hover:bg-amber-50/50'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div
+                        className={`flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-[0.14em] uppercase ${
+                          isDark ? 'text-[#f4c84a]' : 'text-amber-600'
+                        }`}
+                      >
+                        <Compass className="h-3 w-3" />
+                        <span>Nine Competitions</span>
+                      </div>
+                      <div
+                        className={`mt-1 font-[family-name:var(--font-display)] text-base font-extrabold ${
+                          isDark ? 'text-white' : 'text-slate-900'
+                        }`}
+                      >
+                        ACES AARAMBH
+                      </div>
+                      <div
+                        className={`mt-0.5 text-[11px] leading-snug ${
+                          isDark ? 'text-slate-400' : 'text-slate-500'
+                        }`}
+                      >
+                        Kalakriti · Kurukshetra · Nritya · Kalpa · Yantra · Drishti · Drishya ·
+                        Chakravyuh · Vijaypath
+                      </div>
+                    </div>
+                    <ArrowRight
+                      className={`h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1 ${
+                        isDark ? 'text-[#f4c84a]' : 'text-amber-600'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* BOTTOM FULL-WIDTH STRIP: Quick Registration */}
+                <button
+                  type="button"
+                  onClick={onQuickRegister}
+                  className={`flex w-full cursor-pointer items-center justify-center gap-2 border-t px-5 py-3.5 text-xs font-semibold transition ${
+                    isDark
+                      ? 'border-white/10 bg-[#090f1c] text-slate-200 hover:bg-white/[0.06] hover:text-[#f4c84a]'
+                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-amber-50 hover:text-amber-700'
+                  }`}
+                >
+                  <Calendar className={`h-3.5 w-3.5 ${isDark ? 'text-[#f4c84a]' : 'text-amber-600'}`} />
+                  <span>Quick registration</span>
+                </button>
+              </div>
+            </motion.div>
           </div>
-        </motion.div>
-      </div>
-    </section>
+        </div>
+      </section>
+
+      {/* "WHO WE ARE" + 4 Adaptive Feature Cards Band */}
+      <section
+        id="about"
+        className="theme-surface arch-grid-bg theme-divider-subtle relative z-10 overflow-hidden border-t py-20 sm:py-24"
+      >
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+          <div className="grid items-start gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-4">
+              <span className="antra-pill">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#f4c84a]" />
+                Who We Are
+              </span>
+            </div>
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.7, ease }}
+              className="lg:col-span-8"
+            >
+              <h2 className="theme-ink font-[family-name:var(--font-display)] text-3xl leading-[1.12] font-extrabold tracking-[-0.03em] sm:text-5xl">
+                Experience <span className="gold-text-gradient">The Spirit Of</span> Computer
+                Engineering
+              </h2>
+              <p className="theme-muted mt-4 max-w-2xl text-[15px] leading-relaxed sm:text-base">
+                ACES is the official student association of Computer Engineering at Sinhgad
+                Institutes — dedicated to technical mastery, creative expression, and lifelong
+                camaraderie across every academic year.
+              </p>
+            </motion.div>
+          </div>
+
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {PILLARS.map((pillar, idx) => {
+              const Icon = pillar.icon;
+              return (
+                <motion.div
+                  key={pillar.title}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.55, delay: idx * 0.08, ease }}
+                  className="antra-card flex flex-col justify-between rounded-[1.5rem] p-7"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
+                      <h3 className="theme-ink font-[family-name:var(--font-display)] text-[1.22rem] leading-snug font-bold">
+                        {pillar.title}
+                      </h3>
+                      <div className="theme-chip flex h-11 w-11 shrink-0 items-center justify-center rounded-xl">
+                        <Icon className="h-5 w-5" strokeWidth={1.5} />
+                      </div>
+                    </div>
+                    <div className="theme-hr my-5 h-px" />
+                    <p className="theme-muted text-[13.5px] leading-relaxed">{pillar.desc}</p>
+                  </div>
+                  <div className="mt-6 font-mono text-[11px] font-bold tracking-[0.14em] text-[#c3a160]">
+                    0{idx + 1}
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
