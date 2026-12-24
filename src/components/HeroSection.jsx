@@ -110,36 +110,6 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
                 and campus events. Find your people, try something new, and build what comes next.
               </motion.p>
 
-              {/* CTA Buttons matching reference picture */}
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.75, delay: 0.42, ease }}
-                className="mt-8 flex flex-wrap items-center gap-3.5"
-              >
-                <button
-                  type="button"
-                  onClick={() => (freshers ? onOpenEventPage(freshers) : onQuickRegister())}
-                  className="group inline-flex cursor-pointer items-center gap-2.5 rounded-lg bg-[#f4c84a] px-6 py-3.5 text-sm font-bold text-[#0f172a] shadow-[0_10px_28px_rgba(244,200,74,0.28)] transition hover:-translate-y-0.5 hover:bg-[#ffda66] hover:shadow-[0_14px_34px_rgba(244,200,74,0.38)]"
-                >
-                  <span>Explore ACES Freshers&apos; Party</span>
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => (aarambh ? onOpenEventPage(aarambh) : onQuickRegister())}
-                  className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-5 py-3.5 text-sm font-semibold transition hover:-translate-y-0.5 ${
-                    isDark
-                      ? 'border-slate-500/35 bg-white/[0.03] text-slate-100 hover:border-[#f4c84a]/60 hover:bg-white/[0.08]'
-                      : 'border-slate-300 bg-white text-slate-800 shadow-sm hover:border-amber-500 hover:bg-amber-50/60'
-                  }`}
-                >
-                  <Code2 className="h-4 w-4 text-[#f4c84a]" />
-                  <span>See AARAMBH</span>
-                </button>
-              </motion.div>
-
               {/* Bottom 3-Column Stats matching reference picture */}
               <motion.div
                 initial={{ opacity: 0, y: 16 }}
@@ -155,14 +125,14 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
                       isDark ? 'text-slate-400' : 'text-slate-500'
                     }`}
                   >
-                    Leadership
+                    Council Leads
                   </div>
                   <div
                     className={`mt-1.5 font-[family-name:var(--font-display)] text-lg font-extrabold sm:text-2xl ${
                       isDark ? 'text-white' : 'text-slate-900'
                     }`}
                   >
-                    10 leads
+                    8+
                   </div>
                   <div
                     className={`mt-0.5 text-[11px] sm:text-xs ${
@@ -186,14 +156,14 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
                       isDark ? 'text-white' : 'text-slate-900'
                     }`}
                   >
-                    9 teams
+                    6+
                   </div>
                   <div
                     className={`mt-0.5 text-[11px] sm:text-xs ${
                       isDark ? 'text-slate-400' : 'text-slate-500'
                     }`}
                   >
-                    18 team heads
+                    15+
                   </div>
                 </div>
 
@@ -210,7 +180,7 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
                       isDark ? 'text-white' : 'text-slate-900'
                     }`}
                   >
-                    9 arenas
+                    07+
                   </div>
                   <div
                     className={`mt-0.5 text-[11px] sm:text-xs ${
@@ -232,6 +202,36 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
             >
               {/* Pure Glowing Logo Floating Directly Over Hero Canvas (No Dark Square Box) */}
               <AnimatedAcesLogo theme={theme} />
+
+              {/* Event actions sit directly beneath the logo. */}
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.75, delay: 0.42, ease }}
+                className="flex w-full flex-wrap items-center justify-center gap-3.5"
+              >
+                <button
+                  type="button"
+                  onClick={() => (freshers ? onOpenEventPage(freshers) : onQuickRegister())}
+                  className="group inline-flex cursor-pointer items-center gap-2.5 rounded-lg bg-[#f4c84a] px-6 py-3.5 text-sm font-bold text-[#0f172a] shadow-[0_10px_28px_rgba(244,200,74,0.28)] transition hover:-translate-y-0.5 hover:bg-[#ffda66] hover:shadow-[0_14px_34px_rgba(244,200,74,0.38)]"
+                >
+                  <span>Explore ACES Freshers&apos; Party</span>
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => (aarambh ? onOpenEventPage(aarambh) : onQuickRegister())}
+                  className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-5 py-3.5 text-sm font-semibold transition hover:-translate-y-0.5 ${
+                    isDark
+                      ? 'border-slate-500/35 bg-white/[0.03] text-slate-100 hover:border-[#f4c84a]/60 hover:bg-white/[0.08]'
+                      : 'border-slate-300 bg-white text-slate-800 shadow-sm hover:border-amber-500 hover:bg-amber-50/60'
+                  }`}
+                >
+                  <Code2 className="h-4 w-4 text-[#f4c84a]" />
+                  <span>See AARAMBH</span>
+                </button>
+              </motion.div>
 
               {/* Info Card Directly Below Logo (Matching Picture Reference) */}
               <div
