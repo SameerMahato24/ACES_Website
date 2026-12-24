@@ -28,8 +28,8 @@ function FlameEmblem() {
       />
 
       <svg
-        viewBox="0 0 96 124"
-        className="relative z-10 h-20 w-16 overflow-visible sm:h-24 sm:w-20"
+        viewBox="0 0 120 132"
+        className="relative z-10 h-24 w-24 overflow-visible sm:h-28 sm:w-28"
         aria-hidden="true"
       >
         <defs>
@@ -58,12 +58,13 @@ function FlameEmblem() {
         </defs>
 
         {/* Delicate rising spark ring accents */}
-        <circle cx="48" cy="78" r="36" fill="none" stroke="rgba(245,198,105,0.22)" strokeWidth="0.9" strokeDasharray="3 6" />
+        <circle cx="60" cy="69" r="52" fill="none" stroke="rgba(245,198,105,0.2)" strokeWidth="0.8" />
+        <circle cx="60" cy="69" r="46" fill="none" stroke="rgba(245,198,105,0.12)" strokeWidth="0.7" strokeDasharray="1 7" />
 
         <g filter="url(#flameGlow)">
           {/* Outer stylized ignition flame */}
           <motion.path
-            d="M 48 6 C 52 24, 68 32, 74 52 C 80 72, 71 98, 48 112 C 25 98, 16 72, 22 52 C 28 32, 44 24, 48 6 Z"
+            d="M60 8 C54 27 69 34 67 48 C82 36 88 23 84 13 C104 32 111 51 106 74 C101 101 82 119 60 122 C36 120 17 102 14 78 C11 57 25 42 39 29 C37 48 48 55 51 67 C56 49 56 26 60 8 Z"
             fill="url(#flameOuter)"
             animate={
               reduceMotion
@@ -74,12 +75,12 @@ function FlameEmblem() {
                   }
             }
             transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-            style={{ transformOrigin: '48px 108px' }}
+            style={{ transformOrigin: '60px 118px' }}
           />
 
           {/* Mid golden flame tongue */}
           <motion.path
-            d="M 48 28 C 52 44, 62 50, 64 66 C 67 82, 59 98, 48 106 C 37 98, 29 82, 32 66 C 34 50, 44 44, 48 28 Z"
+            d="M60 39 C56 55 69 62 65 77 C62 89 65 97 72 103 C65 113 55 116 48 111 C35 103 29 91 30 77 C31 64 39 55 46 48 C44 65 53 71 54 82 C58 70 58 53 60 39 Z"
             fill="url(#flameMid)"
             animate={
               reduceMotion
@@ -90,12 +91,12 @@ function FlameEmblem() {
                   }
             }
             transition={{ duration: 1.75, repeat: Infinity, ease: 'easeInOut' }}
-            style={{ transformOrigin: '48px 104px' }}
+            style={{ transformOrigin: '60px 112px' }}
           />
 
           {/* Bright white-gold core */}
           <motion.path
-            d="M 48 56 C 51 66, 56 72, 56 83 C 56 93, 52 99, 48 102 C 44 99, 40 93, 40 83 C 40 72, 45 66, 48 56 Z"
+            d="M55 73 C61 82 66 88 64 97 C63 103 59 107 54 108 C48 103 45 97 47 90 C48 83 53 78 55 73 Z"
             fill="url(#flameCore)"
             animate={
               reduceMotion
@@ -108,10 +109,10 @@ function FlameEmblem() {
 
         {/* Minimalist ignition base line */}
         <line
-          x1="28"
-          y1="117"
-          x2="68"
-          y2="117"
+          x1="38"
+          y1="127"
+          x2="82"
+          y2="127"
           stroke="rgba(240,207,133,0.48)"
           strokeWidth="1.2"
           strokeLinecap="round"
@@ -392,7 +393,10 @@ export default function AarambhIgnitionIntro({ isOpen, onEnter }) {
               animate={{ opacity: 1, letterSpacing: '0.08em', scale: 1 }}
               transition={{ duration: 0.95, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
               className="aarambh-refined-text mt-3 max-w-full whitespace-nowrap font-[family-name:var(--font-display)] leading-none font-extrabold drop-shadow-[0_0_32px_rgba(217,130,43,0.3)]"
-              style={{ fontSize: 'clamp(2.5rem, 10.5vw, 6.5rem)' }}
+              style={{
+                fontSize: 'clamp(2rem, 13vw, 9rem)',
+                letterSpacing: 'clamp(0.02em, 0.8vw, 0.08em)',
+              }}
             >
               AARAMBH
             </motion.h2>

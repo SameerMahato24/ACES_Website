@@ -18,13 +18,6 @@ import {
 
 const ease = [0.22, 1, 0.36, 1];
 
-const STATS = [
-  { num: '8', label: 'Council Leads', desc: 'Executive Council & Core Team members guiding ACES' },
-  { num: '6', label: 'Club Wings', desc: 'Dedicated technical, creative, media, cultural & sports teams' },
-  { num: '15', label: 'Team Heads', desc: 'Student heads co-leading ACES club wings' },
-  { num: '7', label: 'AARAMBH Arenas', desc: 'Painting, gaming, dance, code, hardware, film & placements' },
-];
-
 const HOST_EXPERIENCES = [
   {
     num: '01',
@@ -408,28 +401,6 @@ export default function EventsSection({
             })}
           </div>
 
-          {/* Part C: 4-Column Stats Counter Strip */}
-          <div className="theme-divider mt-20 grid gap-8 border-t pt-14 sm:grid-cols-2 lg:grid-cols-4">
-            {STATS.map((stat, idx) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.5, delay: idx * 0.08, ease }}
-              >
-                <div className="theme-ink font-[family-name:var(--font-display)] text-4xl font-extrabold tracking-tight sm:text-5xl">
-                  {stat.num}
-                  <span className="text-[#c3a160]">+</span>
-                </div>
-                <div className="theme-hr mt-4 h-px" />
-                <div className="theme-ink mt-4 font-[family-name:var(--font-display)] text-base font-bold">
-                  {stat.label}
-                </div>
-                <p className="theme-muted mt-1.5 text-[13px] leading-relaxed">{stat.desc}</p>
-              </motion.div>
-            ))}
-          </div>
         </div>
       </section>
     </>

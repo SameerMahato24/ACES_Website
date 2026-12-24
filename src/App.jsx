@@ -8,6 +8,7 @@ import EventsSection from './components/EventsSection';
 import EventDetailPage from './components/EventDetailPage';
 import GallerySection from './components/GallerySection';
 import RepresentativesSection from './components/RepresentativesSection';
+import StatsSection from './components/StatsSection';
 import RegistrationModal from './components/RegistrationModal';
 import RegistrationsAdminModal from './components/RegistrationsAdminModal';
 import RegistrationSuccessPage from './components/RegistrationSuccessPage';
@@ -248,6 +249,8 @@ export default function App() {
           />
 
           <GallerySection />
+
+          <StatsSection />
 
           <RepresentativesSection />
 
