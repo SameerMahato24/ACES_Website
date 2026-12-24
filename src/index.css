@@ -743,29 +743,32 @@ html:not(.dark) .aces-hero-bg {
 }
 
 @keyframes acesLogoTraceReveal {
-  0% {
+  0%, 100% {
     clip-path: inset(0 100% 0 0);
+    opacity: 0;
+  }
+  6% {
     opacity: 1;
   }
-  70% {
+  38% {
     clip-path: inset(0 0 0 0);
     opacity: 1;
   }
-  100% {
+  46% {
     clip-path: inset(0 0 0 0);
     opacity: 0;
   }
 }
 
 @keyframes acesLogoArtReveal {
-  0%, 52% { opacity: 0; }
-  100% { opacity: 1; }
+  0%, 100% { opacity: 1; }
+  8%, 38% { opacity: 0; }
+  52% { opacity: 1; }
 }
 
-/* The crest is outlined in its original blue, traced once on page entry, then revealed. */
+/* The crest repeatedly traces in its original blue, then reveals the unchanged artwork. */
 .aces-logo-art {
-  opacity: 0;
-  animation: acesLogoArtReveal 1.7s ease-out 0.75s forwards;
+  animation: acesLogoArtReveal 5.2s ease-in-out infinite;
 }
 
 .aces-logo-art.aces-logo-static {
@@ -778,7 +781,7 @@ html:not(.dark) .aces-hero-bg {
   inset: 0;
   pointer-events: none;
   filter: url(#aces-logo-outline);
-  animation: acesLogoTraceReveal 2.45s cubic-bezier(0.2, 0.75, 0.25, 1) forwards;
+  animation: acesLogoTraceReveal 5.2s cubic-bezier(0.2, 0.75, 0.25, 1) infinite;
 }
 
 /* Blue-white shimmer stays clipped to the authentic crest silhouette. */
@@ -826,7 +829,7 @@ html:not(.dark) .aces-hero-bg {
     rgba(56, 189, 248, 0.55) 62%,
     transparent 100%
   );
-  animation: acesLogoShimmerSweep 5.2s cubic-bezier(0.22, 1, 0.36, 1) 1.05s infinite;
+  animation: acesLogoShimmerSweep 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 /* Shimmering cursor-tracking highlight card for "What We Host" */

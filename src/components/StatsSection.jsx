@@ -6,6 +6,7 @@ const STATS = [
   { num: '06', label: 'Club Wings', desc: 'Dedicated technical, creative, media, cultural & sports teams' },
   { num: '15', label: 'Team Heads', desc: 'Two student heads co-leading every ACES club wing' },
   { num: '07', label: 'AARAMBH Arenas', desc: 'Painting, gaming, dance, code, hardware, film & placements' },
+  { num: '50', label: 'Members', desc: 'A growing community of Computer Engineering students' },
 ];
 
 function CountUp({ value, width, delay = 0 }) {
@@ -40,7 +41,7 @@ function CountUp({ value, width, delay = 0 }) {
 export default function StatsSection() {
   return (
     <section className="theme-surface-alt relative z-10 border-t border-[var(--aces-border)] py-16 sm:py-20">
-      <div className="mx-auto grid max-w-7xl gap-8 px-5 sm:grid-cols-2 sm:px-8 lg:grid-cols-4 lg:px-10">
+      <div className="mx-auto grid max-w-7xl gap-8 px-5 sm:grid-cols-2 sm:px-8 lg:grid-cols-5 lg:px-10">
         {STATS.map((stat, idx) => (
           <motion.div
             key={stat.label}
