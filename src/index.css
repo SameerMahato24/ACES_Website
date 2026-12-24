@@ -742,33 +742,31 @@ html:not(.dark) .aces-hero-bg {
   color: #f5f2eb;
 }
 
-@keyframes acesLogoTraceReveal {
+@keyframes acesLogoPieceAssemble {
   0%, 100% {
-    clip-path: inset(0 100% 0 0);
     opacity: 0;
+    transform: translate3d(var(--piece-x), var(--piece-y), 0) rotate(var(--piece-rotate)) scale(0.9);
   }
-  6% {
+  7% { opacity: 1; }
+  35% {
     opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0) scale(1);
   }
-  38% {
-    clip-path: inset(0 0 0 0);
-    opacity: 1;
-  }
-  46% {
-    clip-path: inset(0 0 0 0);
+  43% {
     opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0) scale(1);
   }
 }
 
 @keyframes acesLogoArtReveal {
   0%, 100% { opacity: 1; }
-  8%, 38% { opacity: 0; }
-  52% { opacity: 1; }
+  4%, 43% { opacity: 0; }
+  54% { opacity: 1; }
 }
 
-/* The crest repeatedly traces in its original blue, then reveals the unchanged artwork. */
+/* Crest fragments assemble into the original artwork before it is revealed. */
 .aces-logo-art {
-  animation: acesLogoArtReveal 5.2s ease-in-out infinite;
+  animation: acesLogoArtReveal 6s ease-in-out infinite;
 }
 
 .aces-logo-art.aces-logo-static {
@@ -776,24 +774,23 @@ html:not(.dark) .aces-hero-bg {
   animation: none;
 }
 
-.aces-logo-trace {
+.aces-logo-piece {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  filter: url(#aces-logo-outline);
-  animation: acesLogoTraceReveal 5.2s cubic-bezier(0.2, 0.75, 0.25, 1) infinite;
+  animation: acesLogoPieceAssemble 6s cubic-bezier(0.2, 0.75, 0.25, 1) infinite both;
 }
 
 /* Blue-white shimmer stays clipped to the authentic crest silhouette. */
 @keyframes acesLogoShimmerSweep {
-  0%, 62% {
+  0%, 54% {
     opacity: 0;
     transform: translateX(-165%) skewX(-22deg);
   }
-  69%, 81% {
+  61%, 76% {
     opacity: 1;
   }
-  89%, 100% {
+  84%, 100% {
     opacity: 0;
     transform: translateX(285%) skewX(-22deg);
   }
@@ -829,7 +826,7 @@ html:not(.dark) .aces-hero-bg {
     rgba(56, 189, 248, 0.55) 62%,
     transparent 100%
   );
-  animation: acesLogoShimmerSweep 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: acesLogoShimmerSweep 6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 /* Shimmering cursor-tracking highlight card for "What We Host" */

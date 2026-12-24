@@ -113,7 +113,8 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
 
               <motion.div
                 initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.45 }}
                 transition={{ duration: 0.75, delay: 0.3, ease }}
                 className={`grid w-full grid-cols-3 gap-3 border-t pt-6 sm:gap-6 ${isDark ? 'border-white/10' : 'border-slate-900/10'}`}
               >
@@ -151,8 +152,8 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
                 </div>
                 <h1 className={`mt-6 font-[family-name:var(--font-display)] text-[2.7rem] leading-[1.06] font-extrabold tracking-[-0.035em] sm:text-6xl lg:text-[4.25rem] ${isDark ? 'text-white' : 'text-slate-950'}`}>
                   A place to learn,<br />
-                  make, and <span className={`font-[family-name:var(--font-serif-accent)] text-[1.09em] font-semibold italic ${isDark ? 'text-[#ffe082]' : 'text-amber-600'}`}>grow</span><br />
-                  <span className={`font-[family-name:var(--font-serif-accent)] text-[1.09em] font-semibold italic ${isDark ? 'text-[#ffe082]' : 'text-amber-600'}`}>together.</span>
+                  make, and <span className="gold-text-gradient font-[family-name:var(--font-serif-accent)] text-[1.09em] font-semibold italic">grow</span><br />
+                  <span className="gold-text-gradient font-[family-name:var(--font-serif-accent)] text-[1.09em] font-semibold italic">together.</span>
                 </h1>
                 <TypewriterText
                   text={HERO_SENTENCE}

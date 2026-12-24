@@ -57,19 +57,8 @@ export default function Navbar({
           className="group flex shrink-0 items-center gap-3"
         >
           <div
-            className={`relative flex h-10 w-10 items-center justify-center rounded-full border p-0.5 transition ${
-              isDarkUi
-                ? 'border-sky-400/50 bg-[#070c18] shadow-[0_0_16px_rgba(56,189,248,0.25)] group-hover:border-sky-300'
-                : 'border-slate-900/15 bg-slate-900 shadow-sm group-hover:border-amber-500'
-            }`}
+            className="leading-none"
           >
-            <img
-              src="/images/aces-logo.jpg"
-              alt="ACES Logo"
-              className="aces-logo-blend h-full w-full rounded-full object-contain"
-            />
-          </div>
-          <div className="leading-none">
             <div
               className={`font-[family-name:var(--font-syne)] text-lg font-extrabold tracking-[0.14em] ${
                 isDarkUi

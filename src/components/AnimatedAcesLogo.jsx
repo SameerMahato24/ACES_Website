@@ -1,5 +1,17 @@
 import { useReducedMotion } from 'framer-motion';
 
+const LOGO_PIECES = [
+  { row: 0, col: 0, x: -42, y: -38, rotate: -8 },
+  { row: 0, col: 1, x: 0, y: -52, rotate: 5 },
+  { row: 0, col: 2, x: 42, y: -38, rotate: 8 },
+  { row: 1, col: 0, x: -54, y: 0, rotate: -6 },
+  { row: 1, col: 1, x: 0, y: 0, rotate: 0 },
+  { row: 1, col: 2, x: 54, y: 0, rotate: 6 },
+  { row: 2, col: 0, x: -42, y: 38, rotate: 8 },
+  { row: 2, col: 1, x: 0, y: 52, rotate: -5 },
+  { row: 2, col: 2, x: 42, y: 38, rotate: -8 },
+];
+
 export default function AnimatedAcesLogo() {
   const reduceMotion = useReducedMotion();
 
@@ -8,14 +20,6 @@ export default function AnimatedAcesLogo() {
       <div
         className="aces-logo-stage relative z-10 h-[290px] w-[290px] sm:h-[340px] sm:w-[340px] lg:h-[370px] lg:w-[370px]"
       >
-        <svg className="absolute h-0 w-0" aria-hidden="true" focusable="false">
-          <filter id="aces-logo-outline" x="-12%" y="-12%" width="124%" height="124%">
-            <feMorphology in="SourceAlpha" operator="dilate" radius="1.6" result="expanded" />
-            <feComposite in="expanded" in2="SourceAlpha" operator="out" result="outline" />
-            <feFlood floodColor="#63c9eb" result="blue" />
-            <feComposite in="blue" in2="outline" operator="in" />
-          </filter>
-        </svg>
         <img
           src="/images/aces-logo-transparent.png"
           alt="ACES — Association of Computer Engineering Students"
@@ -25,13 +29,23 @@ export default function AnimatedAcesLogo() {
 
         {!reduceMotion && (
           <>
-            <img
-              src="/images/aces-logo-transparent.png"
-              alt=""
-              aria-hidden="true"
-              draggable={false}
-              className="aces-logo-trace h-full w-full object-contain"
-            />
+            {LOGO_PIECES.map((piece, index) => (
+              <img
+                key={`${piece.row}-${piece.col}`}
+                src="/images/aces-logo-transparent.png"
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                className="aces-logo-piece h-full w-full object-contain"
+                style={{
+                  clipPath: `inset(${piece.row * 33.333}% ${(2 - piece.col) * 33.333}% ${(2 - piece.row) * 33.333}% ${piece.col * 33.333}%)`,
+                  '--piece-x': `${piece.x}px`,
+                  '--piece-y': `${piece.y}px`,
+                  '--piece-rotate': `${piece.rotate}deg`,
+                  animationDelay: `${index * 55}ms`,
+                }}
+              />
+            ))}
             <div aria-hidden="true" className="aces-logo-shimmer-layer" />
           </>
         )}
