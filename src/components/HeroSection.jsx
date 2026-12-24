@@ -150,9 +150,9 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
                   <span className={isDark ? 'text-slate-100' : 'text-slate-900'}>ACES · Computer Engineering</span>
                   <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>Sinhgad Institutes</span>
                 </div>
-                <h1 className={`mt-6 font-[family-name:var(--font-display)] text-[2.7rem] leading-[1.06] font-extrabold tracking-[-0.035em] sm:text-6xl lg:text-[4.25rem] ${isDark ? 'text-white' : 'text-slate-950'}`}>
+                <h1 className={`mt-6 overflow-visible font-[family-name:var(--font-display)] text-[2.7rem] leading-[1.06] font-extrabold tracking-[-0.035em] sm:text-6xl lg:text-[4.25rem] ${isDark ? 'text-white' : 'text-slate-950'}`}>
                   A place to learn,<br />
-                  make, and <span className="gold-text-gradient font-[family-name:var(--font-serif-accent)] text-[1.09em] font-semibold italic">grow</span><br />
+                  make, and <span className="gold-text-gradient mr-[-0.08em] inline-block px-[0.04em] pb-[0.08em] font-[family-name:var(--font-serif-accent)] text-[1.09em] font-semibold italic">grow</span><br />
                   <span className="gold-text-gradient font-[family-name:var(--font-serif-accent)] text-[1.09em] font-semibold italic">together.</span>
                 </h1>
                 <TypewriterText

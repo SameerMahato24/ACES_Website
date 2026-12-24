@@ -109,6 +109,25 @@ function FlameEmblem() {
           animate={reduceMotion ? undefined : { opacity: [0.28, 0.72, 0.35] }}
           transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
         />
+
+        {/* A few hot flecks lift from the flame tip like sparks carried by heat. */}
+        {[0, 1, 2, 3].map((spark) => (
+          <motion.circle
+            key={spark}
+            cx={62 + spark * 12}
+            cy={spark % 2 === 0 ? 120 : 132}
+            r={spark % 2 === 0 ? 1.35 : 0.9}
+            fill={spark % 2 === 0 ? '#ffe7a0' : '#ff9c37'}
+            initial={false}
+            animate={reduceMotion ? undefined : {
+              x: [0, (spark - 1.5) * 7, (spark - 1.5) * 11],
+              y: [0, -15 - (spark % 2) * 5, -30 - (spark % 2) * 8],
+              opacity: [0, 0.9, 0],
+              scale: [0.55, 1, 0.35],
+            }}
+            transition={{ duration: 1.7 + spark * 0.22, delay: spark * 0.38, repeat: Infinity, ease: 'easeOut' }}
+          />
+        ))}
       </svg>
     </motion.div>
   );
