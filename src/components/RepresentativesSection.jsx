@@ -339,43 +339,55 @@ export default function RepresentativesSection() {
                 countLabel="9 Teams · 18 Heads"
               />
 
-              <div id="section-teams" className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
-                {CLUB_TEAMS.flatMap((team) =>
-                  team.heads.map((head) => (
-                    <motion.button
-                      key={head.id}
-                      type="button"
-                      aria-label={`View ${head.name}, ${head.role}, ${team.name} Team`}
-                      onClick={() => openProfile(head, `${team.name} Team`)}
-                      whileHover={{ y: -3 }}
-                      initial={{ opacity: 0, y: 12 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: 0.12 }}
-                      transition={{ duration: 0.35, ease }}
-                      className="group relative aspect-[4/5] cursor-pointer overflow-hidden rounded-2xl border border-[var(--aces-border-subtle)] bg-[var(--aces-surface-soft)] text-left shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c3a160]"
-                    >
-                      <img
-                        src={head.photo}
-                        alt={head.name}
-                        loading="lazy"
-                        className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#10110f]/95 via-[#10110f]/15 to-transparent opacity-75 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
-                      <div className="absolute inset-x-0 bottom-0 translate-y-1 p-3 transition-transform group-hover:translate-y-0 group-focus-visible:translate-y-0 sm:p-4">
-                        <div className="font-mono text-[9px] font-bold tracking-[0.16em] text-[#e5d1a4] uppercase">
-                          {team.name} · Team Head
+              <div id="section-teams" className="mt-7 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {CLUB_TEAMS.map((team, idx) => (
+                  <motion.article
+                    key={team.id}
+                    initial={{ opacity: 0, y: 12 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.12 }}
+                    transition={{ duration: 0.35, delay: (idx % 3) * 0.04, ease }}
+                    className="antra-card rounded-2xl p-4 sm:p-5"
+                  >
+                    <div className="theme-divider-subtle mb-4 flex items-center justify-between gap-3 border-b pb-3">
+                      <div className="min-w-0">
+                        <div className="font-mono text-[10px] font-bold tracking-[0.18em] text-[#c3a160] uppercase">
+                          Team {team.number}
                         </div>
-                        <div className="mt-1 text-sm leading-tight font-bold text-white sm:text-base">
-                          {head.name}
-                        </div>
-                        <div className="mt-0.5 text-[11px] text-white/75">{head.role}</div>
-                        <div className="mt-2 hidden items-center gap-1 text-[10px] font-semibold text-[#e5d1a4] group-hover:flex group-focus-visible:flex">
-                          View profile <ArrowUpRight className="h-3 w-3" />
-                        </div>
+                        <h4 className="theme-ink mt-0.5 truncate font-[family-name:var(--font-display)] text-lg font-extrabold">
+                          {team.name}
+                        </h4>
                       </div>
-                    </motion.button>
-                  ))
-                )}
+                      <span className="theme-chip shrink-0 rounded-full px-3 py-1 font-mono text-[10px] font-semibold">
+                        2 Heads
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      {team.heads.map((head) => (
+                        <motion.button
+                          key={head.id}
+                          type="button"
+                          aria-label={`Open ${head.name}'s profile`}
+                          onClick={() => openProfile(head, `${team.name} Team`)}
+                          whileHover={{ y: -2 }}
+                          className="group antra-card-sub flex min-w-0 cursor-pointer flex-col items-center rounded-xl p-3 text-center transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c3a160]"
+                        >
+                          <MemberAvatar photo={head.photo} name={head.name} size="lg" />
+                          <div className="theme-ink mt-2 w-full truncate text-sm font-bold group-hover:text-[#c3a160]">
+                            {head.name}
+                          </div>
+                          <div className="theme-muted mt-0.5 w-full truncate text-[11px]">
+                            {head.role}
+                          </div>
+                          <span className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold text-[#c3a160] opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                            View profile <ArrowUpRight className="h-3 w-3" />
+                          </span>
+                        </motion.button>
+                      ))}
+                    </div>
+                  </motion.article>
+                ))}
               </div>
             </div>
           </section>

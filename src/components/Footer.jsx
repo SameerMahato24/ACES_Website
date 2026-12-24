@@ -1,4 +1,4 @@
-export default function Footer({ onNavigateSection, onOpenRegister, onOpenAdmin }) {
+export default function Footer({ onNavigateSection, onOpenAdmin }) {
   const go = (e, href) => {
     if (onNavigateSection) {
       e.preventDefault();
@@ -95,38 +95,11 @@ export default function Footer({ onNavigateSection, onOpenRegister, onOpenAdmin 
               <li>
                 <button
                   type="button"
-                  onClick={onOpenRegister}
-                  className="cursor-pointer transition hover:text-[#d7c090]"
-                >
-                  Register Event
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
                   onClick={onOpenAdmin}
                   className="cursor-pointer transition hover:text-[#d7c090]"
                 >
                   Admin Database
                 </button>
-              </li>
-              <li>
-                <a
-                  href="https://www.instagram.com/aces_official_._?evlk=MTl2bHN4ejA0czF1Zw=="
-                  target="_blank"
-                  rel="noreferrer"
-                  className="transition hover:text-[#d7c090]"
-                >
-                  Instagram Feed
-                </a>
-              </li>
-              <li>
-                <a
-                  href="mailto:acesclub2425@gmail.com"
-                  className="transition hover:text-[#d7c090]"
-                >
-                  Contact Support
-                </a>
               </li>
             </ul>
           </div>
@@ -146,7 +119,7 @@ export default function Footer({ onNavigateSection, onOpenRegister, onOpenAdmin 
 
             <div className="mt-4 flex flex-col items-start gap-3 text-sm font-medium text-[#d2cfc8]">
               <a
-                href="https://www.linkedin.com/"
+                href="https://www.linkedin.com/in/aces-association-of-computer-engineering-students-sit-2899a0444?utm_source=share_via&utm_content=profile&utm_medium=member_android"
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-3 transition hover:text-[#e2cc9c]"
