@@ -106,29 +106,6 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
                 </div>
               </motion.div>
 
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.75, delay: 0.42, ease }}
-                className="flex w-full flex-wrap items-center justify-center gap-3.5"
-              >
-                <button
-                  type="button"
-                  onClick={() => (freshers ? onOpenEventPage(freshers) : onQuickRegister())}
-                  className="group inline-flex cursor-pointer items-center gap-2.5 rounded-lg bg-[#f4c84a] px-6 py-3.5 text-sm font-bold text-[#0f172a] shadow-[0_10px_28px_rgba(244,200,74,0.28)] transition hover:-translate-y-0.5 hover:bg-[#ffda66] hover:shadow-[0_14px_34px_rgba(244,200,74,0.38)]"
-                >
-                  <span>Explore ACES Freshers&apos; Party</span>
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => (aarambh ? onOpenEventPage(aarambh) : onQuickRegister())}
-                  className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-5 py-3.5 text-sm font-semibold transition hover:-translate-y-0.5 ${isDark ? 'border-slate-500/35 bg-white/[0.03] text-slate-100 hover:border-[#f4c84a]/60 hover:bg-white/[0.08]' : 'border-slate-300 bg-white text-slate-800 shadow-sm hover:border-amber-500 hover:bg-amber-50/60'}`}
-                >
-                  <Code2 className="h-4 w-4 text-[#f4c84a]" />
-                  <span>See AARAMBH</span>
-                </button>
-              </motion.div>
             </div>
 
             <motion.div
@@ -160,11 +137,11 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
                   <button
                     type="button"
                     onClick={() => (freshers ? onOpenEventPage(freshers) : onQuickRegister())}
-                    className={`group flex cursor-pointer items-center justify-between gap-3 p-5 text-left transition ${isDark ? 'hover:bg-white/[0.04]' : 'hover:bg-amber-50/50'}`}
+                    className={`group flex cursor-pointer items-center justify-between gap-3 border-b p-5 text-left transition ${isDark ? 'border-amber-300/15 bg-amber-300/[0.08] hover:bg-amber-300/[0.14]' : 'border-amber-200 bg-amber-50 hover:bg-amber-100/80'}`}
                   >
                     <div>
                       <div className={`font-mono text-[10px] font-bold tracking-[0.14em] uppercase ${isDark ? 'text-[#f4c84a]' : 'text-amber-600'}`}>Featured Event</div>
-                      <div className={`mt-1 font-[family-name:var(--font-display)] text-lg font-extrabold ${isDark ? 'text-white' : 'text-slate-900'}`}>ACES Freshers&apos; Party</div>
+                      <div className={`mt-1 font-[family-name:var(--font-display)] text-lg font-extrabold ${isDark ? 'text-amber-100' : 'text-amber-950'}`}>ACES Freshers&apos; Party</div>
                       <div className={`mt-0.5 text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Register now</div>
                     </div>
                     <ArrowRight className={`h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1 ${isDark ? 'text-[#f4c84a]' : 'text-amber-600'}`} />
