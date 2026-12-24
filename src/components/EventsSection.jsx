@@ -26,7 +26,7 @@ export default function EventsSection({
       <section
         id="events"
         className={`relative z-10 overflow-hidden border-t py-24 sm:py-28 transition-colors duration-300 ${isDark
-            ? 'arch-grid-dark border-white/15 bg-[#080808] text-white'
+            ? 'arch-grid-dark border-white/15 bg-[#141513] text-white'
             : 'arch-grid-bg border-slate-200 bg-[#eef2f7] text-slate-900'
           }`}
       >
@@ -40,7 +40,7 @@ export default function EventsSection({
         <div
           aria-hidden="true"
           className={`pointer-events-none absolute inset-0 ${isDark
-              ? 'bg-[radial-gradient(ellipse_at_78%_18%,rgba(244,200,74,0.08),transparent_48%),linear-gradient(180deg,rgba(10,10,10,0.92)_0%,rgba(5,5,5,0.97)_100%)]'
+              ? 'bg-[radial-gradient(ellipse_at_78%_18%,rgba(244,200,74,0.08),transparent_48%),linear-gradient(180deg,rgba(20,21,19,0.92)_0%,rgba(16,17,15,0.97)_100%)]'
               : 'bg-[radial-gradient(ellipse_at_78%_18%,rgba(244,200,74,0.18),transparent_48%),linear-gradient(180deg,rgba(238,242,247,0.88)_0%,rgba(246,247,249,0.95)_100%)]'
             }`}
         />
@@ -113,8 +113,8 @@ export default function EventsSection({
                     viewport={{ once: true, amount: 0.15 }}
                     transition={{ duration: 0.65, delay: idx * 0.12, ease }}
                     className={`group relative flex flex-col justify-between overflow-hidden rounded-[1.75rem] border p-7 transition-all duration-400 hover:-translate-y-1.5 sm:p-9 ${isDisco
-                        ? 'border-fuchsia-300/35 bg-[#101010] hover:border-fuchsia-300/55 hover:shadow-[0_24px_60px_rgba(217,70,239,0.12)]'
-                        : 'border-[#c3a160]/35 bg-[#101010] hover:border-[#d7c090]/65 hover:shadow-[0_24px_60px_rgba(195,161,96,0.12)]'
+                        ? 'border-fuchsia-300/35 bg-[#1d1e1a] hover:border-fuchsia-300/55 hover:shadow-[0_24px_60px_rgba(217,70,239,0.12)]'
+                        : 'border-[#c3a160]/35 bg-[#1d1e1a] hover:border-[#d7c090]/65 hover:shadow-[0_24px_60px_rgba(195,161,96,0.12)]'
                       }`}
                   >
                     {/* Subtle accent top glow */}
@@ -154,7 +154,7 @@ export default function EventsSection({
                       <p className="mt-4 text-sm leading-relaxed text-[#cfccc4]">
                         {event.description}
                       </p>
-                      <div className="mt-5 grid gap-3 rounded-2xl border border-white/12 bg-[#080808] p-4 text-xs text-[#dfdcd4] sm:grid-cols-2">
+                      <div className="mt-5 grid gap-3 rounded-2xl border border-white/12 bg-[#11120f] p-4 text-xs text-[#dfdcd4] sm:grid-cols-2">
                         {isAarambh ? (
                           <div className="flex items-center gap-2 font-semibold text-[#f0dcb1]">
                             <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#c3a160]" />

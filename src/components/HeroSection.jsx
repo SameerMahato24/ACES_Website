@@ -132,7 +132,7 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
                 />
               </div>
 
-              <div className={`w-full overflow-hidden rounded-2xl border shadow-[0_24px_56px_rgba(2,6,23,0.34)] ${isDark ? 'border-[var(--aces-hero-border)] bg-[#0c1322]/92 backdrop-blur-md' : 'border-slate-900/12 bg-white shadow-[0_22px_54px_rgba(15,23,42,0.1)]'}`}>
+              <div className={`w-full overflow-hidden rounded-2xl border shadow-[0_24px_56px_rgba(2,6,23,0.24)] ${isDark ? 'border-[var(--aces-hero-border)] bg-[#1d1e1a]/92 backdrop-blur-md' : 'border-slate-900/12 bg-white shadow-[0_22px_54px_rgba(15,23,42,0.1)]'}`}>
                 <div className={`grid sm:grid-cols-2 ${isDark ? 'divide-y divide-white/10 sm:divide-x sm:divide-y-0' : 'divide-y divide-slate-200 sm:divide-x sm:divide-y-0'}`}>
                   <button
                     type="button"
@@ -166,7 +166,7 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
                 <button
                   type="button"
                   onClick={onQuickRegister}
-                  className={`flex w-full cursor-pointer items-center justify-center gap-2 border-t px-5 py-3.5 text-xs font-semibold transition ${isDark ? 'border-white/10 bg-[#090f1c] text-slate-200 hover:bg-white/[0.06] hover:text-[#f4c84a]' : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-amber-50 hover:text-amber-700'}`}
+                  className={`flex w-full cursor-pointer items-center justify-center gap-2 border-t px-5 py-3.5 text-xs font-semibold transition ${isDark ? 'border-white/10 bg-[#171714] text-slate-200 hover:bg-white/[0.06] hover:text-[#f4c84a]' : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-amber-50 hover:text-amber-700'}`}
                 >
                   <Calendar className={`h-3.5 w-3.5 ${isDark ? 'text-[#f4c84a]' : 'text-amber-600'}`} />
                   <span>Quick registration</span>
