@@ -664,65 +664,8 @@ html.dark .theme-filter-active {
   box-shadow: 0 12px 30px rgba(56, 232, 255, 0.34), 0 0 26px rgba(217, 107, 255, 0.28);
 }
 
-/* Animated ACES Logo cosmic stroke glow utilities */
-@keyframes acesAmbientFloat {
-  0%, 100% {
-    transform: translateY(0px) scale(1);
-  }
-  50% {
-    transform: translateY(-5px) scale(1.015);
-  }
-}
-.aces-logo-float {
-  animation: acesAmbientFloat 6.2s ease-in-out infinite;
-}
-
 .aces-logo-stage {
   isolation: isolate;
-}
-
-.aces-logo-halo {
-  position: absolute;
-  z-index: -2;
-  inset: 4% 5% 9%;
-  border-radius: 50%;
-  background: radial-gradient(
-    ellipse at 50% 46%,
-    rgba(56, 189, 248, 0.23) 0%,
-    rgba(14, 165, 233, 0.18) 34%,
-    rgba(37, 99, 235, 0.1) 54%,
-    transparent 74%
-  );
-  filter: blur(25px);
-  animation: acesLogoAuraPulse 5.2s ease-in-out infinite;
-}
-
-.aces-logo-aura-ring {
-  position: absolute;
-  z-index: -1;
-  inset: 8% 10% 18%;
-  border: 1px solid rgba(56, 189, 248, 0.22);
-  border-radius: 50%;
-  box-shadow: 0 0 20px rgba(14, 165, 233, 0.12), inset 0 0 18px rgba(56, 189, 248, 0.05);
-  opacity: 0.65;
-  animation: acesLogoAuraPulse 5.2s ease-in-out infinite;
-}
-
-.aces-logo-art {
-  position: relative;
-  z-index: 1;
-  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.12));
-}
-
-@keyframes acesLogoAuraPulse {
-  0%, 100% {
-    opacity: 0.42;
-    transform: scale(0.97);
-  }
-  50% {
-    opacity: 0.82;
-    transform: scale(1.025);
-  }
 }
 
 /* Subtle hero radial ambience matching reference image */
@@ -801,11 +744,16 @@ html:not(.dark) .aces-hero-bg {
 
 /* Pure logo shimmer sweep masked strictly to aces-logo-transparent.png silhouette */
 @keyframes acesLogoShimmerSweep {
-  0% {
-    transform: translateX(-140%) skewX(-22deg);
+  0%, 8% {
+    opacity: 0;
+    transform: translateX(-165%) skewX(-22deg);
   }
-  52%, 100% {
-    transform: translateX(240%) skewX(-22deg);
+  14%, 63% {
+    opacity: 1;
+  }
+  82%, 100% {
+    opacity: 0;
+    transform: translateX(285%) skewX(-22deg);
   }
 }
 
@@ -827,18 +775,19 @@ html:not(.dark) .aces-hero-bg {
 .aces-logo-shimmer-layer::after {
   content: "";
   position: absolute;
-  inset: -10% 0;
-  width: 44%;
+  top: -8%;
+  bottom: -8%;
+  left: 0;
+  width: 31%;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(56, 189, 248, 0.18) 28%,
-    rgba(255, 255, 255, 0.78) 48%,
-    rgba(125, 211, 252, 0.52) 60%,
+    rgba(125, 211, 252, 0.18) 18%,
+    rgba(224, 242, 254, 0.88) 48%,
+    rgba(56, 189, 248, 0.55) 62%,
     transparent 100%
   );
-  filter: drop-shadow(0 0 7px rgba(56, 189, 248, 0.42));
-  animation: acesLogoShimmerSweep 4.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: acesLogoShimmerSweep 3.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 /* Shimmering cursor-tracking highlight card for "What We Host" */
