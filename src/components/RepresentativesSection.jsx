@@ -156,8 +156,12 @@ export default function RepresentativesSection() {
   return (
     <section
       id="representatives"
-      className="theme-surface arch-grid-bg theme-divider-subtle relative z-10 overflow-hidden border-t py-24 sm:py-28"
+      className="theme-surface arch-grid-bg relative z-10 overflow-hidden border-t border-[var(--aces-border)] py-24 sm:py-28"
     >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#f4c84a]/45 to-transparent"
+      />
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         {/* Heading */}
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">

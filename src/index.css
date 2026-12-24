@@ -43,8 +43,9 @@
   --aces-grid-line: rgba(15, 23, 42, 0.045);
   --aces-card-shadow: 0 10px 32px rgba(15, 23, 42, 0.06);
   --aces-card-hover-shadow: 0 22px 48px rgba(15, 23, 42, 0.11);
-  --aces-watermark-start: rgba(15, 23, 42, 0.06);
-  --aces-watermark-end: rgba(15, 23, 42, 0.01);
+  --aces-watermark-start: rgba(15, 23, 42, 0.16);
+  --aces-watermark-mid: rgba(195, 161, 96, 0.16);
+  --aces-watermark-end: rgba(15, 23, 42, 0.02);
   --aces-pill-bg: rgba(255, 255, 255, 0.92);
   --aces-pill-ink: #0f172a;
   --aces-scrollbar-track: #e8ecf2;
@@ -66,45 +67,46 @@
 
 html.dark {
   color-scheme: dark;
-  --aces-bg: #080d18;
-  --aces-bg-alt: #0b1220;
-  --aces-bg-cta: #090f1b;
-  --aces-surface: #0f172a;
-  --aces-surface-soft: #151f35;
-  --aces-surface-tint: rgba(244, 200, 74, 0.11);
-  --aces-hero-bg: #080d18;
-  --aces-hero-card: #0e1525;
-  --aces-hero-border: rgba(148, 163, 184, 0.16);
-  --aces-nav-bg: rgba(10, 15, 28, 0.78);
-  --aces-nav-border: rgba(148, 163, 184, 0.16);
+  --aces-bg: #0f1728;
+  --aces-bg-alt: #080d18;
+  --aces-bg-cta: #0a101d;
+  --aces-surface: #151f33;
+  --aces-surface-soft: #1b2740;
+  --aces-surface-tint: rgba(244, 200, 74, 0.13);
+  --aces-hero-bg: #060b15;
+  --aces-hero-card: #0e1627;
+  --aces-hero-border: rgba(148, 163, 184, 0.22);
+  --aces-nav-bg: rgba(9, 14, 26, 0.84);
+  --aces-nav-border: rgba(148, 163, 184, 0.2);
   --aces-nav-ink: #f8fafc;
   --aces-nav-muted: #cbd5e1;
   --aces-accent-gold: #f7d154;
   --aces-accent-amber: #f4c84a;
   --aces-accent-cyan: #67e8f9;
-  --aces-border: rgba(148, 163, 184, 0.16);
-  --aces-border-subtle: rgba(148, 163, 184, 0.1);
+  --aces-border: rgba(148, 163, 184, 0.22);
+  --aces-border-subtle: rgba(148, 163, 184, 0.14);
   --aces-ink: #f8fafc;
   --aces-ink-soft: #e2e8f0;
-  --aces-muted: #a6b2c6;
-  --aces-subtle: #7f8ea8;
-  --aces-grid-line: rgba(148, 163, 184, 0.05);
+  --aces-muted: #b0bdd2;
+  --aces-subtle: #8898b3;
+  --aces-grid-line: rgba(148, 163, 184, 0.06);
   --aces-card-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
   --aces-card-hover-shadow: 0 24px 56px rgba(0, 0, 0, 0.58);
-  --aces-watermark-start: rgba(255, 255, 255, 0.05);
-  --aces-watermark-end: rgba(255, 255, 255, 0.01);
-  --aces-pill-bg: rgba(255, 255, 255, 0.06);
+  --aces-watermark-start: rgba(226, 232, 240, 0.2);
+  --aces-watermark-mid: rgba(244, 200, 74, 0.16);
+  --aces-watermark-end: rgba(15, 23, 42, 0.02);
+  --aces-pill-bg: rgba(255, 255, 255, 0.08);
   --aces-pill-ink: #f6e7ba;
-  --aces-scrollbar-track: #090e1a;
-  --aces-btn-light-bg: #131c31;
+  --aces-scrollbar-track: #060a13;
+  --aces-btn-light-bg: #151f33;
   --aces-btn-light-ink: #f8fafc;
-  --aces-btn-light-hover: #1c2842;
+  --aces-btn-light-hover: #1e2c46;
   --aces-field-bg: #0c1322;
   --aces-field-focus-bg: #121b2e;
   --aces-gold-grad: linear-gradient(115deg, #fce599 0%, #f4c84a 48%, #c99728 100%);
-  --aces-badge-bg: #11192b;
+  --aces-badge-bg: #151f33;
   --aces-badge-ink: #f8fafc;
-  --aces-events-bg: #0b1120;
+  --aces-events-bg: #070b14;
   --aces-events-ink: #f8fafc;
   --aces-events-muted: #b5c0d3;
 }
@@ -164,7 +166,12 @@ html.dark {
 }
 
 .section-watermark-text {
-  background: linear-gradient(180deg, var(--aces-watermark-start) 0%, var(--aces-watermark-end) 100%);
+  background: linear-gradient(
+    180deg,
+    var(--aces-watermark-start) 0%,
+    var(--aces-watermark-mid) 52%,
+    var(--aces-watermark-end) 100%
+  );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -778,31 +785,10 @@ html:not(.dark) .aces-hero-bg {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.78) 50%,
+    rgba(255, 255, 255, 0.85) 50%,
     transparent 100%
   );
-  animation: acesLogoShimmerSweep 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-
-@keyframes acesLogoGlowPulse {
-  0%, 100% {
-    filter: drop-shadow(0 0 12px rgba(82, 190, 240, 0.42))
-      drop-shadow(0 0 28px rgba(56, 189, 248, 0.24));
-  }
-  50% {
-    filter: drop-shadow(0 0 20px rgba(105, 206, 250, 0.72))
-      drop-shadow(0 0 44px rgba(56, 189, 248, 0.4));
-  }
-}
-
-.aces-logo-glow-pulse {
-  animation: acesLogoGlowPulse 3.8s ease-in-out infinite;
-}
-
-html:not(.dark) .aces-logo-glow-pulse {
-  animation: none;
-  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.32))
-    drop-shadow(0 12px 24px rgba(15, 23, 42, 0.14));
+  animation: acesLogoShimmerSweep 3.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 /* Shimmering cursor-tracking highlight card for "What We Host" */

@@ -19,10 +19,10 @@ import {
 const ease = [0.22, 1, 0.36, 1];
 
 const STATS = [
-  { num: '10', label: 'Council Leads', desc: '5 Executive Council & 5 Core Team members guiding ACES' },
-  { num: '09', label: 'Club Wings', desc: 'Dedicated technical, creative, media, cultural & sports teams' },
-  { num: '18', label: 'Team Heads', desc: 'Two student heads co-leading every ACES club wing' },
-  { num: '09', label: 'AARAMBH Arenas', desc: 'Painting, gaming, dance, code, hardware, film & placements' },
+  { num: '8', label: 'Council Leads', desc: 'Executive Council & Core Team members guiding ACES' },
+  { num: '6', label: 'Club Wings', desc: 'Dedicated technical, creative, media, cultural & sports teams' },
+  { num: '15', label: 'Team Heads', desc: 'Student heads co-leading ACES club wings' },
+  { num: '7', label: 'AARAMBH Arenas', desc: 'Painting, gaming, dance, code, hardware, film & placements' },
 ];
 
 const HOST_EXPERIENCES = [

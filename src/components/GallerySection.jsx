@@ -100,9 +100,13 @@ export default function GallerySection() {
   return (
     <section
       id="gallery"
-      className="theme-surface-alt relative z-10 overflow-hidden border-t py-24 sm:py-28"
+      className="theme-surface-alt relative z-10 overflow-hidden border-t border-[var(--aces-border)] py-24 sm:py-28"
     >
-      {/* Signature Antra giant faint "gallery" background watermark (sec_031) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sky-400/45 to-transparent"
+      />
+      {/* Signature giant gradient "gallery" background watermark */}
       <div
         aria-hidden="true"
         className="section-watermark-text pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 select-none font-[family-name:var(--font-display)] font-extrabold leading-none tracking-[-0.04em]"

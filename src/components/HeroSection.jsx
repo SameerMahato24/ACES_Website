@@ -350,8 +350,12 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
       {/* "WHO WE ARE" + 4 Adaptive Feature Cards Band */}
       <section
         id="about"
-        className="theme-surface arch-grid-bg theme-divider-subtle relative z-10 overflow-hidden border-t py-20 sm:py-24"
+        className="theme-surface arch-grid-bg relative z-10 overflow-hidden border-t border-[var(--aces-border)] py-20 sm:py-24"
       >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#f4c84a]/45 to-transparent"
+        />
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
           <div className="grid items-start gap-8 lg:grid-cols-12">
             <div className="lg:col-span-4">
