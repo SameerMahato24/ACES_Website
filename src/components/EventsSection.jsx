@@ -295,11 +295,11 @@ export default function EventsSection({
                       </ul>
                     </div>
 
-                    {/* Action: ONLY Register button */}
+                    {/* Action: ONLY Register button — opens the event's full themed page (Freshers disco stage / AARAMBH ignition) */}
                     <div className="relative z-10 mt-8 border-t border-white/10 pt-5">
                       <button
                         type="button"
-                        onClick={() => onQuickRegister(event)}
+                        onClick={() => (onOpenEventPage ? onOpenEventPage(event) : onQuickRegister(event))}
                         className={`group/btn inline-flex w-full cursor-pointer items-center justify-between gap-3 rounded-full py-2 pr-2 pl-6 text-sm font-bold tracking-wide text-white transition ${
                           isDisco
                             ? 'border border-fuchsia-400/45 bg-fuchsia-500/18 hover:border-fuchsia-300 hover:bg-fuchsia-500/30'

@@ -148,7 +148,7 @@ export default function App() {
 
   const openQuickRegister = (eventItem) => {
     const target = eventItem || events[0] || null;
-    if (target?.id === 'aces-aarambh') {
+    if (target?.id === 'aces-aarambh' || target?.id === 'aces-freshers-party') {
       openEventPage(target);
       return;
     }

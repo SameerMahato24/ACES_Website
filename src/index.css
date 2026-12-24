@@ -745,6 +745,66 @@ html:not(.dark) .aces-hero-bg {
   color: #f5f2eb;
 }
 
+/* Pure logo shimmer sweep masked strictly to aces-logo-transparent.png silhouette */
+@keyframes acesLogoShimmerSweep {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  52%, 100% {
+    transform: translateX(240%) skewX(-22deg);
+  }
+}
+
+.aces-logo-shimmer-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask-image: url('/images/aces-logo-transparent.png');
+  mask-image: url('/images/aces-logo-transparent.png');
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  overflow: hidden;
+}
+
+.aces-logo-shimmer-layer::after {
+  content: "";
+  position: absolute;
+  inset: -10% 0;
+  width: 44%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.78) 50%,
+    transparent 100%
+  );
+  animation: acesLogoShimmerSweep 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes acesLogoGlowPulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 12px rgba(82, 190, 240, 0.42))
+      drop-shadow(0 0 28px rgba(56, 189, 248, 0.24));
+  }
+  50% {
+    filter: drop-shadow(0 0 20px rgba(105, 206, 250, 0.72))
+      drop-shadow(0 0 44px rgba(56, 189, 248, 0.4));
+  }
+}
+
+.aces-logo-glow-pulse {
+  animation: acesLogoGlowPulse 3.8s ease-in-out infinite;
+}
+
+html:not(.dark) .aces-logo-glow-pulse {
+  animation: none;
+  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.32))
+    drop-shadow(0 12px 24px rgba(15, 23, 42, 0.14));
+}
+
 /* Shimmering cursor-tracking highlight card for "What We Host" */
 .host-shimmer-card {
   position: relative;
