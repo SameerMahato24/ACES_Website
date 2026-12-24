@@ -290,7 +290,7 @@ export const GALLERY_ITEMS = [
   {
     id: 'gal-25-gathering',
     year: '2025–26',
-    fest: 'Student Gathering 2025–26',
+    fest: 'Induction Programme 2025–26',
     title: 'ACES Student Gathering',
     caption: 'A monochrome glimpse of students gathered and taking part in an ACES campus activity.',
     date: '2025–26 Session',
@@ -303,7 +303,7 @@ export const GALLERY_ITEMS = [
   {
     id: 'gal-25-decor',
     year: '2025–26',
-    fest: 'Campus Event Decor 2025–26',
+    fest: 'Freshers Party 2025–26',
     title: 'Setting the Event Scene',
     caption: 'A walkthrough of the event space dressed in colourful lights and decor ahead of an ACES celebration.',
     date: '2025–26 Session',

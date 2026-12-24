@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   X,
@@ -45,6 +45,8 @@ export default function RegistrationsAdminModal({ isOpen, events, onClose, onCha
   const [authenticated, setAuthenticated] = useState(false);
   const [adminToken, setAdminToken] = useState('');
   const [authError, setAuthError] = useState('');
+  const loadingRef = useRef(false);
+  const pendingDeletesRef = useRef(new Set());
 
   const [verifyCode, setVerifyCode] = useState('');
   const [verifyLoading, setVerifyLoading] = useState(false);
@@ -97,6 +99,8 @@ export default function RegistrationsAdminModal({ isOpen, events, onClose, onCha
   };
 
   const loadRegistrations = async () => {
+    if (loadingRef.current) return;
+    loadingRef.current = true;
     setLoading(true);
     try {
       const params = new URLSearchParams();
@@ -110,10 +114,13 @@ export default function RegistrationsAdminModal({ isOpen, events, onClose, onCha
         setAuthError('Your admin session has expired. Sign in again to view registrations.');
         return;
       }
-      setRegistrations(data.registrations || []);
+      setRegistrations(
+        (data.registrations || []).filter((row) => !pendingDeletesRef.current.has(row.id))
+      );
     } catch (err) {
       console.error('Failed to fetch registrations:', err);
     } finally {
+      loadingRef.current = false;
       setLoading(false);
     }
   };
@@ -129,6 +136,14 @@ export default function RegistrationsAdminModal({ isOpen, events, onClose, onCha
   useEffect(() => {
     if (isOpen && authenticated) loadRegistrations();
   }, [filterEvent]);
+
+  useEffect(() => {
+    if (!isOpen || !authenticated) return undefined;
+    const refreshId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') loadRegistrations();
+    }, 4000);
+    return () => window.clearInterval(refreshId);
+  }, [isOpen, authenticated, filterEvent, search]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -185,14 +200,28 @@ export default function RegistrationsAdminModal({ isOpen, events, onClose, onCha
   };
 
   const handleDelete = async (id) => {
+    const deletedRow = registrations.find((row) => row.id === id);
+    if (!deletedRow) return;
+    pendingDeletesRef.current.add(id);
+    setRegistrations((prev) => prev.filter((row) => row.id !== id));
+
     try {
       const res = await fetch(`/api/registrations/${id}`, { method: 'DELETE' });
       if (res.ok) {
-        setRegistrations((prev) => prev.filter((r) => r.id !== id));
+        pendingDeletesRef.current.delete(id);
         onChanged?.();
+      } else {
+        pendingDeletesRef.current.delete(id);
+        setRegistrations((prev) =>
+          [...prev, deletedRow].sort((a, b) => Number(b.id) - Number(a.id))
+        );
       }
     } catch (err) {
       console.error('Failed to delete registration:', err);
+      pendingDeletesRef.current.delete(id);
+      setRegistrations((prev) =>
+        [...prev, deletedRow].sort((a, b) => Number(b.id) - Number(a.id))
+      );
     }
   };
 
