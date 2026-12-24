@@ -1,10 +1,10 @@
 import { motion } from 'framer-motion';
 
 const STATS = [
-  { num: '10', label: 'Council Leads', desc: '5 Executive Council & 5 Core Team members guiding ACES' },
-  { num: '09', label: 'Club Wings', desc: 'Dedicated technical, creative, media, cultural & sports teams' },
-  { num: '18', label: 'Team Heads', desc: 'Two student heads co-leading every ACES club wing' },
-  { num: '09', label: 'AARAMBH Arenas', desc: 'Painting, gaming, dance, code, hardware, film & placements' },
+  { num: '8', label: 'Council Leads', desc: '5 Executive Council & 5 Core Team members guiding ACES' },
+  { num: '06', label: 'Club Wings', desc: 'Dedicated technical, creative, media, cultural & sports teams' },
+  { num: '15', label: 'Team Heads', desc: 'Two student heads co-leading every ACES club wing' },
+  { num: '07', label: 'AARAMBH Arenas', desc: 'Painting, gaming, dance, code, hardware, film & placements' },
 ];
 
 export default function StatsSection() {
