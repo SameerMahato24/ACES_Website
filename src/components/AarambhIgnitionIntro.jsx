@@ -394,7 +394,7 @@ export default function AarambhIgnitionIntro({ isOpen, onEnter }) {
               transition={{ duration: 0.95, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
               className="aarambh-refined-text mt-3 max-w-full whitespace-nowrap font-[family-name:var(--font-display)] leading-none font-extrabold drop-shadow-[0_0_32px_rgba(217,130,43,0.3)]"
               style={{
-                fontSize: 'clamp(2rem, 13vw, 9rem)',
+                fontSize: 'clamp(2rem, 8vw, 6.75rem)',
                 letterSpacing: 'clamp(0.02em, 0.8vw, 0.08em)',
               }}
             >
