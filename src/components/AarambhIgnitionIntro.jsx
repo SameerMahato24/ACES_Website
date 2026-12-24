@@ -1,11 +1,130 @@
 import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Flame, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 /**
- * Full-screen cinematic Fire & Ash Ignition intro for AARAMBH.
- * Renders real-time rising flame plumes, swirling molten embers, radial ignition shockwave,
- * and drifting charred ash flakes on an HTML5 canvas behind the igniting AARAMBH title.
+ * Refined, minimalistic SVG Fire Ignition Flame graphic displayed cleanly above "ACES PRESENTS".
+ */
+function FlameEmblem() {
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <motion.div
+      initial={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.72, y: 12 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+      className="relative mb-5 flex items-center justify-center"
+    >
+      {/* Subtle warm radial ember aura */}
+      <motion.div
+        aria-hidden="true"
+        animate={
+          reduceMotion
+            ? undefined
+            : { opacity: [0.35, 0.65, 0.4], scale: [0.92, 1.08, 0.96] }
+        }
+        transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
+        className="pointer-events-none absolute h-28 w-28 rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.45)_0%,rgba(234,88,12,0.18)_48%,transparent_76%)] blur-xl"
+      />
+
+      <svg
+        viewBox="0 0 96 124"
+        className="relative z-10 h-20 w-16 overflow-visible sm:h-24 sm:w-20"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="flameOuter" x1="50%" y1="100%" x2="50%" y2="0%">
+            <stop offset="0%" stopColor="#b45309" />
+            <stop offset="45%" stopColor="#ea580c" />
+            <stop offset="82%" stopColor="#f59e0b" />
+            <stop offset="100%" stopColor="#fde68a" />
+          </linearGradient>
+          <linearGradient id="flameMid" x1="50%" y1="100%" x2="50%" y2="0%">
+            <stop offset="0%" stopColor="#d97706" />
+            <stop offset="55%" stopColor="#fbbf24" />
+            <stop offset="100%" stopColor="#fef3c7" />
+          </linearGradient>
+          <linearGradient id="flameCore" x1="50%" y1="100%" x2="50%" y2="0%">
+            <stop offset="0%" stopColor="#fde68a" />
+            <stop offset="100%" stopColor="#ffffff" />
+          </linearGradient>
+          <filter id="flameGlow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="3" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        {/* Delicate rising spark ring accents */}
+        <circle cx="48" cy="78" r="36" fill="none" stroke="rgba(245,198,105,0.22)" strokeWidth="0.9" strokeDasharray="3 6" />
+
+        <g filter="url(#flameGlow)">
+          {/* Outer stylized ignition flame */}
+          <motion.path
+            d="M 48 6 C 52 24, 68 32, 74 52 C 80 72, 71 98, 48 112 C 25 98, 16 72, 22 52 C 28 32, 44 24, 48 6 Z"
+            fill="url(#flameOuter)"
+            animate={
+              reduceMotion
+                ? undefined
+                : {
+                    scaleY: [1, 1.045, 0.98, 1.03, 1],
+                    scaleX: [1, 0.975, 1.015, 0.985, 1],
+                  }
+            }
+            transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+            style={{ transformOrigin: '48px 108px' }}
+          />
+
+          {/* Mid golden flame tongue */}
+          <motion.path
+            d="M 48 28 C 52 44, 62 50, 64 66 C 67 82, 59 98, 48 106 C 37 98, 29 82, 32 66 C 34 50, 44 44, 48 28 Z"
+            fill="url(#flameMid)"
+            animate={
+              reduceMotion
+                ? undefined
+                : {
+                    scaleY: [1, 1.07, 0.95, 1.04, 1],
+                    skewX: [0, 1.5, -1.5, 0.8, 0],
+                  }
+            }
+            transition={{ duration: 1.75, repeat: Infinity, ease: 'easeInOut' }}
+            style={{ transformOrigin: '48px 104px' }}
+          />
+
+          {/* Bright white-gold core */}
+          <motion.path
+            d="M 48 56 C 51 66, 56 72, 56 83 C 56 93, 52 99, 48 102 C 44 99, 40 93, 40 83 C 40 72, 45 66, 48 56 Z"
+            fill="url(#flameCore)"
+            animate={
+              reduceMotion
+                ? undefined
+                : { opacity: [0.85, 1, 0.78, 0.96, 0.85] }
+            }
+            transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+          />
+        </g>
+
+        {/* Minimalist ignition base line */}
+        <line
+          x1="28"
+          y1="117"
+          x2="68"
+          y2="117"
+          stroke="rgba(240,207,133,0.48)"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+        />
+      </svg>
+    </motion.div>
+  );
+}
+
+/**
+ * Restrained, cinematic Fire & Ash particle canvas for the AARAMBH ignition opening.
+ * Intentionally minimalistic: deep obsidian ground, gentle warm horizon glow,
+ * delicate drifting embers & subtle charred ash flakes.
  */
 function FireAshCanvas({ active }) {
   const canvasRef = useRef(null);
@@ -28,154 +147,121 @@ function FireAshCanvas({ active }) {
     };
     window.addEventListener('resize', handleResize);
 
-    // Rising glowing ember sparks
-    const emberCount = Math.min(130, Math.max(65, Math.floor(width / 11)));
+    // Tasteful ember count for clean cinematic depth
+    const emberCount = Math.min(72, Math.max(38, Math.floor(width / 20)));
     const embers = Array.from({ length: emberCount }, () => ({
       x: Math.random() * width,
-      y: height * (0.45 + Math.random() * 0.72),
-      vy: 1.4 + Math.random() * 3.8,
-      vx: (Math.random() - 0.5) * 1.1,
-      size: 1.2 + Math.random() * 3.4,
+      y: height * (0.35 + Math.random() * 0.75),
+      vy: 0.9 + Math.random() * 2.4,
+      vx: (Math.random() - 0.5) * 0.7,
+      size: 1 + Math.random() * 2.2,
       life: Math.random(),
-      decay: 0.004 + Math.random() * 0.008,
+      decay: 0.003 + Math.random() * 0.0055,
       phase: Math.random() * Math.PI * 2,
-      hue: 16 + Math.random() * 36, // deep orange -> bright gold
+      hue: 24 + Math.random() * 24,
     }));
 
-    // Floating charred grey-white ash flakes
-    const ashCount = Math.min(72, Math.max(36, Math.floor(width / 20)));
+    // Subtle floating charred ash flecks
+    const ashCount = Math.min(54, Math.max(26, Math.floor(width / 28)));
     const ashes = Array.from({ length: ashCount }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      vy: 0.5 + Math.random() * 1.5,
-      vx: 0.4 + Math.random() * 1.2,
-      w: 2.5 + Math.random() * 6,
-      h: 1 + Math.random() * 3,
+      vy: 0.4 + Math.random() * 1.1,
+      vx: 0.25 + Math.random() * 0.8,
+      w: 2 + Math.random() * 4.5,
+      h: 1 + Math.random() * 2.2,
       angle: Math.random() * Math.PI * 2,
-      spin: (Math.random() - 0.5) * 0.06,
-      alpha: 0.18 + Math.random() * 0.42,
-      phase: Math.random() * Math.PI * 2,
-    }));
-
-    // Volumetric soft fire glow tongues along the bottom ignition line
-    const flames = Array.from({ length: 18 }, (_, i) => ({
-      xRatio: (i + 0.5) / 18 + (Math.random() - 0.5) * 0.04,
-      baseR: 90 + Math.random() * 130,
-      speed: 1.8 + Math.random() * 2.4,
+      spin: (Math.random() - 0.5) * 0.04,
+      alpha: 0.14 + Math.random() * 0.3,
       phase: Math.random() * Math.PI * 2,
     }));
 
     const draw = (now) => {
       const elapsed = (now - startTime) / 1000;
+      const ignition = Math.min(1, elapsed / 1.1);
       ctx.clearRect(0, 0, width, height);
 
-      // Base deep charcoal-ember background
+      // Clean matte obsidian background with restrained warm bottom glow
       const bg = ctx.createRadialGradient(
         width * 0.5,
-        height * 0.72,
-        10,
+        height * 0.88,
+        12,
         width * 0.5,
-        height * 0.65,
-        Math.max(width, height) * 0.78
+        height * 0.72,
+        Math.max(width, height) * 0.72
       );
-      const ignitionBoost = Math.min(1, elapsed / 0.9);
-      bg.addColorStop(0, `rgba(124, 38, 8, ${0.34 + ignitionBoost * 0.25})`);
-      bg.addColorStop(0.32, `rgba(52, 16, 6, ${0.42 + ignitionBoost * 0.16})`);
-      bg.addColorStop(0.7, 'rgba(13, 8, 7, 0.94)');
-      bg.addColorStop(1, 'rgba(6, 4, 4, 1)');
+      bg.addColorStop(0, `rgba(146, 64, 14, ${0.22 + ignition * 0.14})`);
+      bg.addColorStop(0.32, `rgba(54, 24, 9, ${0.26 + ignition * 0.08})`);
+      bg.addColorStop(0.7, 'rgba(11, 9, 8, 0.96)');
+      bg.addColorStop(1, 'rgba(7, 6, 5, 1)');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, width, height);
 
-      // Additive fire & ignition energy layer
+      // Subtle expanding ignition ring once on entry
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-
-      // Initial radial shockwave ignition burst (0.15s -> 1.8s)
-      if (elapsed > 0.1 && elapsed < 2.2) {
-        const t = (elapsed - 0.1) / 2.1;
-        const radius = t * Math.max(width, height) * 0.72;
-        const alpha = (1 - t) * (1 - t) * 0.58;
-        const wave = ctx.createRadialGradient(
+      if (elapsed > 0.08 && elapsed < 2.1) {
+        const t = (elapsed - 0.08) / 2.02;
+        const radius = t * Math.max(width, height) * 0.55;
+        const alpha = (1 - t) * (1 - t) * 0.34;
+        const ring = ctx.createRadialGradient(
           width * 0.5,
-          height * 0.52,
-          Math.max(0, radius - 90),
+          height * 0.46,
+          Math.max(0, radius - 65),
           width * 0.5,
-          height * 0.52,
-          radius + 30
+          height * 0.46,
+          radius + 25
         );
-        wave.addColorStop(0, 'rgba(255, 100, 10, 0)');
-        wave.addColorStop(0.65, `rgba(255, 145, 32, ${alpha})`);
-        wave.addColorStop(0.85, `rgba(255, 224, 130, ${alpha * 0.85})`);
-        wave.addColorStop(1, 'rgba(239, 68, 68, 0)');
-        ctx.fillStyle = wave;
+        ring.addColorStop(0, 'rgba(245, 158, 11, 0)');
+        ring.addColorStop(0.7, `rgba(217, 119, 6, ${alpha})`);
+        ring.addColorStop(0.88, `rgba(253, 224, 71, ${alpha * 0.55})`);
+        ring.addColorStop(1, 'rgba(180, 83, 9, 0)');
+        ctx.fillStyle = ring;
         ctx.fillRect(0, 0, width, height);
       }
 
-      // Soft bottom flame plumes rising continuously
-      flames.forEach((f) => {
-        const fx = f.xRatio * width + Math.sin(elapsed * f.speed + f.phase) * 28;
-        const fy =
-          height * 1.02 -
-          Math.abs(Math.sin(elapsed * (f.speed * 0.7) + f.phase)) * height * 0.18 * ignitionBoost;
-        const r = f.baseR * (0.85 + 0.25 * Math.sin(elapsed * f.speed * 1.4 + f.phase));
-        const g = ctx.createRadialGradient(fx, fy, 4, fx, fy, r);
-        g.addColorStop(0, `rgba(255, 215, 100, ${0.22 * ignitionBoost})`);
-        g.addColorStop(0.38, `rgba(255, 102, 16, ${0.2 * ignitionBoost})`);
-        g.addColorStop(0.72, `rgba(185, 28, 28, ${0.1 * ignitionBoost})`);
-        g.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(fx, fy, r, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      // Rising molten embers
+      // Soft rising embers
       embers.forEach((e) => {
-        e.y -= e.vy * (0.85 + ignitionBoost * 0.55);
-        e.x += e.vx + Math.sin(elapsed * 2.2 + e.phase) * 0.9;
+        e.y -= e.vy * (0.8 + ignition * 0.35);
+        e.x += e.vx + Math.sin(elapsed * 1.8 + e.phase) * 0.6;
         e.life -= e.decay;
 
-        if (e.life <= 0 || e.y < -20 || e.x < -30 || e.x > width + 30) {
-          e.x = width * (0.1 + Math.random() * 0.8);
-          e.y = height + Math.random() * 40;
-          e.vy = 1.6 + Math.random() * 4.2;
-          e.life = 0.7 + Math.random() * 0.4;
-          e.size = 1.2 + Math.random() * 3.6;
+        if (e.life <= 0 || e.y < -16 || e.x < -20 || e.x > width + 20) {
+          e.x = width * (0.12 + Math.random() * 0.76);
+          e.y = height + Math.random() * 32;
+          e.vy = 1.1 + Math.random() * 2.5;
+          e.life = 0.72 + Math.random() * 0.3;
+          e.size = 1 + Math.random() * 2.2;
         }
 
-        const alpha = Math.max(0, Math.min(1, e.life)) * 0.95;
-        const grad = ctx.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.size * 3.2);
+        const alpha = Math.max(0, Math.min(1, e.life)) * 0.85;
+        const grad = ctx.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.size * 3.1);
         grad.addColorStop(0, `hsla(${e.hue + 18}, 100%, 88%, ${alpha})`);
-        grad.addColorStop(0.35, `hsla(${e.hue}, 100%, 58%, ${alpha * 0.85})`);
-        grad.addColorStop(1, `hsla(${e.hue - 10}, 95%, 42%, 0)`);
+        grad.addColorStop(0.4, `hsla(${e.hue}, 96%, 58%, ${alpha * 0.7})`);
+        grad.addColorStop(1, `hsla(${e.hue - 8}, 90%, 40%, 0)`);
 
         ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.arc(e.x, e.y, e.size * 3.2, 0, Math.PI * 2);
+        ctx.arc(e.x, e.y, e.size * 3.1, 0, Math.PI * 2);
         ctx.fill();
       });
-
       ctx.restore();
 
-      // Floating charred ash flakes (normal blending so they read like dark/grey ash against fire)
+      // Delicate drifting charred ash flakes
       ashes.forEach((a) => {
         a.y -= a.vy;
-        a.x += a.vx + Math.sin(elapsed * 1.4 + a.phase) * 0.65;
+        a.x += a.vx + Math.sin(elapsed * 1.1 + a.phase) * 0.45;
         a.angle += a.spin;
 
-        if (a.y < -20 || a.x > width + 20) {
-          a.x = Math.random() * width * 0.9;
-          a.y = height + 15 + Math.random() * 50;
+        if (a.y < -16 || a.x > width + 16) {
+          a.x = Math.random() * width * 0.88;
+          a.y = height + 12 + Math.random() * 40;
         }
 
         ctx.save();
         ctx.translate(a.x, a.y);
         ctx.rotate(a.angle);
-        // Subtle glowing ember edge on a few ash flecks
-        ctx.fillStyle =
-          a.phase > 4.6
-            ? `rgba(255, 178, 120, ${a.alpha})`
-            : `rgba(210, 200, 194, ${a.alpha * 0.8})`;
+        ctx.fillStyle = `rgba(214, 206, 198, ${a.alpha})`;
         ctx.fillRect(-a.w / 2, -a.h / 2, a.w, a.h);
         ctx.restore();
       });
@@ -200,9 +286,9 @@ function FireAshCanvas({ active }) {
 }
 
 /**
- * Ambient subtle rising ember & ash drift for inside the AARAMBH stage header.
+ * Minimal ambient rising ember & ash drift for the AARAMBH stage header.
  */
-export function AarambhEmberDrift({ count = 18 }) {
+export function AarambhEmberDrift({ count = 12 }) {
   const reduceMotion = useReducedMotion();
   if (reduceMotion) return null;
 
@@ -215,23 +301,22 @@ export function AarambhEmberDrift({ count = 18 }) {
             key={i}
             className={
               isAsh
-                ? 'absolute h-1.5 w-2.5 rounded-[2px] bg-stone-300/35'
-                : 'absolute h-1.5 w-1.5 rounded-full bg-amber-300 shadow-[0_0_12px_rgba(249,115,22,0.95)]'
+                ? 'absolute h-1 w-2 rounded-[1px] bg-stone-300/25'
+                : 'absolute h-1 w-1 rounded-full bg-amber-300/80 shadow-[0_0_8px_rgba(245,158,11,0.8)]'
             }
             style={{
-              left: `${(i * 19 + 5) % 94 + 3}%`,
-              bottom: '-8px',
+              left: `${(i * 23 + 7) % 90 + 5}%`,
+              bottom: '-6px',
             }}
             animate={{
-              y: [0, -260 - (i % 5) * 45],
-              x: [0, (i % 2 === 0 ? 1 : -1) * (18 + (i % 4) * 14)],
-              opacity: [0, isAsh ? 0.55 : 0.92, 0],
-              rotate: isAsh ? [0, 120 + i * 25] : 0,
-              scale: isAsh ? [0.8, 1.1, 0.7] : [0.6, 1.25, 0.4],
+              y: [0, -240 - (i % 4) * 35],
+              x: [0, (i % 2 === 0 ? 1 : -1) * (14 + (i % 3) * 10)],
+              opacity: [0, isAsh ? 0.42 : 0.72, 0],
+              rotate: isAsh ? [0, 95 + i * 20] : 0,
             }}
             transition={{
-              duration: 3.4 + (i % 5) * 0.75,
-              delay: i * 0.22,
+              duration: 4 + (i % 4) * 0.85,
+              delay: i * 0.3,
               repeat: Infinity,
               ease: 'easeOut',
             }}
@@ -260,99 +345,87 @@ export default function AarambhIgnitionIntro({ isOpen, onEnter }) {
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label="ACES AARAMBH fire ignition introduction"
+          aria-label="ACES PRESENTS AARAMBH"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0, scale: 1.05, filter: 'blur(8px)', transition: { duration: 0.55 } }}
-          className="fixed inset-0 z-[80] flex h-[100dvh] w-full items-center justify-center overflow-hidden bg-[#080504] px-4 text-center"
+          exit={{ opacity: 0, transition: { duration: 0.48, ease: [0.22, 1, 0.36, 1] } }}
+          className="fixed inset-0 z-[80] flex h-[100dvh] w-full items-center justify-center overflow-hidden bg-[#080706] px-4 text-center"
         >
-          {/* Real-time Fire, Spark, Shockwave & Ash Canvas */}
           {!reduceMotion && <FireAshCanvas active={isOpen} />}
 
-          {/* Warm ignition vignette */}
+          {/* Restrained dark vignette */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,transparent_28%,rgba(5,3,3,0.78)_100%)]"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,transparent_26%,rgba(5,4,3,0.72)_100%)]"
           />
 
-          {/* Skip Button */}
+          {/* Subtle Skip action */}
           <button
             type="button"
             onClick={onEnter}
-            className="absolute top-6 right-6 z-20 cursor-pointer rounded-full border border-orange-300/25 bg-black/45 px-4 py-1.5 font-mono text-[11px] font-semibold tracking-wider text-orange-100/80 uppercase backdrop-blur-md transition hover:border-amber-300/60 hover:text-white"
+            className="absolute top-6 right-6 z-20 cursor-pointer rounded-full border border-white/15 bg-black/40 px-4 py-1.5 font-mono text-[10px] font-semibold tracking-[0.18em] text-stone-300 uppercase backdrop-blur-md transition hover:border-amber-300/50 hover:text-white"
           >
-            Skip Intro
+            Skip
           </button>
 
-          {/* Center Ignition Flash & Title */}
+          {/* Clean minimal center lockup: Flame Emblem -> ACES PRESENTS -> AARAMBH */}
           <motion.div
-            initial={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.86, y: 26 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: reduceMotion ? 0.01 : 0.95, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 flex w-full max-w-4xl flex-col items-center px-3"
+            initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reduceMotion ? 0.01 : 0.85, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-10 flex w-full max-w-3xl flex-col items-center px-3"
           >
-            {/* Glowing Ignition Core behind AARAMBH */}
-            <motion.div
-              aria-hidden="true"
-              animate={
-                reduceMotion
-                  ? undefined
-                  : { opacity: [0.45, 0.82, 0.55], scale: [0.95, 1.12, 1] }
-              }
-              transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-              className="pointer-events-none absolute top-1/2 left-1/2 h-48 w-[82%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse,rgba(249,115,22,0.45)_0%,rgba(234,88,12,0.22)_42%,transparent_74%)] blur-2xl"
-            />
+            {/* Fire Ignition Flame graphic right on top of ACES PRESENTS */}
+            <FlameEmblem />
 
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
+            <motion.p
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.25, duration: 0.55 }}
-              className="inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-orange-950/55 px-4 py-1.5 font-mono text-[10px] font-bold tracking-[0.28em] text-amber-200 uppercase backdrop-blur-md sm:text-xs"
+              className="font-mono text-[11px] font-semibold tracking-[0.38em] text-amber-200/85 uppercase sm:text-xs"
             >
-              <Flame className="h-3.5 w-3.5 animate-pulse text-orange-400" />
-              ACES Presents · The Ignition
-            </motion.div>
+              ACES PRESENTS
+            </motion.p>
 
             <motion.h2
-              initial={reduceMotion ? false : { opacity: 0, letterSpacing: '0.28em', scale: 0.9 }}
-              animate={{ opacity: 1, letterSpacing: '0.07em', scale: 1 }}
-              transition={{ duration: 1.05, delay: 0.32, ease: [0.16, 1, 0.3, 1] }}
-              className="aarambh-fire-text relative mt-4 max-w-full whitespace-nowrap font-[family-name:var(--font-display)] leading-none font-extrabold drop-shadow-[0_0_38px_rgba(249,115,22,0.55)]"
-              style={{ fontSize: 'clamp(2.6rem, 11vw, 7rem)' }}
+              initial={reduceMotion ? false : { opacity: 0, letterSpacing: '0.22em', scale: 0.94 }}
+              animate={{ opacity: 1, letterSpacing: '0.08em', scale: 1 }}
+              transition={{ duration: 0.95, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              className="aarambh-refined-text mt-3 max-w-full whitespace-nowrap font-[family-name:var(--font-display)] leading-none font-extrabold drop-shadow-[0_0_32px_rgba(217,130,43,0.3)]"
+              style={{ fontSize: 'clamp(2.5rem, 10.5vw, 6.5rem)' }}
             >
               AARAMBH
             </motion.h2>
 
-            {/* Expanding molten line */}
+            {/* Hairline warm accent divider */}
             <motion.div
               initial={{ scaleX: 0, opacity: 0 }}
               animate={{ scaleX: 1, opacity: 1 }}
-              transition={{ delay: 0.65, duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-4 h-[2px] w-full max-w-md origin-center bg-gradient-to-r from-transparent via-amber-400 to-transparent shadow-[0_0_16px_rgba(251,146,60,0.9)]"
+              transition={{ delay: 0.65, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-5 h-px w-44 origin-center bg-gradient-to-r from-transparent via-amber-300/65 to-transparent"
             />
 
             <motion.p
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.82, duration: 0.6 }}
-              className="mt-4 font-[family-name:var(--font-serif-accent)] text-xl italic tracking-wide text-amber-100/92 sm:text-3xl"
+              transition={{ delay: 0.78, duration: 0.55 }}
+              className="mt-4 font-[family-name:var(--font-serif-accent)] text-xl italic tracking-wide text-stone-200/88 sm:text-2xl"
             >
-              Nine arenas · Ignited from spark to glory
+              Nine arenas · Where ideas ignite
             </motion.p>
 
             <motion.button
               type="button"
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.05, duration: 0.55 }}
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.97 }}
+              transition={{ delay: 1.0, duration: 0.5 }}
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.98 }}
               onClick={onEnter}
-              className="group mt-9 inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-amber-300/60 bg-gradient-to-r from-orange-600 via-amber-500 to-yellow-500 px-8 py-3.5 text-xs font-extrabold tracking-[0.16em] text-[#1a0b02] uppercase shadow-[0_0_32px_rgba(249,115,22,0.55)] transition hover:shadow-[0_0_46px_rgba(251,191,36,0.75)]"
+              className="group mt-9 inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-amber-300/45 bg-amber-300/12 px-7 py-3 text-xs font-semibold tracking-[0.18em] text-amber-100 uppercase backdrop-blur-md transition hover:border-amber-200/80 hover:bg-amber-300 hover:text-[#120d06]"
             >
-              <Flame className="h-4 w-4" />
-              <span>Enter the Ignition</span>
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              <span>Enter AARAMBH</span>
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
             </motion.button>
           </motion.div>
         </motion.div>

@@ -97,9 +97,12 @@ export default function App() {
     [events, activeEventPageId]
   );
 
-  // Freshers' Party keeps its full dark disco stage, beams, lights & dancing disco ball!
+  // Freshers' Party & AARAMBH both lock into their dedicated dark themes (no light mode switch).
   const isFreshersLocked =
     activeEventPage?.id === 'aces-freshers-party' && !registrationSuccess && !epassView;
+  const isAarambhLocked =
+    activeEventPage?.id === 'aces-aarambh' && !registrationSuccess && !epassView;
+  const isDarkLocked = isFreshersLocked || isAarambhLocked;
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -126,7 +129,7 @@ export default function App() {
       window.removeEventListener('resize', onScrollOrResize);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [isFreshersLocked, activeEventPageId, registrationSuccess, epassView]);
+  }, [isFreshersLocked, isAarambhLocked, activeEventPageId, registrationSuccess, epassView]);
 
   const clearEPassQuery = () => {
     if (typeof window !== 'undefined' && window.location.search.includes('epass=')) {
@@ -200,7 +203,11 @@ export default function App() {
   return (
     <div
       className={`aces-site relative min-h-screen overflow-x-clip ${
-        isFreshersLocked ? 'bg-[#020614] text-slate-100' : 'theme-surface'
+        isFreshersLocked
+          ? 'bg-[#020614] text-slate-100'
+          : isAarambhLocked
+            ? 'aarambh-dark-lock'
+            : 'theme-surface'
       }`}
     >
       {/* Top golden hairline scroll progress bar */}
@@ -211,7 +218,7 @@ export default function App() {
         />
       )}
 
-      <CircuitCanvas darkMode={isFreshersLocked || theme === 'dark'} />
+      <CircuitCanvas darkMode={isDarkLocked || theme === 'dark'} />
       <IntroOverlay show={showIntro} onFinish={() => setShowIntro(false)} />
 
       <Navbar
@@ -220,6 +227,7 @@ export default function App() {
         onNavigateSection={handleNavigateSection}
         isOverDarkHero={isOverDarkHero}
         isFreshersLocked={isFreshersLocked}
+        isAarambhLocked={isAarambhLocked}
         theme={theme}
         onToggleTheme={toggleTheme}
       />

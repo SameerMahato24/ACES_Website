@@ -705,3 +705,109 @@ html:not(.dark) .aces-hero-bg {
   background-clip: text;
   color: transparent;
 }
+
+/* Refined minimalistic AARAMBH gold-ember title */
+.aarambh-refined-text {
+  background: linear-gradient(112deg, #fdf6e3 0%, #f0cf85 32%, #d9822b 62%, #f5d89a 100%);
+  background-size: 200% 200%;
+  animation: aarambhFireShimmer 6s ease-in-out infinite;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Lock AARAMBH page to refined minimalistic dark obsidian theme regardless of global theme */
+.aarambh-dark-lock {
+  color-scheme: dark;
+  --aces-bg: #090807;
+  --aces-bg-alt: #0f0d0b;
+  --aces-surface: #12100e;
+  --aces-surface-soft: #181512;
+  --aces-surface-tint: rgba(217, 155, 67, 0.1);
+  --aces-border: rgba(235, 200, 140, 0.14);
+  --aces-border-subtle: rgba(255, 255, 255, 0.08);
+  --aces-ink: #f5f2eb;
+  --aces-ink-soft: #e6dfd3;
+  --aces-muted: #a69d90;
+  --aces-subtle: #787066;
+  --aces-grid-line: rgba(255, 255, 255, 0.032);
+  --aces-card-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+  --aces-card-hover-shadow: 0 22px 52px rgba(217, 130, 43, 0.12);
+  --aces-pill-bg: rgba(255, 255, 255, 0.04);
+  --aces-pill-ink: #eed7a8;
+  --aces-btn-light-bg: #171411;
+  --aces-btn-light-ink: #f5f2eb;
+  --aces-btn-light-hover: #211c18;
+  --aces-field-bg: #0d0b09;
+  --aces-field-focus-bg: #15120f;
+  --aces-gold-grad: linear-gradient(115deg, #f8e5b9 0%, #dca958 50%, #c07a2c 100%);
+  background-color: #090807;
+  color: #f5f2eb;
+}
+
+/* Shimmering cursor-tracking highlight card for "What We Host" */
+.host-shimmer-card {
+  position: relative;
+  overflow: hidden;
+  --mx: 50%;
+  --my: 50%;
+  background: var(--aces-surface);
+  border: 1px solid var(--aces-border-subtle);
+  box-shadow: var(--aces-card-shadow);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.32s ease, box-shadow 0.32s ease;
+}
+
+.host-shimmer-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    360px circle at var(--mx) var(--my),
+    rgba(244, 200, 74, 0.2),
+    rgba(56, 189, 248, 0.07) 42%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.32s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.host-shimmer-card::after {
+  content: "";
+  position: absolute;
+  top: -60%;
+  left: -40%;
+  width: 38%;
+  height: 220%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 245, 210, 0.16) 50%,
+    transparent 100%
+  );
+  transform: rotate(22deg) translateX(-120%);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.host-shimmer-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(244, 200, 74, 0.55);
+  box-shadow: 0 18px 44px rgba(2, 6, 23, 0.28), 0 0 26px rgba(244, 200, 74, 0.12);
+}
+
+html:not(.dark) .host-shimmer-card:hover {
+  border-color: rgba(202, 138, 4, 0.5);
+  box-shadow: 0 16px 38px rgba(15, 23, 42, 0.1), 0 0 22px rgba(245, 198, 66, 0.18);
+}
+
+.host-shimmer-card:hover::before {
+  opacity: 1;
+}
+
+.host-shimmer-card:hover::after {
+  transform: rotate(22deg) translateX(430%);
+}

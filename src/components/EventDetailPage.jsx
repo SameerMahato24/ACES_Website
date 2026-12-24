@@ -214,29 +214,29 @@ function EventAtmosphere({ isAarambh }) {
   if (isAarambh) {
     return (
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[1] overflow-hidden">
-        <div className="arch-grid-bg absolute inset-0 opacity-85" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_18%,rgba(249,115,22,0.12),transparent_44%),radial-gradient(ellipse_at_15%_75%,rgba(244,200,74,0.09),transparent_42%)]" />
-        {sparks.slice(0, 14).map((spark) => (
+        <div className="arch-grid-dark absolute inset-0 opacity-65" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_72%_12%,rgba(217,130,43,0.08),transparent_46%),radial-gradient(ellipse_at_18%_88%,rgba(180,83,9,0.07),transparent_42%)]" />
+        {sparks.slice(0, 10).map((spark) => (
           <motion.span
             key={spark}
             className={`absolute rounded-full ${
               spark % 3 === 0
-                ? 'h-1.5 w-2 bg-stone-300/35'
-                : 'h-1.5 w-1.5 bg-orange-400/55 shadow-[0_0_12px_rgba(249,115,22,0.65)]'
+                ? 'h-1 w-1.5 bg-stone-300/25'
+                : 'h-1 w-1 bg-amber-300/55 shadow-[0_0_8px_rgba(245,158,11,0.5)]'
             }`}
             style={{ left: `${(spark * 29 + 6) % 94}%`, bottom: '-10px' }}
             animate={
               reduceMotion
                 ? undefined
                 : {
-                    y: [0, -(420 + (spark % 4) * 140)],
-                    x: [0, (spark % 2 === 0 ? 1 : -1) * 32, 0],
-                    opacity: [0, 0.72, 0],
+                    y: [0, -(380 + (spark % 4) * 120)],
+                    x: [0, (spark % 2 === 0 ? 1 : -1) * 24, 0],
+                    opacity: [0, 0.55, 0],
                   }
             }
             transition={{
-              duration: 5.5 + (spark % 5) * 0.9,
-              delay: spark * 0.35,
+              duration: 6 + (spark % 4) * 1.1,
+              delay: spark * 0.4,
               repeat: Infinity,
               ease: 'easeOut',
             }}
@@ -392,45 +392,49 @@ function DiscoStageHeader({ event }) {
 
 function AarambhStageHeader({ event }) {
   return (
-    <div className="aarambh-stage arch-grid-dark relative overflow-hidden rounded-[2rem] border border-orange-500/35 bg-[radial-gradient(ellipse_at_50%_120%,rgba(234,88,12,0.28)_0%,rgba(28,13,7,0.92)_46%,#0e0908_100%)] p-8 text-white shadow-[0_28px_70px_rgba(12,6,3,0.45)] sm:p-12">
+    <div className="aarambh-stage arch-grid-dark relative overflow-hidden rounded-[1.75rem] border border-amber-200/18 bg-[linear-gradient(155deg,#14110e_0%,#0d0b09_60%,#0a0807_100%)] p-8 text-white shadow-[0_24px_60px_rgba(0,0,0,0.5)] sm:p-12">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-0 h-80 w-80 rounded-full bg-amber-500/18 blur-3xl"
+        className="pointer-events-none absolute -top-28 right-0 h-80 w-80 rounded-full bg-amber-500/10 blur-3xl"
       />
-      <AarambhEmberDrift count={20} />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-[-2%] bottom-[-8%] select-none font-[family-name:var(--font-display)] font-extrabold leading-none tracking-[-0.04em] text-orange-200/[0.045]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-[radial-gradient(ellipse_at_50%_100%,rgba(217,119,6,0.16),transparent_70%)]"
+      />
+      <AarambhEmberDrift count={12} />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-[-2%] bottom-[-8%] select-none font-[family-name:var(--font-display)] font-extrabold leading-none tracking-[-0.04em] text-amber-100/[0.03]"
         style={{ fontSize: 'clamp(4.5rem, 15vw, 13rem)' }}
       >
         AARAMBH
       </div>
 
       <div className="relative z-10">
-        <span className="inline-flex items-center gap-2 rounded-full border border-orange-400/35 bg-orange-950/55 px-3.5 py-1.5 font-mono text-[10px] font-bold tracking-[0.16em] text-amber-200 uppercase backdrop-blur-md">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-orange-400" />
-          ACES Annual Mega Festival · 9 Flagship Arenas
+        <span className="inline-flex items-center gap-2 rounded-full border border-amber-200/20 bg-white/[0.03] px-3.5 py-1.5 font-mono text-[10px] font-semibold tracking-[0.18em] text-amber-200/90 uppercase backdrop-blur-md">
+          <span className="h-1.5 w-1.5 rounded-full bg-amber-400/90" />
+          ACES Annual Conclave · 9 Arenas
         </span>
         <h1
-          className="aarambh-fire-text mt-5 max-w-full font-[family-name:var(--font-display)] leading-[0.98] font-extrabold tracking-[-0.035em] break-words"
+          className="aarambh-refined-text mt-5 max-w-full font-[family-name:var(--font-display)] leading-[0.98] font-extrabold tracking-[-0.035em] break-words"
           style={{ fontSize: 'clamp(2.5rem, 8.5vw, 4.8rem)' }}
         >
           {event.title}
         </h1>
-        <p className="mt-3 font-[family-name:var(--font-serif-accent)] text-2xl italic text-amber-200 sm:text-3xl">
+        <p className="mt-3 font-[family-name:var(--font-serif-accent)] text-2xl italic text-amber-100/85 sm:text-3xl">
           &ldquo;{event.tagline}&rdquo;
         </p>
-        <p className="mt-4 max-w-3xl text-sm leading-relaxed text-stone-300 sm:text-base">
+        <p className="mt-4 max-w-3xl text-sm leading-relaxed text-stone-400 sm:text-base">
           {event.description}
         </p>
 
-        <div className="mt-7 flex flex-wrap gap-3 text-xs font-semibold text-white/90">
-          <span className="inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-orange-500/18 px-4 py-2 text-amber-200">
-            <Sparkles className="h-3.5 w-3.5 text-orange-300" />
+        <div className="mt-7 flex flex-wrap gap-3 text-xs font-medium text-stone-200">
+          <span className="inline-flex items-center gap-2 rounded-full border border-amber-300/25 bg-amber-400/10 px-4 py-2 text-amber-200">
+            <Sparkles className="h-3.5 w-3.5 text-amber-300" />
             Coming Soon
           </span>
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/6 px-4 py-2">
-            <MapPin className="h-3.5 w-3.5 text-amber-400" />
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.03] px-4 py-2 text-stone-300">
+            <MapPin className="h-3.5 w-3.5 text-amber-300/85" />
             {event.venue}
           </span>
         </div>
@@ -448,11 +452,11 @@ function CompetitionStageHeader({ competition, onBack, onRegister }) {
       initial={{ opacity: 0, y: 20, scale: 0.99 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.55, ease: 'easeOut' }}
-      className="arch-grid-dark relative isolate overflow-hidden rounded-[2rem] border border-[#c3a160]/35 bg-[#141513] p-6 text-white shadow-[0_28px_75px_rgba(20,21,19,0.22)] sm:p-10 lg:p-14"
+      className="arch-grid-dark relative isolate overflow-hidden rounded-[1.75rem] border border-amber-200/20 bg-[linear-gradient(155deg,#14110e_0%,#0c0a08_65%,#090807_100%)] p-6 text-white shadow-[0_24px_64px_rgba(0,0,0,0.52)] sm:p-10 lg:p-14"
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_78%_38%,rgba(195,161,96,0.22),transparent_44%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_78%_38%,rgba(217,155,67,0.14),transparent_48%)]"
       />
       <div className="relative z-10 grid items-center gap-8 lg:grid-cols-[1.25fr_.75fr] lg:gap-12">
         <div>

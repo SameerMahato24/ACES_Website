@@ -2,85 +2,80 @@ import { useEffect, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 
 /**
- * Generates symmetric left & right laurel wreath stems and paired leaf paths
- * modeled faithfully after public/images/aces-logo-transparent.png.
+ * Generates ultra-clean symmetrical laurel wreath stems and graduated leaf pairs
+ * faithfully proportioned after public/images/aces-logo-transparent.png.
  */
-function buildLaurelPaths() {
-  const cx = 200;
-  const cy = 200;
-  const r = 136;
+function buildPolishedLaurel() {
+  const cx = 210;
+  const cy = 210;
+  const r = 148;
 
-  // Angle helper: 0 deg = top (12 o'clock), going clockwise
-  const pt = (radius, deg) => {
+  // Convert clock-degree (0 = top, clockwise) to SVG coords
+  const polar = (radius, deg) => {
     const rad = ((deg - 90) * Math.PI) / 180;
     return [cx + radius * Math.cos(rad), cy + radius * Math.sin(rad)];
   };
 
-  // Single pointed leaf path anchored at stem point (x, y) pointing along angleDeg
-  const leafPath = (x, y, length, width, angleDeg) => {
+  // Sculpted pointed almond leaf anchored at (x, y) pointing along angleDeg
+  const leaf = (x, y, length, width, angleDeg) => {
     const rad = (angleDeg * Math.PI) / 180;
     const tipX = x + Math.cos(rad) * length;
     const tipY = y + Math.sin(rad) * length;
-    const perpX = -Math.sin(rad);
-    const perpY = Math.cos(rad);
-    const c1x = x + Math.cos(rad) * length * 0.36 + perpX * width;
-    const c1y = y + Math.sin(rad) * length * 0.36 + perpY * width;
-    const c2x = x + Math.cos(rad) * length * 0.72 + perpX * width * 0.65;
-    const c2y = y + Math.sin(rad) * length * 0.72 + perpY * width * 0.65;
-    const c3x = x + Math.cos(rad) * length * 0.72 - perpX * width * 0.65;
-    const c3y = y + Math.sin(rad) * length * 0.72 - perpY * width * 0.65;
-    const c4x = x + Math.cos(rad) * length * 0.36 - perpX * width;
-    const c4y = y + Math.sin(rad) * length * 0.36 - perpY * width;
+    const px = -Math.sin(rad);
+    const py = Math.cos(rad);
     const f = (n) => n.toFixed(1);
+    const c1x = x + Math.cos(rad) * length * 0.3 + px * width;
+    const c1y = y + Math.sin(rad) * length * 0.3 + py * width;
+    const c2x = x + Math.cos(rad) * length * 0.72 + px * width * 0.56;
+    const c2y = y + Math.sin(rad) * length * 0.72 + py * width * 0.56;
+    const c3x = x + Math.cos(rad) * length * 0.72 - px * width * 0.56;
+    const c3y = y + Math.sin(rad) * length * 0.72 - py * width * 0.56;
+    const c4x = x + Math.cos(rad) * length * 0.3 - px * width;
+    const c4y = y + Math.sin(rad) * length * 0.3 - py * width;
     return `M ${f(x)} ${f(y)} C ${f(c1x)} ${f(c1y)}, ${f(c2x)} ${f(c2y)}, ${f(tipX)} ${f(tipY)} C ${f(c3x)} ${f(c3y)}, ${f(c4x)} ${f(c4y)}, ${f(x)} ${f(y)} Z`;
   };
 
   const stems = [];
   const leaves = [];
 
-  // Build right side (174 deg -> 14 deg) and mirrored left side (186 deg -> 346 deg)
   for (const side of ['right', 'left']) {
-    const dir = side === 'right' ? 1 : -1;
-    const stemPoints = [];
-    for (let i = 0; i <= 28; i += 1) {
-      const t = i / 28;
-      const deg = 176 - t * 160; // bottom -> top
-      const [x, y] = pt(r, side === 'right' ? deg : 360 - deg);
-      stemPoints.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`);
+    const sign = side === 'right' ? 1 : -1;
+    const pts = [];
+    for (let i = 0; i <= 36; i += 1) {
+      const t = i / 36;
+      const deg = 175 - t * 159; // bottom -> top
+      const [x, y] = polar(r, side === 'right' ? deg : 360 - deg);
+      pts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`);
     }
-    stems.push({ id: `stem-${side}`, d: stemPoints.join(' ') });
+    stems.push({ id: `stem-${side}`, d: pts.join(' ') });
 
-    // 10 pairs of crisp laurel leaves ascending along the stem
-    const count = 10;
-    for (let i = 0; i < count; i += 1) {
-      const t = i / (count - 1);
-      const deg = 164 - t * 138;
+    const pairs = 11;
+    for (let i = 0; i < pairs; i += 1) {
+      const t = i / (pairs - 1);
+      const deg = 165 - t * 141;
       const actualDeg = side === 'right' ? deg : 360 - deg;
-      const [sx, sy] = pt(r, actualDeg);
+      const [sx, sy] = polar(r, actualDeg);
 
-      // Tangent pointing upward toward the top of the wreath (in screen SVG coords)
-      const tangentScreenDeg = side === 'right' ? deg - 180 : 180 - (360 - deg);
-      // Leaf length slightly fuller in the middle, tapered at ends
-      const sizeScale = 0.78 + Math.sin(t * Math.PI) * 0.28;
-      const len = 32 * sizeScale;
-      const wid = 8.4 * sizeScale;
+      // Exact upward unit tangent angle in SVG screen space
+      const rad = ((actualDeg - 90) * Math.PI) / 180;
+      const tx = Math.sin(rad) * sign;
+      const ty = -Math.cos(rad) * sign;
+      const tangentDeg = (Math.atan2(ty, tx) * 180) / Math.PI;
 
-      // Outer leaf & inner leaf fanning neatly around stem
-      const outAngle = tangentScreenDeg + dir * 32;
-      const inAngle = tangentScreenDeg - dir * 28;
+      const taper = 0.76 + Math.sin(t * Math.PI) * 0.3;
+      const len = 34 * taper;
+      const wid = 8.8 * taper;
 
       leaves.push({
         id: `leaf-${side}-out-${i}`,
-        d: leafPath(sx, sy, len, wid, outAngle),
+        d: leaf(sx, sy, len, wid, tangentDeg + sign * 30),
         order: i,
-        side,
       });
-      if (i < count - 1) {
+      if (i < pairs - 1) {
         leaves.push({
           id: `leaf-${side}-in-${i}`,
-          d: leafPath(sx, sy, len * 0.92, wid * 0.9, inAngle),
-          order: i + 0.35,
-          side,
+          d: leaf(sx, sy, len * 0.9, wid * 0.88, tangentDeg - sign * 29),
+          order: i + 0.3,
         });
       }
     }
@@ -89,282 +84,214 @@ function buildLaurelPaths() {
   return { stems, leaves };
 }
 
-// Geometric ACES emblem letters matching the chamfered block typography in aces-logo-transparent.png
-const ACES_LETTER_PATHS = [
-  // A
-  'M 141 180 L 147 148 L 154 143 L 160 148 L 166 180 M 145 168 L 162 168',
-  // C
-  'M 193 150 L 188 144 L 178 144 L 173 150 L 173 174 L 178 180 L 188 180 L 193 174',
-  // E
-  'M 222 144 L 203 144 L 203 180 L 222 180 M 203 162 L 218 162',
-  // S
-  'M 251 150 L 246 144 L 236 144 L 231 150 L 231 157 L 236 162 L 246 162 L 251 167 L 251 174 L 246 180 L 236 180 L 231 174',
+// Precision geometric chamfered ACES block letters (faithful double-weight emblem geometry)
+const ACES_WORDMARK_STROKES = [
+  // A (outer silhouette + crossbar)
+  'M 141 187 L 149 149 Q 150 144 155 144 L 158 144 Q 163 144 164 149 L 172 187',
+  'M 146 173 L 167 173',
+  // C (clean chamfered octagonal arc)
+  'M 202 152 L 195 144 L 186 144 L 179 152 L 179 179 L 186 187 L 195 187 L 202 179',
+  // E (crisp balanced horizontal bars)
+  'M 235 144 L 213 144 L 213 187 L 235 187',
+  'M 213 165.5 L 230 165.5',
+  // S (symmetric chamfered S-curve)
+  'M 268 152 L 261 144 L 251 144 L 244 152 L 244 158 L 251 165.5 L 261 165.5 L 268 173 L 268 179 L 261 187 L 251 187 L 244 179',
 ];
 
-// Three connected people silhouettes + radiating signal arcs (exact ACES inner icon)
+// Three radiating Wi-Fi / signal arc groups mirroring the exact ACES emblem
 const SIGNAL_ARCS = [
-  // Center person arcs (3)
-  { id: 'c1', d: 'M 183 224 A 22 22 0 0 1 217 224', delay: 1.55 },
-  { id: 'c2', d: 'M 173 216 A 34 34 0 0 1 227 216', delay: 1.72 },
-  { id: 'c3', d: 'M 163 208 A 46 46 0 0 1 237 208', delay: 1.88 },
-  // Left person arcs (2)
-  { id: 'l1', d: 'M 140 232 A 16 16 0 0 1 166 232', delay: 1.65 },
-  { id: 'l2', d: 'M 133 225 A 25 25 0 0 1 172 225', delay: 1.82 },
-  // Right person arcs (2)
-  { id: 'r1', d: 'M 234 232 A 16 16 0 0 1 260 232', delay: 1.65 },
-  { id: 'r2', d: 'M 228 225 A 25 25 0 0 1 267 225', delay: 1.82 },
+  { id: 'c1', d: 'M 192 232 A 23 23 0 0 1 228 232', delay: 1.5 },
+  { id: 'c2', d: 'M 181 223 A 36 36 0 0 1 239 223', delay: 1.66 },
+  { id: 'c3', d: 'M 170 214 A 49 49 0 0 1 250 214', delay: 1.82 },
+  { id: 'l1', d: 'M 146 242 A 16 16 0 0 1 174 242', delay: 1.58 },
+  { id: 'l2', d: 'M 139 235 A 25 25 0 0 1 181 235', delay: 1.74 },
+  { id: 'r1', d: 'M 246 242 A 16 16 0 0 1 274 242', delay: 1.58 },
+  { id: 'r2', d: 'M 239 235 A 25 25 0 0 1 281 235', delay: 1.74 },
 ];
-
-const STARS = Array.from({ length: 34 }, (_, i) => ({
-  id: i,
-  left: `${(i * 37 + 11) % 94 + 3}%`,
-  top: `${(i * 53 + 7) % 92 + 4}%`,
-  size: i % 5 === 0 ? 2.5 : i % 3 === 0 ? 1.8 : 1.2,
-  delay: (i * 0.27) % 4,
-  duration: 2.8 + (i % 4) * 0.9,
-}));
 
 /**
- * Animated ACES Logo Showcase replicating the uploaded reference video's UI/UX:
- * Deep cosmic starfield backdrop + sequential glowing white/lavender/cyan SVG stroke-draw
- * animation + luminous double-outline bloom + subtle loop replay.
+ * Pure floating glowing ACES vector logo — NO dark square box, NO backdrop card,
+ * NO corner pill — animating directly over the hero canvas exactly like the reference video.
  */
-export default function AnimatedAcesLogo({ onReplayReady }) {
+export default function AnimatedAcesLogo({ theme = 'dark' }) {
   const reduceMotion = useReducedMotion();
   const [cycle, setCycle] = useState(0);
-  const { stems, leaves } = useMemo(() => buildLaurelPaths(), []);
+  const { stems, leaves } = useMemo(() => buildPolishedLaurel(), []);
+  const isDark = theme === 'dark';
 
   useEffect(() => {
     if (reduceMotion) return undefined;
-    // Replay the crisp stroke-draw -> bloom -> hold animation every 6.8s like the video
-    const timer = window.setInterval(() => {
-      setCycle((prev) => prev + 1);
-    }, 6800);
+    const timer = window.setInterval(() => setCycle((prev) => prev + 1), 7200);
     return () => window.clearInterval(timer);
   }, [reduceMotion]);
 
-  useEffect(() => {
-    onReplayReady?.(() => setCycle((prev) => prev + 1));
-  }, [onReplayReady]);
-
-  const drawTransition = (delay = 0, duration = 1.25) =>
+  const drawTiming = (delay = 0, duration = 1.2) =>
     reduceMotion
       ? { duration: 0.01 }
       : {
           pathLength: { delay, duration, ease: [0.42, 0, 0.2, 1] },
-          opacity: { delay, duration: 0.25, ease: 'easeOut' },
+          opacity: { delay, duration: 0.28, ease: 'easeOut' },
         };
+
+  const primaryStroke = isDark ? 'url(#acesGlowStrokeDark)' : 'url(#acesGlowStrokeLight)';
+  const outerGlowColor = isDark ? '#7dd3fc' : '#0284c7';
+  const secondaryGlowColor = isDark ? '#c4b5fd' : '#d97706';
+  const wordmarkColor = isDark ? '#ffffff' : '#0f172a';
+  const leafFillColor = isDark ? 'url(#acesLeafTintDark)' : 'url(#acesLeafTintLight)';
 
   return (
     <div
       onClick={() => setCycle((prev) => prev + 1)}
-      title="Click to replay ACES neon logo ignition"
-      className="group relative flex aspect-[4/3.1] w-full cursor-pointer items-center justify-center overflow-hidden bg-[#0a0616] select-none sm:aspect-[4/2.95]"
+      title="Click to replay ACES emblem animation"
+      className="group relative flex w-full cursor-pointer items-center justify-center bg-transparent py-2 select-none"
     >
-      {/* Cosmic purple-indigo radial backdrop matching the reference video */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(circle at 50% 48%, rgba(88, 63, 180, 0.28) 0%, rgba(30, 18, 66, 0.55) 38%, rgba(9, 6, 22, 0.96) 76%, #060410 100%)',
-        }}
-      />
-      {/* Subtle diagonal soft haze matching video atmosphere */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_22%_20%,rgba(56,189,248,0.12),transparent_45%),radial-gradient(ellipse_at_80%_78%,rgba(192,132,252,0.16),transparent_48%)]"
-      />
-
-      {/* Twinkling starfield specks matching the video */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        {STARS.map((star) => (
-          <motion.span
-            key={star.id}
-            className="absolute rounded-full bg-white"
-            style={{
-              left: star.left,
-              top: star.top,
-              width: star.size,
-              height: star.size,
-              boxShadow: star.size > 2 ? '0 0 6px rgba(216,180,254,0.9)' : 'none',
-            }}
-            animate={
-              reduceMotion
-                ? { opacity: 0.45 }
-                : { opacity: [0.12, 0.72, 0.12], scale: [0.8, 1.25, 0.8] }
-            }
-            transition={{
-              duration: star.duration,
-              delay: star.delay,
-              repeat: Infinity,
-              ease: 'easeInOut',
-            }}
-          />
-        ))}
-      </div>
-
-      {/* Subtle top-left LIFE AT ACES badge matching the picture reference */}
-      <div className="absolute top-4 left-4 z-20 inline-flex items-center gap-2 rounded-lg border border-white/12 bg-[#0d111c]/82 px-3 py-1.5 backdrop-blur-md">
-        <div className="flex h-5 w-5 items-center justify-center rounded-full border border-sky-400/50 bg-black/70 p-0.5">
-          <img
-            src="/images/aces-logo.jpg"
-            alt=""
-            className="aces-logo-blend h-full w-full rounded-full object-contain"
-          />
-        </div>
-        <span className="font-mono text-[10px] font-bold tracking-[0.16em] text-slate-100 uppercase">
-          Life at ACES
-        </span>
-      </div>
-
-      {/* Center glowing pulsing halo behind logo */}
+      {/* Subtle borderless ambient radial aura floating behind the pure logo */}
       <motion.div
-        key={`halo-${cycle}`}
+        key={`aura-${cycle}`}
         aria-hidden="true"
-        initial={reduceMotion ? { opacity: 0.4 } : { opacity: 0, scale: 0.78 }}
+        initial={reduceMotion ? { opacity: isDark ? 0.38 : 0.22 } : { opacity: 0, scale: 0.82 }}
         animate={
           reduceMotion
-            ? { opacity: 0.4 }
-            : { opacity: [0, 0.22, 0.52, 0.36], scale: [0.78, 0.96, 1.06, 1] }
+            ? { opacity: isDark ? 0.38 : 0.22 }
+            : {
+                opacity: isDark ? [0, 0.22, 0.48, 0.34] : [0, 0.14, 0.28, 0.2],
+                scale: [0.82, 0.96, 1.05, 1],
+              }
         }
-        transition={{ duration: 3.4, times: [0, 0.4, 0.72, 1], ease: 'easeOut' }}
-        className="pointer-events-none absolute h-[66%] w-[66%] rounded-full blur-3xl"
+        transition={{ duration: 3.4, times: [0, 0.42, 0.75, 1], ease: 'easeOut' }}
+        className="pointer-events-none absolute h-[84%] w-[84%] max-w-[340px] rounded-full blur-3xl"
         style={{
-          background:
-            'radial-gradient(circle, rgba(226, 232, 255, 0.34) 0%, rgba(167, 139, 250, 0.26) 36%, rgba(56, 189, 248, 0.12) 66%, transparent 82%)',
+          background: isDark
+            ? 'radial-gradient(circle, rgba(226,232,255,0.28) 0%, rgba(167,139,250,0.22) 38%, rgba(56,189,248,0.12) 66%, transparent 82%)'
+            : 'radial-gradient(circle, rgba(56,189,248,0.22) 0%, rgba(244,200,74,0.16) 44%, transparent 78%)',
         }}
       />
 
-      {/* Neon Vector Stroke-Draw ACES Logo */}
-      <div className="aces-logo-float relative z-10 flex h-full w-full items-center justify-center p-5 sm:p-7">
+      {/* Pure floating glowing SVG logo */}
+      <div className="aces-logo-float relative z-10 flex w-full items-center justify-center">
         <svg
           key={cycle}
-          viewBox="0 0 400 400"
-          className="h-[88%] max-h-[340px] w-[88%] max-w-[340px] overflow-visible"
+          viewBox="0 0 420 420"
+          className="h-[290px] w-[290px] overflow-visible sm:h-[340px] sm:w-[340px] lg:h-[365px] lg:w-[365px]"
           role="img"
-          aria-label="Animated ACES Emblem Logo"
+          aria-label="ACES glowing animated emblem"
         >
           <defs>
-            {/* Multi-layer neon white-lavender glow matching reference video */}
-            <filter id="acesNeonGlow" x="-40%" y="-40%" width="180%" height="180%">
-              <feGaussianBlur in="SourceGraphic" stdDeviation="3.2" result="blur1" />
-              <feGaussianBlur in="SourceGraphic" stdDeviation="7.5" result="blur2" />
+            {/* Layered crisp neon glow filter matching the reference video */}
+            <filter id="acesLogoGlow" x="-45%" y="-45%" width="190%" height="190%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation={isDark ? '2.4' : '1.4'} result="b1" />
+              <feGaussianBlur in="SourceGraphic" stdDeviation={isDark ? '6.5' : '3.2'} result="b2" />
               <feMerge>
-                <feMergeNode in="blur2" />
-                <feMergeNode in="blur1" />
+                <feMergeNode in="b2" />
+                <feMergeNode in="b1" />
                 <feMergeNode in="SourceGraphic" />
               </feMerge>
             </filter>
-            <filter id="acesSoftBloom" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur in="SourceGraphic" stdDeviation="11" />
+            <filter id="acesLogoHalo" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation={isDark ? '10' : '6'} />
             </filter>
-            <linearGradient id="acesStrokeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+
+            <linearGradient id="acesGlowStrokeDark" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="#ffffff" />
-              <stop offset="50%" stopColor="#e2e8ff" />
-              <stop offset="100%" stopColor="#bae6fd" />
+              <stop offset="48%" stopColor="#e2e8ff" />
+              <stop offset="100%" stopColor="#7dd3fc" />
             </linearGradient>
-            <linearGradient id="acesLeafFill" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#7dd3fc" stopOpacity="0.28" />
-              <stop offset="100%" stopColor="#c4b5fd" stopOpacity="0.16" />
+            <linearGradient id="acesGlowStrokeLight" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#0f172a" />
+              <stop offset="52%" stopColor="#0369a1" />
+              <stop offset="100%" stopColor="#b45309" />
+            </linearGradient>
+
+            <linearGradient id="acesLeafTintDark" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="#a78bfa" stopOpacity="0.16" />
+            </linearGradient>
+            <linearGradient id="acesLeafTintLight" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#0ea5e9" stopOpacity="0.2" />
+              <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.14" />
             </linearGradient>
           </defs>
 
-          {/* Subtle ambient double-outline bloom behind main strokes */}
-          <g filter="url(#acesSoftBloom)" opacity="0.62">
+          {/* Soft volumetric outer bloom pass */}
+          <g filter="url(#acesLogoHalo)" opacity={isDark ? '0.68' : '0.28'}>
             <motion.circle
-              cx="200"
-              cy="200"
-              r="102"
+              cx="210"
+              cy="210"
+              r="112"
               fill="none"
-              stroke="#a78bfa"
+              stroke={secondaryGlowColor}
               strokeWidth="4.5"
               initial={{ pathLength: reduceMotion ? 1 : 0, opacity: reduceMotion ? 1 : 0 }}
               animate={{ pathLength: 1, opacity: 1 }}
-              transition={drawTransition(0.15, 1.4)}
+              transition={drawTiming(0.14, 1.35)}
             />
             {stems.map((stem) => (
               <motion.path
-                key={`bloom-${stem.id}`}
+                key={`halo-${stem.id}`}
                 d={stem.d}
                 fill="none"
-                stroke="#7dd3fc"
+                stroke={outerGlowColor}
                 strokeWidth="4"
                 strokeLinecap="round"
                 initial={{ pathLength: reduceMotion ? 1 : 0, opacity: reduceMotion ? 1 : 0 }}
                 animate={{ pathLength: 1, opacity: 1 }}
-                transition={drawTransition(0.05, 1.6)}
+                transition={drawTiming(0.05, 1.55)}
               />
             ))}
           </g>
 
-          {/* Crisp primary glowing line-art group */}
-          <g filter="url(#acesNeonGlow)">
-            {/* Subtle outer dashed tech halo ring (echoes the video's geometric framing) */}
+          {/* Crisp main glowing emblem */}
+          <g filter="url(#acesLogoGlow)">
+            {/* Primary inner emblem circle */}
             <motion.circle
-              cx="200"
-              cy="200"
-              r="176"
+              cx="210"
+              cy="210"
+              r="112"
               fill="none"
-              stroke="rgba(167, 139, 250, 0.28)"
-              strokeWidth="1"
-              strokeDasharray="6 10"
-              initial={{ opacity: 0, rotate: -18 }}
-              animate={{ opacity: 1, rotate: 0 }}
-              transition={{ delay: 1.9, duration: 1.4, ease: 'easeOut' }}
-              style={{ transformOrigin: '200px 200px' }}
-            />
-
-            {/* Main Inner Emblem Circle */}
-            <motion.circle
-              cx="200"
-              cy="200"
-              r="102"
-              fill="none"
-              stroke="url(#acesStrokeGrad)"
-              strokeWidth="3.2"
+              stroke={primaryStroke}
+              strokeWidth="3.4"
               strokeLinecap="round"
               initial={{ pathLength: reduceMotion ? 1 : 0, opacity: reduceMotion ? 1 : 0 }}
               animate={{ pathLength: 1, opacity: 1 }}
-              transition={drawTransition(0.12, 1.35)}
+              transition={drawTiming(0.1, 1.35)}
             />
 
-            {/* Secondary subtle inner ring for video double-stroke depth */}
+            {/* Hairline secondary double-outline ring (echoes the video's double-stroke precision) */}
             <motion.circle
-              cx="200"
-              cy="200"
-              r="95"
+              cx="210"
+              cy="210"
+              r="104"
               fill="none"
-              stroke="rgba(196, 181, 253, 0.42)"
-              strokeWidth="0.9"
+              stroke={isDark ? 'rgba(196,181,253,0.45)' : 'rgba(15,23,42,0.22)'}
+              strokeWidth="0.95"
               initial={{ pathLength: reduceMotion ? 1 : 0, opacity: reduceMotion ? 1 : 0 }}
               animate={{ pathLength: 1, opacity: 1 }}
-              transition={drawTransition(0.32, 1.3)}
+              transition={drawTiming(0.3, 1.35)}
             />
 
-            {/* Laurel Stems */}
+            {/* Symmetric laurel stems */}
             {stems.map((stem) => (
               <motion.path
                 key={stem.id}
                 d={stem.d}
                 fill="none"
-                stroke="url(#acesStrokeGrad)"
+                stroke={primaryStroke}
                 strokeWidth="2.1"
                 strokeLinecap="round"
                 initial={{ pathLength: reduceMotion ? 1 : 0, opacity: reduceMotion ? 1 : 0 }}
                 animate={{ pathLength: 1, opacity: 1 }}
-                transition={drawTransition(0.05, 1.5)}
+                transition={drawTiming(0.04, 1.5)}
               />
             ))}
 
-            {/* Laurel Leaves (stroke-drawn + subtle translucent neon fill fade-in) */}
-            {leaves.map((leaf) => (
+            {/* Graduated symmetrical laurel leaves */}
+            {leaves.map((item) => (
               <motion.path
-                key={leaf.id}
-                d={leaf.d}
-                fill="url(#acesLeafFill)"
-                stroke="url(#acesStrokeGrad)"
-                strokeWidth="1.55"
+                key={item.id}
+                d={item.d}
+                fill={leafFillColor}
+                stroke={primaryStroke}
+                strokeWidth="1.45"
                 strokeLinejoin="round"
                 initial={{
                   pathLength: reduceMotion ? 1 : 0,
@@ -381,137 +308,118 @@ export default function AnimatedAcesLogo({ onReplayReady }) {
                     ? { duration: 0.01 }
                     : {
                         pathLength: {
-                          delay: 0.25 + leaf.order * 0.14,
-                          duration: 0.58,
+                          delay: 0.22 + item.order * 0.13,
+                          duration: 0.56,
                           ease: [0.32, 0, 0.2, 1],
                         },
-                        opacity: { delay: 0.25 + leaf.order * 0.14, duration: 0.2 },
-                        fillOpacity: { delay: 2.15 + leaf.order * 0.06, duration: 0.65 },
+                        opacity: { delay: 0.22 + item.order * 0.13, duration: 0.2 },
+                        fillOpacity: { delay: 2.1 + item.order * 0.05, duration: 0.65 },
                       }
                 }
               />
             ))}
 
-            {/* ACES Geometric Letter Outlines */}
-            {ACES_LETTER_PATHS.map((d, idx) => (
+            {/* Bold architectural ACES wordmark */}
+            {ACES_WORDMARK_STROKES.map((d, idx) => (
               <motion.path
-                key={`aces-letter-${idx}`}
+                key={`word-${idx}`}
                 d={d}
                 fill="none"
-                stroke="#ffffff"
-                strokeWidth="4.4"
+                stroke={wordmarkColor}
+                strokeWidth="5.4"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 initial={{ pathLength: reduceMotion ? 1 : 0, opacity: reduceMotion ? 1 : 0 }}
                 animate={{ pathLength: 1, opacity: 1 }}
-                transition={drawTransition(0.95 + idx * 0.16, 0.85)}
+                transition={drawTiming(0.9 + idx * 0.13, 0.8)}
               />
             ))}
 
-            {/* Center Person (head + shoulders) */}
+            {/* Center member silhouette */}
             <motion.circle
-              cx="200"
-              cy="242"
-              r="11.5"
-              fill="rgba(125,211,252,0.18)"
-              stroke="#ffffff"
+              cx="210"
+              cy="251"
+              r="12"
+              fill={isDark ? 'rgba(125,211,252,0.2)' : 'rgba(14,165,233,0.18)'}
+              stroke={wordmarkColor}
+              strokeWidth="2.6"
+              initial={{ pathLength: reduceMotion ? 1 : 0, opacity: reduceMotion ? 1 : 0 }}
+              animate={{ pathLength: 1, opacity: 1 }}
+              transition={drawTiming(1.28, 0.55)}
+            />
+            <motion.path
+              d="M 184 287 A 26 24 0 0 1 236 287"
+              fill="none"
+              stroke={wordmarkColor}
+              strokeWidth="3"
+              strokeLinecap="round"
+              initial={{ pathLength: reduceMotion ? 1 : 0, opacity: reduceMotion ? 1 : 0 }}
+              animate={{ pathLength: 1, opacity: 1 }}
+              transition={drawTiming(1.4, 0.6)}
+            />
+
+            {/* Left member silhouette */}
+            <motion.circle
+              cx="160"
+              cy="258"
+              r="8.8"
+              fill={isDark ? 'rgba(125,211,252,0.16)' : 'rgba(14,165,233,0.14)'}
+              stroke={isDark ? '#e0f2fe' : '#0369a1'}
+              strokeWidth="2.2"
+              initial={{ pathLength: reduceMotion ? 1 : 0, opacity: reduceMotion ? 1 : 0 }}
+              animate={{ pathLength: 1, opacity: 1 }}
+              transition={drawTiming(1.4, 0.5)}
+            />
+            <motion.path
+              d="M 142 285 A 18 17 0 0 1 178 285"
+              fill="none"
+              stroke={isDark ? '#e0f2fe' : '#0369a1'}
               strokeWidth="2.4"
-              initial={{ pathLength: reduceMotion ? 1 : 0, opacity: reduceMotion ? 1 : 0 }}
-              animate={{ pathLength: 1, opacity: 1 }}
-              transition={drawTransition(1.25, 0.55)}
-            />
-            <motion.path
-              d="M 176 276 A 24 22 0 0 1 224 276"
-              fill="none"
-              stroke="#ffffff"
-              strokeWidth="2.7"
               strokeLinecap="round"
               initial={{ pathLength: reduceMotion ? 1 : 0, opacity: reduceMotion ? 1 : 0 }}
               animate={{ pathLength: 1, opacity: 1 }}
-              transition={drawTransition(1.38, 0.6)}
+              transition={drawTiming(1.52, 0.5)}
             />
 
-            {/* Left Person */}
+            {/* Right member silhouette */}
             <motion.circle
-              cx="153"
-              cy="248"
-              r="8.2"
-              fill="rgba(125,211,252,0.15)"
-              stroke="#e0f2fe"
-              strokeWidth="2.1"
+              cx="260"
+              cy="258"
+              r="8.8"
+              fill={isDark ? 'rgba(125,211,252,0.16)' : 'rgba(14,165,233,0.14)'}
+              stroke={isDark ? '#e0f2fe' : '#0369a1'}
+              strokeWidth="2.2"
               initial={{ pathLength: reduceMotion ? 1 : 0, opacity: reduceMotion ? 1 : 0 }}
               animate={{ pathLength: 1, opacity: 1 }}
-              transition={drawTransition(1.38, 0.5)}
+              transition={drawTiming(1.4, 0.5)}
             />
             <motion.path
-              d="M 136 274 A 17 16 0 0 1 170 274"
+              d="M 242 285 A 18 17 0 0 1 278 285"
               fill="none"
-              stroke="#e0f2fe"
-              strokeWidth="2.2"
+              stroke={isDark ? '#e0f2fe' : '#0369a1'}
+              strokeWidth="2.4"
               strokeLinecap="round"
               initial={{ pathLength: reduceMotion ? 1 : 0, opacity: reduceMotion ? 1 : 0 }}
               animate={{ pathLength: 1, opacity: 1 }}
-              transition={drawTransition(1.5, 0.5)}
+              transition={drawTiming(1.52, 0.5)}
             />
 
-            {/* Right Person */}
-            <motion.circle
-              cx="247"
-              cy="248"
-              r="8.2"
-              fill="rgba(125,211,252,0.15)"
-              stroke="#e0f2fe"
-              strokeWidth="2.1"
-              initial={{ pathLength: reduceMotion ? 1 : 0, opacity: reduceMotion ? 1 : 0 }}
-              animate={{ pathLength: 1, opacity: 1 }}
-              transition={drawTransition(1.38, 0.5)}
-            />
-            <motion.path
-              d="M 230 274 A 17 16 0 0 1 264 274"
-              fill="none"
-              stroke="#e0f2fe"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              initial={{ pathLength: reduceMotion ? 1 : 0, opacity: reduceMotion ? 1 : 0 }}
-              animate={{ pathLength: 1, opacity: 1 }}
-              transition={drawTransition(1.5, 0.5)}
-            />
-
-            {/* Radiating Signal / Wi-Fi Arcs */}
+            {/* Concentric broadcasting / Wi-Fi signal arcs */}
             {SIGNAL_ARCS.map((arc) => (
               <motion.path
                 key={arc.id}
                 d={arc.d}
                 fill="none"
-                stroke="#bae6fd"
-                strokeWidth="2.6"
+                stroke={isDark ? '#bae6fd' : '#0284c7'}
+                strokeWidth="2.8"
                 strokeLinecap="round"
                 initial={{ pathLength: reduceMotion ? 1 : 0, opacity: reduceMotion ? 1 : 0 }}
                 animate={{ pathLength: 1, opacity: 1 }}
-                transition={drawTransition(arc.delay, 0.55)}
+                transition={drawTiming(arc.delay, 0.52)}
               />
             ))}
           </g>
         </svg>
-      </div>
-
-      {/* Subtle bottom gradient scrim + tagline caption echoing the picture reference */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0b101e] via-[#0b101e]/60 to-transparent"
-      />
-      <div className="absolute right-5 bottom-4 left-5 z-20 flex items-end justify-between gap-3">
-        <div>
-          <div className="font-mono text-[9px] font-bold tracking-[0.2em] text-[#f5c942] uppercase">
-            Association of Computer Engineering Students
-          </div>
-          <div className="mt-0.5 font-[family-name:var(--font-serif-accent)] text-xl leading-none font-semibold text-white sm:text-2xl">
-            The best ideas happen together.
-          </div>
-        </div>
-        <span className="hidden rounded-full border border-white/15 bg-white/6 px-2.5 py-1 font-mono text-[9px] font-semibold tracking-wider text-slate-300 uppercase opacity-0 transition group-hover:opacity-100 sm:inline-block">
-          Replay
-        </span>
       </div>
     </div>
   );

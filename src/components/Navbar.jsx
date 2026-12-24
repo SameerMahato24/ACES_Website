@@ -12,6 +12,7 @@ export default function Navbar({
   onOpenRegister,
   onNavigateSection,
   isFreshersLocked = false,
+  isAarambhLocked = false,
   theme = 'dark',
   onToggleTheme,
 }) {
@@ -33,7 +34,8 @@ export default function Navbar({
     setMobileOpen(false);
   };
 
-  const isDarkUi = isFreshersLocked || theme === 'dark';
+  const isThemeLocked = isFreshersLocked || isAarambhLocked;
+  const isDarkUi = isThemeLocked || theme === 'dark';
 
   return (
     <header className="fixed top-0 right-0 left-0 z-50 px-3 pt-3 sm:px-6 sm:pt-4">
@@ -41,9 +43,11 @@ export default function Navbar({
         className={`mx-auto flex max-w-7xl items-center justify-between gap-4 rounded-2xl border px-4 py-2.5 backdrop-blur-xl transition-all duration-300 sm:px-6 sm:py-3 ${
           isFreshersLocked
             ? 'border-white/12 bg-[#060916]/88 shadow-[0_14px_40px_rgba(0,0,0,0.45)]'
-            : scrolled
-              ? 'border-[var(--aces-nav-border)] bg-[var(--aces-nav-bg)] shadow-[0_14px_38px_rgba(2,6,23,0.22)]'
-              : 'border-[var(--aces-nav-border)] bg-[var(--aces-nav-bg)] shadow-[0_8px_28px_rgba(2,6,23,0.14)]'
+            : isAarambhLocked
+              ? 'border-amber-300/14 bg-[#0b0a09]/88 shadow-[0_14px_40px_rgba(0,0,0,0.5)]'
+              : scrolled
+                ? 'border-[var(--aces-nav-border)] bg-[var(--aces-nav-bg)] shadow-[0_14px_38px_rgba(2,6,23,0.22)]'
+                : 'border-[var(--aces-nav-border)] bg-[var(--aces-nav-bg)] shadow-[0_8px_28px_rgba(2,6,23,0.14)]'
         }`}
       >
         {/* Brand */}
@@ -110,7 +114,7 @@ export default function Navbar({
 
         {/* Right Actions matching picture reference + Theme Toggle */}
         <div className="hidden items-center gap-2.5 md:flex">
-          {!isFreshersLocked && onToggleTheme && (
+          {!isThemeLocked && onToggleTheme && (
             <button
               type="button"
               onClick={onToggleTheme}
@@ -151,7 +155,7 @@ export default function Navbar({
 
         {/* Mobile Controls */}
         <div className="flex items-center gap-2 md:hidden">
-          {!isFreshersLocked && onToggleTheme && (
+          {!isThemeLocked && onToggleTheme && (
             <button
               type="button"
               onClick={onToggleTheme}

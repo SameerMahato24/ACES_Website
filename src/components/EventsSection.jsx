@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   Clock,
   MapPin,
@@ -9,6 +8,12 @@ import {
   ArrowRight,
   Disc3,
   Trophy,
+  GraduationCap,
+  Cpu,
+  Music,
+  HeartHandshake,
+  Flame,
+  PartyPopper,
 } from 'lucide-react';
 
 const ease = [0.22, 1, 0.36, 1];
@@ -20,64 +25,70 @@ const STATS = [
   { num: '09', label: 'AARAMBH Arenas', desc: 'Painting, gaming, dance, code, hardware, film & placements' },
 ];
 
-const EXPERIENCE_LIST = [
+const HOST_EXPERIENCES = [
   {
     num: '01',
     title: 'Induction Program',
-    caption:
-      'Welcoming incoming Computer Engineering students with orientation, council installation, and faculty mentorship.',
-    image: '/images/gallery/2026-27/council-inauguration-puja.jpg',
+    category: 'Orientation',
+    desc: 'Welcoming incoming Computer Engineering students with orientation, council installation, and faculty mentorship.',
+    icon: GraduationCap,
     action: 'gallery',
   },
   {
     num: '02',
     title: 'Engineers Day',
-    caption:
-      'Honoring engineering excellence and our faculty mentors through awards, lamp lighting, and heartfelt tributes.',
-    image: '/images/gallery/2026-27/teachers-engineers-day.jpg',
+    category: 'Celebration',
+    desc: 'Honoring engineering excellence and faculty mentors through lamp lighting, awards, and heartfelt tributes.',
+    icon: Trophy,
     action: 'gallery',
   },
   {
     num: '03',
     title: 'Technical Events',
-    caption:
-      'Hands-on GENESIS workshops, generative AI labs, coding sprints, and engineering bootcamps built for real-world impact.',
-    image: '/images/gallery/2026-27/genesis-gen-ai-workshop.jpg',
+    category: 'Innovation',
+    desc: 'Hands-on GENESIS workshops, generative AI labs, coding sprints, and engineering bootcamps for real-world skills.',
+    icon: Cpu,
     action: 'gallery',
   },
   {
     num: '04',
     title: 'Cultural Events',
-    caption:
-      'Vibrant traditional days, music, dance, and festive campus celebrations uniting every Computer Engineering batch.',
-    image: '/images/gallery/2026-27/cultural-days-celebration.jpeg',
+    category: 'Campus Life',
+    desc: 'Vibrant traditional days, music, dance, and festive gatherings uniting every Computer Engineering batch.',
+    icon: Music,
     action: 'gallery',
   },
   {
     num: '05',
     title: 'Freshers',
-    caption:
-      'Disco lights, live DJ beats, spotlight beams, and an unforgettable welcome night for the newest ACES batch.',
-    image: '/images/gallery/2026-27/cultural-night-celebration.jpg',
+    category: 'Flagship Night',
+    desc: 'Disco lights, live DJ beats, spotlight beams, and an unforgettable welcome evening for the newest ACES batch.',
+    icon: PartyPopper,
     action: 'freshers',
   },
   {
     num: '06',
     title: 'Farewell',
-    caption:
-      'A heartfelt send-off celebrating our graduating seniors, shared milestones, memories, and lifelong ACES bonds.',
-    image: '/images/gallery/2026-27/sports-complex-family.jpg',
+    category: 'Tradition',
+    desc: 'A warm send-off celebrating graduating seniors, shared milestones, memories, and lifelong ACES bonds.',
+    icon: HeartHandshake,
     action: 'gallery',
   },
   {
     num: '07',
     title: 'AARAMBH',
-    caption:
-      'Our flagship 9-arena annual conclave spanning art, esports, dance, hackathons, hardware, photography, film & careers.',
-    image: '/images/gallery/2026-27/genesis-gen-ai-poster.png',
+    category: 'Annual Conclave',
+    desc: 'Our flagship 9-arena festival spanning art, esports, dance, hackathons, hardware, photography, film & placements.',
+    icon: Flame,
     action: 'aarambh',
   },
 ];
+
+function handleShimmerMove(e) {
+  const rect = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+  e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+}
 
 export default function EventsSection({
   events,
@@ -86,8 +97,6 @@ export default function EventsSection({
   onQuickRegister,
   theme = 'dark',
 }) {
-  const [activeExp, setActiveExp] = useState(0);
-  const currentExp = EXPERIENCE_LIST[activeExp] || EXPERIENCE_LIST[0];
   const isDark = theme === 'dark';
 
   const handleExpClick = (action) => {
@@ -115,7 +124,6 @@ export default function EventsSection({
             : 'arch-grid-bg border-slate-200 bg-[#eef2f7] text-slate-900'
         }`}
       >
-        {/* Subtle atmospheric backdrop + giant watermark */}
         <img
           src="/images/gallery/2026-27/council-inauguration-puja.jpg"
           alt=""
@@ -165,8 +173,8 @@ export default function EventsSection({
                   isDark ? 'text-slate-300' : 'text-slate-600'
                 }`}
               >
-                Explore our two flagship experiences for the 2026–27 session. Open any event to
-                read its full brief, highlights, and reserve your verified QR E-Pass.
+                Explore our two flagship experiences for the 2026–27 session and reserve your
+                verified QR E-Pass directly.
               </p>
             </div>
             <div
@@ -181,7 +189,7 @@ export default function EventsSection({
             </div>
           </div>
 
-          {/* Two Flagship Event Cards */}
+          {/* Two Flagship Event Cards — ONLY Register button */}
           {loading ? (
             <div className="mt-12 grid gap-7 lg:grid-cols-2">
               {[1, 2].map((n) => (
@@ -204,11 +212,10 @@ export default function EventsSection({
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.15 }}
                     transition={{ duration: 0.65, delay: idx * 0.12, ease }}
-                    onClick={() => onOpenEventPage(event)}
-                    className={`group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-[1.75rem] border p-7 transition-all duration-400 hover:-translate-y-1.5 sm:p-9 ${
+                    className={`group relative flex flex-col justify-between overflow-hidden rounded-[1.75rem] border p-7 transition-all duration-400 hover:-translate-y-1.5 sm:p-9 ${
                       isDisco
-                        ? 'border-fuchsia-400/25 bg-[linear-gradient(155deg,rgba(28,16,38,0.88),rgba(14,13,20,0.95))] hover:border-fuchsia-300/55 hover:shadow-[0_24px_60px_rgba(217,70,239,0.16)]'
-                        : 'border-[#c3a160]/30 bg-[linear-gradient(155deg,rgba(32,30,25,0.92),rgba(18,18,16,0.96))] hover:border-[#d7c090]/65 hover:shadow-[0_24px_60px_rgba(195,161,96,0.18)]'
+                        ? 'border-fuchsia-400/25 bg-[linear-gradient(155deg,rgba(28,16,38,0.9),rgba(12,11,18,0.96))] hover:border-fuchsia-300/55 hover:shadow-[0_24px_60px_rgba(217,70,239,0.16)]'
+                        : 'border-[#c3a160]/30 bg-[linear-gradient(155deg,rgba(24,21,18,0.94),rgba(12,11,9,0.98))] hover:border-[#d7c090]/65 hover:shadow-[0_24px_60px_rgba(195,161,96,0.16)]'
                     }`}
                   >
                     {/* Subtle accent top glow */}
@@ -217,7 +224,7 @@ export default function EventsSection({
                       className={`pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b ${
                         isDisco
                           ? 'from-fuchsia-500/18 via-purple-500/5 to-transparent'
-                          : 'from-[#c3a160]/18 via-[#c3a160]/5 to-transparent'
+                          : 'from-[#c3a160]/16 via-[#c3a160]/4 to-transparent'
                       }`}
                     />
 
@@ -252,7 +259,7 @@ export default function EventsSection({
                         {event.description}
                       </p>
 
-                      <div className="mt-6 grid gap-3 rounded-2xl border border-white/10 bg-black/30 p-4 text-xs text-[#dfdCD4] sm:grid-cols-2">
+                      <div className="mt-6 grid gap-3 rounded-2xl border border-white/10 bg-black/30 p-4 text-xs text-[#dfdcd4] sm:grid-cols-2">
                         {isAarambh ? (
                           <div className="flex items-center gap-2 font-semibold text-[#f0dcb1]">
                             <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#c3a160]" />
@@ -288,17 +295,18 @@ export default function EventsSection({
                       </ul>
                     </div>
 
-                    {/* Actions */}
-                    <div className="relative z-10 mt-8 flex flex-wrap items-center gap-3 border-t border-white/10 pt-5">
+                    {/* Action: ONLY Register button */}
+                    <div className="relative z-10 mt-8 border-t border-white/10 pt-5">
                       <button
                         type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onOpenEventPage(event);
-                        }}
-                        className="antra-btn-outline group/btn inline-flex flex-1 cursor-pointer items-center justify-between gap-3 rounded-full py-1.5 pr-1.5 pl-6 text-sm font-semibold text-white"
+                        onClick={() => onQuickRegister(event)}
+                        className={`group/btn inline-flex w-full cursor-pointer items-center justify-between gap-3 rounded-full py-2 pr-2 pl-6 text-sm font-bold tracking-wide text-white transition ${
+                          isDisco
+                            ? 'border border-fuchsia-400/45 bg-fuchsia-500/18 hover:border-fuchsia-300 hover:bg-fuchsia-500/30'
+                            : 'border border-[#c3a160]/50 bg-[#c3a160]/18 hover:border-[#e5d1a4] hover:bg-[#c3a160]/30'
+                        }`}
                       >
-                        <span>Open Event Brief</span>
+                        <span>Register</span>
                         <span
                           className={`flex h-9 w-9 items-center justify-center rounded-full text-white transition-transform duration-300 group-hover/btn:rotate-45 ${
                             isDisco ? 'bg-fuchsia-500' : 'bg-[#c3a160]'
@@ -306,17 +314,6 @@ export default function EventsSection({
                         >
                           <ArrowUpRight className="h-4 w-4" />
                         </span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onQuickRegister(event);
-                        }}
-                        className="cursor-pointer rounded-full border border-white/20 bg-white/8 px-5 py-3 text-xs font-bold tracking-wide text-white transition hover:border-[#c3a160] hover:bg-[#c3a160] hover:text-white"
-                      >
-                        Register
                       </button>
                     </div>
                   </motion.article>
@@ -327,7 +324,7 @@ export default function EventsSection({
         </div>
       </section>
 
-      {/* Part B: Antra Numbered Interactive Events & Highlights Showcase (sec_011–sec_013) */}
+      {/* Part B: Structured "What We Host" Showcase — NO Photo, Shimmering Cursor Highlight Cards */}
       <section className="theme-surface relative z-10 overflow-hidden py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
           {/* Header */}
@@ -345,89 +342,89 @@ export default function EventsSection({
                 Experiences
               </h2>
               <p className="theme-muted mt-3 max-w-2xl text-sm leading-relaxed sm:text-base">
-                Hover or tap any experience below to preview moments from ACES across technical
-                workshops, flagship nights, and student-led celebrations.
+                Seven flagship pillars shaping the ACES academic year — from welcoming new talent
+                to celebrating innovation, culture, and farewells.
               </p>
             </div>
           </div>
 
-          {/* Interactive Photo + Numbered List */}
-          <div className="mt-12 grid items-center gap-10 lg:grid-cols-12">
-            {/* Left rounded image card with frosted caption (sec_012) */}
-            <div className="lg:col-span-5">
-              <div className="theme-divider relative aspect-[4/3.6] overflow-hidden rounded-[1.75rem] border bg-[#141513] shadow-[0_24px_55px_rgba(20,21,19,0.16)]">
-                <AnimatePresence mode="wait">
-                  <motion.img
-                    key={currentExp.image}
-                    src={currentExp.image}
-                    alt={currentExp.title}
-                    initial={{ opacity: 0.2, scale: 1.05 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0.2 }}
-                    transition={{ duration: 0.45, ease }}
-                    className="h-full w-full object-cover object-center"
-                  />
-                </AnimatePresence>
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141513]/55 via-transparent to-transparent" />
-                <div className="absolute right-4 bottom-4 left-4 rounded-2xl border border-white/20 bg-[#141513]/60 p-5 text-white backdrop-blur-lg">
-                  <div className="text-[10px] font-bold tracking-[0.16em] text-[#e5d1a4] uppercase">
-                    {currentExp.num} · Featured Highlight
-                  </div>
-                  <p className="mt-1.5 text-[13px] leading-relaxed text-white/92">
-                    {currentExp.caption}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Right interactive numbered list */}
-            <div className="theme-divider divide-y divide-[var(--aces-border)] border-t border-b lg:col-span-7">
-              {EXPERIENCE_LIST.map((item, idx) => {
-                const isActive = idx === activeExp;
-                return (
-                  <button
-                    key={item.num}
-                    type="button"
-                    onMouseEnter={() => setActiveExp(idx)}
-                    onFocus={() => setActiveExp(idx)}
-                    onClick={() => handleExpClick(item.action)}
-                    className="group flex w-full cursor-pointer items-center justify-between gap-4 py-5 text-left transition-colors sm:py-6"
-                  >
-                    <div className="flex items-baseline gap-5">
-                      <span
-                        className={`font-mono text-xs font-bold transition-colors ${
-                          isActive ? 'theme-gold-text' : 'theme-subtle'
-                        }`}
-                      >
-                        {item.num}
-                      </span>
-                      <span
-                        className={`font-[family-name:var(--font-display)] text-xl font-extrabold tracking-tight transition-all duration-300 sm:text-3xl ${
-                          isActive
-                            ? 'theme-ink translate-x-1.5'
-                            : 'theme-muted group-hover:theme-ink group-hover:translate-x-1'
-                        }`}
-                      >
-                        {item.title}
-                      </span>
+          {/* Full-width Structured Grid with Cursor-Tracking Shimmer Effect */}
+          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {HOST_EXPERIENCES.map((item, idx) => {
+              const Icon = item.icon;
+              const isFeaturedLast = idx === HOST_EXPERIENCES.length - 1;
+              return (
+                <motion.button
+                  key={item.num}
+                  type="button"
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.48, delay: idx * 0.05, ease }}
+                  onMouseMove={handleShimmerMove}
+                  onClick={() => handleExpClick(item.action)}
+                  className={`host-shimmer-card group flex cursor-pointer flex-col justify-between rounded-[1.5rem] p-6 text-left sm:p-7 ${
+                    isFeaturedLast ? 'sm:col-span-2 lg:col-span-3 lg:flex-row lg:items-center lg:gap-10' : ''
+                  }`}
+                >
+                  <div className={`relative z-10 ${isFeaturedLast ? 'lg:flex lg:flex-1 lg:items-center lg:gap-8' : ''}`}>
+                    <div className="flex items-center justify-between gap-4 lg:shrink-0">
+                      <div className="flex items-center gap-3.5">
+                        <div className="theme-chip flex h-11 w-11 items-center justify-center rounded-xl transition duration-300 group-hover:scale-105 group-hover:border-[#f4c84a] group-hover:bg-[#f4c84a]/18">
+                          <Icon className="h-5 w-5" strokeWidth={1.6} />
+                        </div>
+                        <span className="font-mono text-xs font-bold tracking-[0.16em] text-[#c3a160]">
+                          {item.num}
+                        </span>
+                      </div>
+                      {!isFeaturedLast && (
+                        <span className="theme-subtle rounded-full border border-[var(--aces-border-subtle)] px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider uppercase">
+                          {item.category}
+                        </span>
+                      )}
                     </div>
 
-                    <span
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
-                        isActive
-                          ? 'bg-[#c3a160] text-white shadow-[0_6px_20px_rgba(195,161,96,0.35)]'
-                          : 'theme-filter-inactive group-hover:bg-[#c3a160] group-hover:text-white'
-                      }`}
-                    >
-                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                    <div className={isFeaturedLast ? 'mt-4 lg:mt-0' : 'mt-5'}>
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <h3 className="theme-ink font-[family-name:var(--font-display)] text-xl font-extrabold tracking-tight transition-colors duration-300 group-hover:text-[#f4c84a] sm:text-2xl">
+                          {item.title}
+                        </h3>
+                        {isFeaturedLast && (
+                          <span className="theme-chip rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider uppercase">
+                            {item.category}
+                          </span>
+                        )}
+                      </div>
+                      <p className="theme-muted mt-2 max-w-2xl text-[13.5px] leading-relaxed">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div
+                    className={`relative z-10 flex items-center justify-between ${
+                      isFeaturedLast
+                        ? 'mt-5 shrink-0 gap-4 lg:mt-0 lg:border-l lg:border-[var(--aces-border-subtle)] lg:pl-8'
+                        : 'theme-divider-subtle mt-6 border-t pt-4'
+                    }`}
+                  >
+                    <span className="theme-subtle font-mono text-[10px] font-semibold tracking-[0.16em] uppercase transition-colors group-hover:text-[#c3a160]">
+                      {item.action === 'aarambh'
+                        ? 'Open AARAMBH'
+                        : item.action === 'freshers'
+                          ? "Open Freshers'"
+                          : 'View Highlights'}
                     </span>
-                  </button>
-                );
-              })}
-            </div>
+                    <span className="theme-filter-inactive flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all duration-300 group-hover:border-[#f4c84a] group-hover:bg-[#f4c84a] group-hover:text-[#0f172a]">
+                      <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                    </span>
+                  </div>
+                </motion.button>
+              );
+            })}
           </div>
 
-          {/* Part C: Antra 4-Column Stats Counter Strip (sec_013) */}
+          {/* Part C: 4-Column Stats Counter Strip */}
           <div className="theme-divider mt-20 grid gap-8 border-t pt-14 sm:grid-cols-2 lg:grid-cols-4">
             {STATS.map((stat, idx) => (
               <motion.div

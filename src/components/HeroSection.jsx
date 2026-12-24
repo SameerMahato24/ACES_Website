@@ -223,29 +223,30 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
               </motion.div>
             </div>
 
-            {/* RIGHT COLUMN: Framed Showcase Card — Animated ACES Logo (Video Effect) + Reference Picture Footer Cards */}
+            {/* RIGHT COLUMN: Pure Floating Animated ACES Logo (No Box!) + Info Card Directly Below */}
             <motion.div
               initial={{ opacity: 0, y: 26, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.85, delay: 0.28, ease }}
-              className="lg:col-span-6"
+              className="flex flex-col items-center gap-6 lg:col-span-6"
             >
+              {/* Pure Glowing Logo Floating Directly Over Hero Canvas (No Dark Square Box) */}
+              <AnimatedAcesLogo theme={theme} />
+
+              {/* Info Card Directly Below Logo (Matching Picture Reference) */}
               <div
-                className={`overflow-hidden rounded-2xl border shadow-[0_28px_72px_rgba(2,6,23,0.42)] ${
+                className={`w-full overflow-hidden rounded-2xl border shadow-[0_24px_56px_rgba(2,6,23,0.34)] ${
                   isDark
-                    ? 'border-[var(--aces-hero-border)] bg-[#0c1322]'
-                    : 'border-slate-900/12 bg-white shadow-[0_26px_64px_rgba(15,23,42,0.14)]'
+                    ? 'border-[var(--aces-hero-border)] bg-[#0c1322]/92 backdrop-blur-md'
+                    : 'border-slate-900/12 bg-white shadow-[0_22px_54px_rgba(15,23,42,0.1)]'
                 }`}
               >
-                {/* TOP: Animated Neon ACES Logo matching uploaded video */}
-                <AnimatedAcesLogo />
-
                 {/* MIDDLE ROW: 2-Column Split (Featured Event + ACES AARAMBH) */}
                 <div
-                  className={`grid border-t sm:grid-cols-2 ${
+                  className={`grid sm:grid-cols-2 ${
                     isDark
-                      ? 'divide-y divide-white/10 border-white/10 sm:divide-x sm:divide-y-0'
-                      : 'divide-y divide-slate-200 border-slate-200 sm:divide-x sm:divide-y-0'
+                      ? 'divide-y divide-white/10 sm:divide-x sm:divide-y-0'
+                      : 'divide-y divide-slate-200 sm:divide-x sm:divide-y-0'
                   }`}
                 >
                   {/* Featured Event Cell */}
@@ -276,7 +277,7 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
                           isDark ? 'text-slate-400' : 'text-slate-500'
                         }`}
                       >
-                        Open event details
+                        Register now
                       </div>
                     </div>
                     <ArrowRight
