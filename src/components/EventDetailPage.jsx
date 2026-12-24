@@ -542,7 +542,7 @@ function CompetitionStageHeader({ competition, onBack, onRegister }) {
   );
 }
 
-export default function EventDetailPage({ event, onBack, onRegistered }) {
+export default function EventDetailPage({ event, activeArenaId = null, onSelectArena, onBackToArenas, onBack, onRegistered }) {
   const isDisco = event.accent === 'disco';
   const isAarambh = event.id === 'aces-aarambh';
   const visibleCustomFields = (event.custom_fields || []).filter(
@@ -587,6 +587,21 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [event.id]);
 
+  useEffect(() => {
+    if (!isAarambh) return;
+    const arena = AARAMBH_COMPETITIONS.find((competition) => competition.id === activeArenaId);
+    setExtraDetails((previous) => {
+      const next = { ...previous, competition: arena?.selectValue || '' };
+      if (arena) {
+        const allowedModes = getEntryModes(arena);
+        if (!allowedModes.includes(next.entry_mode)) next.entry_mode = allowedModes[0];
+      } else {
+        next.entry_mode = 'Solo Entry';
+      }
+      return next;
+    });
+  }, [activeArenaId, isAarambh]);
+
   const handleSelectAarambhCompetition = (comp) => {
     const allowedModes = getEntryModes(comp);
     setExtraDetails((previous) => {
@@ -601,10 +616,16 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
       }
       return next;
     });
+    onSelectArena?.(comp.id);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleBackToAarambhArenas = () => {
+    if (onBackToArenas) {
+      onBackToArenas();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     setExtraDetails((previous) => ({ ...previous, competition: '', entry_mode: 'Solo Entry' }));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -687,7 +708,7 @@ export default function EventDetailPage({ event, onBack, onRegistered }) {
         }`}
       >
         <ArrowLeft className="h-4 w-4" />
-        Back to ACES Home
+        {selectedCompetition ? 'Back to AARAMBH Arenas' : 'Back to ACES Home'}
       </button>
 
       {/* Dedicated Full-Page Themed Stage */}

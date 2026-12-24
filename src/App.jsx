@@ -43,8 +43,15 @@ export default function App() {
   const [showIntro, setShowIntro] = useState(!initialEPass);
   const [events, setEvents] = useState([]);
   const [loadingEvents, setLoadingEvents] = useState(true);
-  const [activeEventPageId, setActiveEventPageId] = useState(null);
-  const [aboutPageOpen, setAboutPageOpen] = useState(false);
+  const [activeEventPageId, setActiveEventPageId] = useState(() =>
+    typeof window === 'undefined' ? null : window.history.state?.acesEventId || null
+  );
+  const [activeArenaId, setActiveArenaId] = useState(() =>
+    typeof window === 'undefined' ? null : window.history.state?.acesArenaId || null
+  );
+  const [aboutPageOpen, setAboutPageOpen] = useState(() =>
+    typeof window !== 'undefined' && window.history.state?.acesPage === 'about'
+  );
   const [registerModalOpen, setRegisterModalOpen] = useState(false);
   const [selectedEventForModal, setSelectedEventForModal] = useState(null);
   const [adminModalOpen, setAdminModalOpen] = useState(false);
@@ -86,11 +93,33 @@ export default function App() {
   }, [fetchEvents]);
 
   useEffect(() => {
+    if (initialEPass) return;
+    const currentState = window.history.state || {};
+    if (!currentState.acesPage && !currentState.acesEventId) {
+      window.history.replaceState(
+        { ...currentState, acesPage: 'home', acesSection: window.location.hash || '#top' },
+        '',
+        window.location.href
+      );
+    }
+  }, [initialEPass]);
+
+  useEffect(() => {
     const onPopState = () => {
+      const routeState = window.history.state || {};
       setEpassView(readEPassFromUrl());
-      setActiveEventPageId(window.history.state?.acesEventId || null);
-      setAboutPageOpen(window.history.state?.acesPage === 'about');
-      if (!window.history.state?.acesEventId) setRegistrationSuccess(null);
+      setActiveEventPageId(routeState.acesEventId || null);
+      setActiveArenaId(routeState.acesArenaId || null);
+      setAboutPageOpen(routeState.acesPage === 'about');
+      if (!routeState.acesEventId) setRegistrationSuccess(null);
+
+      if (!routeState.acesEventId && routeState.acesPage !== 'about' && !readEPassFromUrl()) {
+        window.requestAnimationFrame(() => {
+          const section = document.querySelector(routeState.acesSection || '#top');
+          if (section) section.scrollIntoView({ behavior: 'auto', block: 'start' });
+          else window.scrollTo({ top: 0, behavior: 'auto' });
+        });
+      }
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -110,7 +139,7 @@ export default function App() {
 
   const clearEPassQuery = () => {
     if (typeof window !== 'undefined' && window.location.search.includes('epass=')) {
-      window.history.pushState({}, '', window.location.pathname);
+      window.history.replaceState(window.history.state || {}, '', window.location.pathname);
     }
     setEpassView(null);
   };
@@ -119,10 +148,11 @@ export default function App() {
     if (!eventItem) return;
     if (eventItem.id === 'aces-aarambh') playAarambhIntroSound();
     clearEPassQuery();
-    window.history.pushState({ acesEventId: eventItem.id }, '', window.location.pathname);
+    window.history.pushState({ acesPage: 'event', acesEventId: eventItem.id }, '', window.location.pathname);
     setRegistrationSuccess(null);
     setAboutPageOpen(false);
     setActiveEventPageId(eventItem.id);
+    setActiveArenaId(null);
   };
 
   const openQuickRegister = (eventItem) => {
@@ -150,7 +180,7 @@ export default function App() {
   const handleOpenEPass = (passNumber, signature) => {
     if (!passNumber || !signature) return;
     const nextUrl = `/?epass=${encodeURIComponent(passNumber)}&sig=${encodeURIComponent(signature)}`;
-    window.history.pushState({}, '', nextUrl);
+    window.history.pushState({ acesPage: 'epass' }, '', nextUrl);
     setRegistrationSuccess(null);
     setActiveEventPageId(null);
     setEpassView({ passNumber, signature });
@@ -172,6 +202,7 @@ export default function App() {
     window.history.pushState({ acesPage: 'about' }, '', window.location.pathname);
     setRegistrationSuccess(null);
     setActiveEventPageId(null);
+    setActiveArenaId(null);
     setAboutPageOpen(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -189,13 +220,12 @@ export default function App() {
       openAboutPage();
       return;
     }
-    if (aboutPageOpen) {
-      window.history.replaceState({}, '', window.location.pathname);
-      setAboutPageOpen(false);
-    }
     clearEPassQuery();
     setRegistrationSuccess(null);
     setActiveEventPageId(null);
+    setActiveArenaId(null);
+    setAboutPageOpen(false);
+    window.history.pushState({ acesPage: 'home', acesSection: href }, '', window.location.pathname);
     setTimeout(() => {
       if (href === '#top') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -264,6 +294,19 @@ export default function App() {
       ) : activeEventPage ? (
         <EventDetailPage
           event={activeEventPage}
+          activeArenaId={activeArenaId}
+          onSelectArena={(arenaId) => {
+            window.history.pushState(
+              { acesPage: 'event', acesEventId: activeEventPage.id, acesArenaId: arenaId },
+              '',
+              window.location.pathname
+            );
+            setActiveArenaId(arenaId);
+          }}
+          onBackToArenas={() => {
+            if (window.history.state?.acesArenaId) window.history.back();
+            else setActiveArenaId(null);
+          }}
           onBack={handleBackHome}
           onRegistered={handleRegistrationSuccess}
         />
