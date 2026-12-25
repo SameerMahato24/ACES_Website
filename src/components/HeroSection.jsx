@@ -101,7 +101,14 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
         className="aces-hero-bg relative isolate flex min-h-[96vh] items-center overflow-hidden pt-28 pb-14 sm:pt-32 sm:pb-16 lg:min-h-screen"
       >
         {isDark && (
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[42%] overflow-hidden sm:h-[46%]">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[58%] overflow-hidden"
+            style={{
+              maskImage: 'radial-gradient(ellipse 110% 95% at 50% 100%, #000 34%, transparent 100%)',
+              WebkitMaskImage: 'radial-gradient(ellipse 110% 95% at 50% 100%, #000 34%, transparent 100%)',
+            }}
+          >
             <div className="absolute -inset-8 overflow-hidden">
               <Grainient
                 className="h-full w-full scale-105 blur-[24px]"
