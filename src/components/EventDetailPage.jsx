@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import DiscoBall from './DiscoBall';
 import DigitalPassCard from './DigitalPassCard';
 import AarambhIgnitionIntro, { AarambhEmberDrift } from './AarambhIgnitionIntro';
+import RotatingText from './RotatingText';
 import { authorizedRegistrationFetch } from '../utils/apiAuth';
 import {
   ArrowLeft,
@@ -428,6 +429,23 @@ function AarambhStageHeader({ event }) {
         <p className="mt-3 font-[family-name:var(--font-serif-accent)] text-2xl italic text-amber-100/85 sm:text-3xl">
           &ldquo;{event.tagline}&rdquo;
         </p>
+        <div className="mt-4 flex flex-wrap items-center gap-2 text-sm font-medium text-stone-300 sm:text-base">
+          <Sparkles className="h-4 w-4 shrink-0 text-amber-300" />
+          <span>For the</span>
+          <RotatingText
+            texts={['artists', 'players', 'performers', 'builders', 'creators']}
+            effect="slide"
+            direction="up"
+            highlight
+            highlightColor="#d6ad55"
+            staggerFrom="last"
+            staggerDuration={0.025}
+            splitLevelClassName="overflow-hidden pb-0.5 sm:pb-1"
+            rotationInterval={2200}
+            mainClassName="inline-flex min-w-[6.8rem] align-middle font-bold"
+          />
+          <span>who make ideas happen.</span>
+        </div>
         <p className="mt-4 max-w-3xl text-sm leading-relaxed text-stone-400 sm:text-base">
           {event.description}
         </p>

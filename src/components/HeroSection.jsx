@@ -101,7 +101,7 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
         className="aces-hero-bg relative isolate flex min-h-[96vh] items-center overflow-hidden pt-28 pb-14 sm:pt-32 sm:pb-16 lg:min-h-screen"
       >
         {isDark && (
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[42%] overflow-hidden sm:h-[46%]">
             <div className="absolute -inset-8 overflow-hidden">
               <Grainient
                 className="h-full w-full scale-105 blur-[24px]"
@@ -111,11 +111,12 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
                 bands={1}
                 silk={0.4}
                 softness={1}
+                speed={0.22}
                 intro={false}
                 interactive={false}
               />
             </div>
-            <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,10,12,0.62)_0%,rgba(10,10,12,0.38)_55%,rgba(10,10,12,0.22)_100%)]" />
+            <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(10,10,12,0.38)_0%,rgba(10,10,12,0.18)_48%,transparent_100%)]" />
           </div>
         )}
         <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
