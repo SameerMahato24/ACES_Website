@@ -4,6 +4,7 @@ import DiscoBall from './DiscoBall';
 import DigitalPassCard from './DigitalPassCard';
 import AarambhIgnitionIntro, { AarambhEmberDrift } from './AarambhIgnitionIntro';
 import RotatingText from './RotatingText';
+import SpecularButton from './SpecularButton';
 import { authorizedRegistrationFetch } from '../utils/apiAuth';
 import {
   ArrowLeft,
@@ -1136,20 +1137,38 @@ export default function EventDetailPage({ event, activeArenaId = null, onSelectA
                   <ShieldCheck className="h-4 w-4 shrink-0" style={{ color: isAarambh ? '#c3a160' : activeFormAccent }} />
                   <span>Instant verified pass saved &amp; emailed automatically</span>
                 </div>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className={`${isAarambh ? 'antra-btn-gold text-white' : 'event-cta-btn'} inline-flex min-w-[200px] cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-3 text-sm disabled:cursor-not-allowed disabled:opacity-60`}
-                >
-                  {submitting ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Registering...</span>
-                    </>
-                  ) : (
-                    <span>Complete Registration</span>
-                  )}
-                </button>
+                {(isAarambh || event.id === 'aces-freshers-party') ? (
+                  <SpecularButton
+                    type="submit"
+                    disabled={submitting}
+                    size="md"
+                    radius={999}
+                    tint="#c5a65a"
+                    tintOpacity={0.16}
+                    textColor="#fffaf0"
+                    lineColor="#f7d98a"
+                    baseColor="#8c6d34"
+                    intensity={1.15}
+                    idleIntensity={0.32}
+                    shineSize={12}
+                    shineFade={38}
+                    thickness={1.4}
+                    glow={0.8}
+                    followMouse
+                    proximity={250}
+                    className="min-w-[220px] px-6 py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {submitting ? <><Loader2 className="h-4 w-4 animate-spin" /><span>Registering...</span></> : <span>Complete Registration</span>}
+                  </SpecularButton>
+                ) : (
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className={`${isAarambh ? 'antra-btn-gold text-white' : 'event-cta-btn'} inline-flex min-w-[200px] cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-3 text-sm disabled:cursor-not-allowed disabled:opacity-60`}
+                  >
+                    {submitting ? <><Loader2 className="h-4 w-4 animate-spin" /><span>Registering...</span></> : <span>Complete Registration</span>}
+                  </button>
+                )}
               </div>
             </form>
           )}

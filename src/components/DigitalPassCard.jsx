@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   CheckCircle2,
@@ -13,6 +13,8 @@ import {
   Users,
 } from 'lucide-react';
 import { getPassTheme } from '../config/passThemes';
+
+const Lanyard = lazy(() => import('./Lanyard'));
 
 function ThemeMotifSvg({ motif, palette, isLight }) {
   const lineAlpha = isLight ? 0.22 : 0.16;
@@ -182,6 +184,36 @@ function getExtraPreferences(registration) {
     }));
 }
 
+function lanyardPassImage(registration) {
+  const escapeXml = (value) => String(value || '').replace(/[<>&"']/g, (char) => ({
+    '<': '&lt;',
+    '>': '&gt;',
+    '&': '&amp;',
+    '"': '&quot;',
+    "'": '&apos;',
+  })[char]);
+  const passNumber = registration.pass_number || registration.registration_code || 'ACES PASS';
+  const eventName = registration.extra_details?.competition || registration.event_title || 'ACES Event';
+  const qr = registration.qr_data_url
+    ? `<image href="${escapeXml(registration.qr_data_url)}" x="438" y="653" width="142" height="142" preserveAspectRatio="xMidYMid meet" />`
+    : '';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="900" viewBox="0 0 640 900">
+    <defs><linearGradient id="bg" x2="0.9" y2="1"><stop stop-color="#10232c"/><stop offset="1" stop-color="#071116"/></linearGradient><linearGradient id="edge"><stop stop-color="#55e4f2"/><stop offset="1" stop-color="#c9a75e"/></linearGradient></defs>
+    <rect width="640" height="900" rx="42" fill="url(#bg)"/><rect x="12" y="12" width="616" height="876" rx="34" fill="none" stroke="url(#edge)" stroke-width="5"/>
+    <circle cx="320" cy="166" r="70" fill="#0d1c23" stroke="#55dce8" stroke-width="3"/><text x="320" y="177" fill="#7de8f0" font-family="Arial,sans-serif" font-size="42" font-weight="700" text-anchor="middle">ACES</text>
+    <text x="320" y="291" fill="#80e9ee" font-family="Arial,sans-serif" font-size="24" font-weight="700" letter-spacing="5" text-anchor="middle">OFFICIAL E-PASS</text>
+    <text x="320" y="359" fill="#ffffff" font-family="Arial,sans-serif" font-size="34" font-weight="700" text-anchor="middle">${escapeXml(eventName)}</text>
+    <text x="320" y="414" fill="#a8bec2" font-family="Arial,sans-serif" font-size="18" letter-spacing="3" text-anchor="middle">PASS HOLDER</text>
+    <text x="320" y="468" fill="#ffffff" font-family="Arial,sans-serif" font-size="31" font-weight="700" text-anchor="middle">${escapeXml(registration.full_name)}</text>
+    <rect x="52" y="522" width="536" height="2" fill="#2a4147"/>
+    <text x="62" y="577" fill="#89a0a6" font-family="Arial,sans-serif" font-size="16" letter-spacing="2">PASS ID</text>
+    <text x="62" y="614" fill="#e4c779" font-family="Arial,sans-serif" font-size="23" font-weight="700">${escapeXml(passNumber)}</text>
+    ${qr}
+    <text x="508" y="823" fill="#7de8f0" font-family="Arial,sans-serif" font-size="15" letter-spacing="3" text-anchor="middle">ACES · VERIFIED</text>
+  </svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
 export default function DigitalPassCard({
   registration,
   passToken,
@@ -189,6 +221,7 @@ export default function DigitalPassCard({
   onRegisterAnother,
   onDone,
   onOpenEPass,
+  presentation = 'flat',
 }) {
   const reduceMotion = useReducedMotion();
   const cardRef = useRef(null);
@@ -291,6 +324,28 @@ export default function DigitalPassCard({
       )}
 
       {/* Minimal Architectural Two-Panel Event Pass */}
+      {presentation === 'lanyard' ? (
+        <div className="mx-auto mt-5 h-[390px] w-full max-w-[520px] overflow-hidden rounded-2xl sm:h-[480px]">
+          <Suspense fallback={<div className="h-full animate-pulse rounded-2xl bg-cyan-950/35" />}>
+            <Lanyard
+              frontImage={lanyardPassImage(registration)}
+              imageFit="contain"
+              cardColor="#071116"
+              orientation="portrait"
+              finish="holographic"
+              size={0.7}
+              strapColor="#12242a"
+              metal="silver"
+              gravity={0.95}
+              damping={0.58}
+              breeze={0.22}
+              interactive
+              intro
+              className="h-full w-full"
+            />
+          </Suspense>
+        </div>
+      ) : (
       <motion.div
         initial={reduceMotion ? false : { opacity: 0, y: 20, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -624,6 +679,7 @@ export default function DigitalPassCard({
           </div>
         </div>
       </motion.div>
+      )}
 
       {/* Crisp Action Bar */}
       <div className="mt-7 flex flex-wrap justify-center gap-2.5">

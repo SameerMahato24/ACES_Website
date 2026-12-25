@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import AnimatedAcesLogo from './AnimatedAcesLogo';
 import Grainient from './Grainient';
+import GhostFibers from './GhostFibers';
 
 const ease = [0.22, 1, 0.36, 1];
 const HERO_SENTENCE = 'ACES brings Computer Engineering students together through workshops, competitions, and campus events. Find your people, try something new, and build what comes next.';
@@ -123,6 +124,29 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
                 interactive={false}
               />
             </div>
+            <GhostFibers
+              className="absolute inset-0 opacity-55"
+              glowColor="#c9971d"
+              lineColor="#fde68a"
+              secondaryColor="#733b18"
+              gradient="depth"
+              layers={2}
+              waves={0.8}
+              twist={1.2}
+              threads={56}
+              fiberStyle="dots"
+              depthOfField={0.75}
+              hoverEffect="focus"
+              speed={0.24}
+              flow={0.18}
+              particles={0.25}
+              sparkle={0.65}
+              glow={0.55}
+              brightness={0.7}
+              vignette={0.6}
+              intro
+              mouseInteraction
+            />
             <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(10,10,12,0.38)_0%,rgba(10,10,12,0.18)_48%,transparent_100%)]" />
           </div>
         )}
