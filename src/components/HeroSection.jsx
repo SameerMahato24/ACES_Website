@@ -100,40 +100,39 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
         id="top"
         className="aces-hero-bg relative isolate flex min-h-[96vh] items-center overflow-hidden pt-28 pb-14 sm:pt-32 sm:pb-16 lg:min-h-screen"
       >
-        {isDark && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[58%] overflow-hidden"
-            style={{
-              maskImage: 'radial-gradient(ellipse 110% 95% at 50% 100%, #000 34%, transparent 100%)',
-              WebkitMaskImage: 'radial-gradient(ellipse 110% 95% at 50% 100%, #000 34%, transparent 100%)',
-            }}
-          >
-            <GhostFibers
-              className="absolute inset-0 opacity-55"
-              glowColor="#c9971d"
-              lineColor="#fde68a"
-              secondaryColor="#733b18"
-              gradient="depth"
-              layers={2}
-              waves={0.8}
-              twist={1.2}
-              threads={56}
-              fiberStyle="dots"
-              depthOfField={0.75}
-              hoverEffect="focus"
-              speed={0.24}
-              flow={0.18}
-              particles={0.25}
-              sparkle={0.65}
-              glow={0.55}
-              brightness={0.7}
-              vignette={0.6}
-              intro
-              mouseInteraction
-            />
-          </div>
-        )}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[58%] overflow-hidden"
+          style={{
+            maskImage: 'radial-gradient(ellipse 110% 95% at 50% 100%, #000 34%, transparent 100%)',
+            WebkitMaskImage: 'radial-gradient(ellipse 110% 95% at 50% 100%, #000 34%, transparent 100%)',
+          }}
+        >
+          <GhostFibers
+            className={`absolute inset-0 ${isDark ? 'opacity-55' : 'opacity-25'}`}
+            glowColor={isDark ? '#c9971d' : '#b77a12'}
+            lineColor={isDark ? '#fde68a' : '#9a6210'}
+            secondaryColor={isDark ? '#733b18' : '#c5a65a'}
+            gradient="depth"
+            layers={2}
+            waves={0.8}
+            twist={1.2}
+            threads={56}
+            fiberStyle="dots"
+            depthOfField={0.75}
+            hoverEffect="focus"
+            speed={0.24}
+            flow={0.18}
+            particles={0.25}
+            sparkle={0.65}
+            glow={isDark ? 0.55 : 0.32}
+            brightness={isDark ? 0.7 : 0.48}
+            vignette={0.6}
+            lightMode={!isDark}
+            intro
+            mouseInteraction
+          />
+        </div>
         <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
           <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
             <div className="flex flex-col items-center gap-8">
