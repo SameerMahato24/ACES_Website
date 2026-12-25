@@ -110,9 +110,9 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
         >
           <GhostFibers
             className={`absolute inset-0 ${isDark ? 'opacity-55' : 'opacity-25'}`}
-            glowColor={isDark ? '#c9971d' : '#b77a12'}
-            lineColor={isDark ? '#fde68a' : '#9a6210'}
-            secondaryColor={isDark ? '#733b18' : '#c5a65a'}
+            glowColor={isDark ? '#c9971d' : '#38bdf8'}
+            lineColor={isDark ? '#fde68a' : '#bae6fd'}
+            secondaryColor={isDark ? '#733b18' : '#075985'}
             gradient="depth"
             layers={2}
             waves={0.8}

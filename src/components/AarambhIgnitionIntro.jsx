@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 
 /** Layered flame with a hot core and restrained, natural flicker. */
-function FlameEmblem() {
+function FlameEmblem({ large = false }) {
   const reduceMotion = useReducedMotion();
 
   return (
@@ -11,7 +11,7 @@ function FlameEmblem() {
       initial={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.72, y: 12 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-      className="relative mb-5 flex items-center justify-center"
+      className={`relative flex items-center justify-center ${large ? '' : 'mb-5'}`}
     >
       <motion.div
         aria-hidden="true"
@@ -21,12 +21,12 @@ function FlameEmblem() {
             : { opacity: [0.3, 0.52, 0.36], scale: [0.88, 1.06, 0.94] }
         }
         transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none absolute h-32 w-32 rounded-full bg-[radial-gradient(ellipse,rgba(255,132,24,0.34)_0%,rgba(191,58,10,0.16)_43%,transparent_72%)] blur-2xl"
+        className={`pointer-events-none absolute rounded-full bg-[radial-gradient(ellipse,rgba(255,132,24,0.34)_0%,rgba(191,58,10,0.16)_43%,transparent_72%)] blur-2xl ${large ? 'h-64 w-64 sm:h-80 sm:w-80' : 'h-32 w-32'}`}
       />
 
       <svg
         viewBox="0 0 160 180"
-        className="relative z-10 h-28 w-28 overflow-visible sm:h-32 sm:w-32"
+        className={`relative z-10 overflow-visible ${large ? 'h-48 w-48 sm:h-60 sm:w-60' : 'h-28 w-28 sm:h-32 sm:w-32'}`}
         aria-hidden="true"
       >
         <defs>
@@ -380,68 +380,83 @@ export default function AarambhIgnitionIntro({ isOpen, onEnter }) {
             Skip
           </button>
 
-          {/* Clean minimal center lockup: Flame Emblem -> ACES PRESENTS -> AARAMBH */}
+          {/* Editorial event lockup with a dedicated flame visual. */}
           <motion.div
             initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: reduceMotion ? 0.01 : 0.85, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 flex w-full max-w-3xl flex-col items-center px-3"
+            className="relative z-10 grid w-full max-w-6xl items-center gap-2 px-5 py-4 sm:gap-4 sm:px-10 sm:py-10 md:grid-cols-[1.05fr_0.95fr] md:gap-10 lg:px-14"
           >
-            {/* Fire Ignition Flame graphic right on top of ACES PRESENTS */}
-            <FlameEmblem />
+            <div className="order-2 text-center md:order-1 md:text-left">
+              <motion.div
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.2, duration: 0.5 }}
+                className="inline-flex items-center gap-2 rounded-full border border-amber-200/20 bg-white/[0.035] px-3.5 py-2 font-mono text-[10px] font-semibold tracking-[0.2em] text-amber-200/90 uppercase backdrop-blur-md"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-300 shadow-[0_0_12px_rgba(253,230,138,0.85)]" />
+                ACES · Annual Conclave
+              </motion.div>
 
-            <motion.p
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.25, duration: 0.55 }}
-              className="font-mono text-[11px] font-semibold tracking-[0.38em] text-amber-200/85 uppercase sm:text-xs"
-            >
-              ACES PRESENTS
-            </motion.p>
+              <motion.h2
+                initial={reduceMotion ? false : { opacity: 0, y: 12, letterSpacing: '0.2em' }}
+                animate={{ opacity: 1, y: 0, letterSpacing: '0.075em' }}
+                transition={{ duration: 0.9, delay: 0.32, ease: [0.16, 1, 0.3, 1] }}
+                className="aarambh-refined-text mt-5 whitespace-nowrap font-[family-name:var(--font-display)] text-[clamp(2.8rem,8vw,6rem)] leading-none font-extrabold drop-shadow-[0_0_28px_rgba(217,130,43,0.22)]"
+              >
+                AARAMBH
+              </motion.h2>
 
-            <motion.h2
-              initial={reduceMotion ? false : { opacity: 0, letterSpacing: '0.22em', scale: 0.94 }}
-              animate={{ opacity: 1, letterSpacing: '0.08em', scale: 1 }}
-              transition={{ duration: 0.95, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="aarambh-refined-text mt-3 max-w-full whitespace-nowrap font-[family-name:var(--font-display)] leading-none font-extrabold drop-shadow-[0_0_32px_rgba(217,130,43,0.3)]"
-              style={{
-                fontSize: 'clamp(2rem, 8vw, 6.75rem)',
-                letterSpacing: 'clamp(0.02em, 0.8vw, 0.08em)',
-              }}
-            >
-              AARAMBH
-            </motion.h2>
+              <motion.p
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.62, duration: 0.5 }}
+                className="mt-4 font-[family-name:var(--font-serif-accent)] text-xl italic tracking-wide text-amber-100/90 sm:text-2xl"
+              >
+                Nine arenas · Where ideas ignite
+              </motion.p>
+              <p className="mx-auto mt-4 max-w-lg text-sm leading-7 text-stone-300/80 md:mx-0 sm:text-base">
+                A campus-wide celebration of creativity, competition and engineering. Find your arena, bring your team and make your mark.
+              </p>
 
-            {/* Hairline warm accent divider */}
+              <div className="mt-6 flex flex-wrap justify-center gap-2 md:justify-start">
+                {['Create', 'Compete', 'Build'].map((label) => (
+                  <span key={label} className="rounded-full border border-white/10 bg-white/[0.035] px-3 py-1.5 font-mono text-[9px] font-medium tracking-[0.16em] text-stone-300/80 uppercase">
+                    {label}
+                  </span>
+                ))}
+              </div>
+
+              <motion.button
+                type="button"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.82, duration: 0.5 }}
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={onEnter}
+                className="group mt-8 inline-flex cursor-pointer items-center gap-3 rounded-full border border-amber-200/55 bg-[linear-gradient(120deg,#f4d48b,#bf8b3e)] px-6 py-3.5 text-xs font-bold tracking-[0.14em] text-[#18110a] uppercase shadow-[0_12px_36px_rgba(188,127,43,0.18)] transition hover:border-amber-100 hover:brightness-110"
+              >
+                <span>Enter AARAMBH</span>
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </motion.button>
+            </div>
+
             <motion.div
-              initial={{ scaleX: 0, opacity: 0 }}
-              animate={{ scaleX: 1, opacity: 1 }}
-              transition={{ delay: 0.65, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-5 h-px w-44 origin-center bg-gradient-to-r from-transparent via-amber-300/65 to-transparent"
-            />
-
-            <motion.p
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.78, duration: 0.55 }}
-              className="mt-4 font-[family-name:var(--font-serif-accent)] text-xl italic tracking-wide text-stone-200/88 sm:text-2xl"
+              initial={reduceMotion ? false : { opacity: 0, scale: 0.92, x: 18 }}
+              animate={{ opacity: 1, scale: 1, x: 0 }}
+              transition={{ delay: 0.22, duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+              className="relative order-1 mx-auto flex aspect-square w-full max-w-[220px] items-center justify-center md:order-2 md:max-w-[420px]"
             >
-              Nine arenas · Where ideas ignite
-            </motion.p>
-
-            <motion.button
-              type="button"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.0, duration: 0.5 }}
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={onEnter}
-              className="group mt-9 inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-amber-300/45 bg-amber-300/12 px-7 py-3 text-xs font-semibold tracking-[0.18em] text-amber-100 uppercase backdrop-blur-md transition hover:border-amber-200/80 hover:bg-amber-300 hover:text-[#120d06]"
-            >
-              <span>Enter AARAMBH</span>
-              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-            </motion.button>
+              <div aria-hidden="true" className="absolute inset-[8%] rounded-full border border-amber-200/15 bg-[radial-gradient(circle_at_50%_50%,rgba(245,158,11,0.12),rgba(57,28,12,0.08)_48%,transparent_72%)] shadow-[inset_0_0_75px_rgba(244,170,54,0.06)]" />
+              <div aria-hidden="true" className="absolute inset-[16%] rounded-full border border-dashed border-amber-100/10" />
+              <div aria-hidden="true" className="absolute inset-[25%] rounded-full border border-amber-100/[0.07]" />
+              <div aria-hidden="true" className="absolute top-[13%] left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-amber-200 shadow-[0_0_20px_rgba(253,230,138,0.9)]" />
+              <FlameEmblem large />
+              <div className="absolute bottom-[12%] rounded-full border border-amber-200/15 bg-[#100c08]/70 px-3.5 py-1.5 font-mono text-[9px] font-semibold tracking-[0.18em] text-amber-100/75 uppercase backdrop-blur-md">
+                Ignite your arena
+              </div>
+            </motion.div>
           </motion.div>
         </motion.div>
       )}
