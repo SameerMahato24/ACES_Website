@@ -188,13 +188,13 @@ export default function App() {
   };
 
   const handleBackHome = () => {
-    if (window.history.state?.acesEventId) {
-      window.history.back();
-      return;
-    }
     clearEPassQuery();
     setRegistrationSuccess(null);
     setActiveEventPageId(null);
+    setEpassView(null);
+    setAboutPageOpen(false);
+    setActiveArenaId(null);
+    window.history.replaceState({ acesPage: 'home', acesSection: '#top' }, '', window.location.pathname);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 

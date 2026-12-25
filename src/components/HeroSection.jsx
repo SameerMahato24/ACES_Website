@@ -11,6 +11,7 @@ import {
   Award,
 } from 'lucide-react';
 import AnimatedAcesLogo from './AnimatedAcesLogo';
+import Grainient from './Grainient';
 
 const ease = [0.22, 1, 0.36, 1];
 const HERO_SENTENCE = 'ACES brings Computer Engineering students together through workshops, competitions, and campus events. Find your people, try something new, and build what comes next.';
@@ -99,6 +100,22 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
         id="top"
         className="aces-hero-bg relative isolate flex min-h-[96vh] items-center overflow-hidden pt-28 pb-14 sm:pt-32 sm:pb-16 lg:min-h-screen"
       >
+        {isDark && (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+            <Grainient
+              className="h-full w-full"
+              colors={['#120f17', '#3f0d1a', '#be123c', '#fb923c', '#fde68a']}
+              angle={150}
+              flow={0.8}
+              bands={1}
+              silk={0.4}
+              softness={1}
+              intro={false}
+              interactive={false}
+            />
+            <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,10,12,0.62)_0%,rgba(10,10,12,0.38)_55%,rgba(10,10,12,0.22)_100%)]" />
+          </div>
+        )}
         <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
           <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
             <div className="flex flex-col items-center gap-8">
