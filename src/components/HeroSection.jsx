@@ -109,10 +109,10 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
           }}
         >
           <GhostFibers
-            className={`absolute inset-0 ${isDark ? 'opacity-55' : 'opacity-25'}`}
-            glowColor={isDark ? '#c9971d' : '#38bdf8'}
-            lineColor={isDark ? '#fde68a' : '#bae6fd'}
-            secondaryColor={isDark ? '#733b18' : '#075985'}
+            className={`absolute inset-0 ${isDark ? 'opacity-55' : 'opacity-50'}`}
+            glowColor={isDark ? '#c9971d' : '#0284c7'}
+            lineColor={isDark ? '#fde68a' : '#075985'}
+            secondaryColor={isDark ? '#733b18' : '#1d4ed8'}
             gradient="depth"
             layers={2}
             waves={0.8}
@@ -125,8 +125,8 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
             flow={0.18}
             particles={0.25}
             sparkle={0.65}
-            glow={isDark ? 0.55 : 0.32}
-            brightness={isDark ? 0.7 : 0.48}
+            glow={isDark ? 0.55 : 0.4}
+            brightness={isDark ? 0.7 : 0.78}
             vignette={0.6}
             lightMode={!isDark}
             intro
