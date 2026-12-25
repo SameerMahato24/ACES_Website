@@ -102,17 +102,19 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
       >
         {isDark && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-            <Grainient
-              className="h-full w-full"
-              colors={['#120f17', '#3f0d1a', '#be123c', '#fb923c', '#fde68a']}
-              angle={150}
-              flow={0.8}
-              bands={1}
-              silk={0.4}
-              softness={1}
-              intro={false}
-              interactive={false}
-            />
+            <div className="absolute -inset-8 overflow-hidden">
+              <Grainient
+                className="h-full w-full scale-105 blur-[24px]"
+                colors={['#120f17', '#3f0d1a', '#be123c', '#fb923c', '#fde68a']}
+                angle={150}
+                flow={0.8}
+                bands={1}
+                silk={0.4}
+                softness={1}
+                intro={false}
+                interactive={false}
+              />
+            </div>
             <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,10,12,0.62)_0%,rgba(10,10,12,0.38)_55%,rgba(10,10,12,0.22)_100%)]" />
           </div>
         )}
