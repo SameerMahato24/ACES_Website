@@ -5,134 +5,119 @@ import { ArrowRight } from 'lucide-react';
 /** Layered flame with a hot core and restrained, natural flicker. */
 function FlameEmblem() {
   const reduceMotion = useReducedMotion();
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return undefined;
+
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const width = 240;
+    const height = 280;
+    canvas.width = width * ratio;
+    canvas.height = height * ratio;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+    let frame = 0;
+    const draw = (now) => {
+      const t = now / 1000;
+      const cx = width / 2;
+      const base = 226;
+      ctx.clearRect(0, 0, width, height);
+
+      const bed = ctx.createRadialGradient(cx, base - 10, 2, cx, base - 10, 86);
+      bed.addColorStop(0, 'rgba(255, 113, 24, 0.2)');
+      bed.addColorStop(0.52, 'rgba(174, 47, 11, 0.1)');
+      bed.addColorStop(1, 'rgba(174, 47, 11, 0)');
+      ctx.fillStyle = bed;
+      ctx.fillRect(0, 90, width, height - 90);
+
+      const tongues = [
+        { x: -31, w: 35, h: 92, phase: 0.3, alpha: 0.7, colors: ['#57180d', '#c44412', '#ff8a20'] },
+        { x: 34, w: 38, h: 120, phase: 2.1, alpha: 0.76, colors: ['#641b0c', '#db4a0d', '#ff9c26'] },
+        { x: -4, w: 68, h: 174, phase: 1.2, alpha: 0.94, colors: ['#76200a', '#ed5611', '#ffae38'] },
+      ];
+
+      tongues.forEach((tongue, index) => {
+        const sway = Math.sin(t * (1.25 + index * 0.17) + tongue.phase) * (5 + index * 1.5);
+        const pulse = 1 + Math.sin(t * (2.1 + index * 0.14) + tongue.phase) * 0.035;
+        const x = cx + tongue.x;
+        const w = tongue.w * pulse;
+        const h = tongue.h * (1 + Math.sin(t * 1.6 + tongue.phase) * 0.025);
+        const top = base - h;
+        const path = new Path2D();
+        path.moveTo(x - w * 0.48, base);
+        path.bezierCurveTo(x - w * 0.72, base - h * 0.2, x - w * 0.35 + sway, base - h * 0.46, x - w * 0.1 + sway, top + h * 0.28);
+        path.bezierCurveTo(x + sway * 0.1, top + h * 0.12, x - w * 0.02 - sway * 0.2, top + h * 0.06, x + sway * 0.08, top);
+        path.bezierCurveTo(x + w * 0.34 + sway, top + h * 0.24, x + w * 0.22 - sway, base - h * 0.28, x + w * 0.5, base);
+        path.closePath();
+
+        const gradient = ctx.createLinearGradient(0, base, 0, top);
+        gradient.addColorStop(0, tongue.colors[0]);
+        gradient.addColorStop(0.54, tongue.colors[1]);
+        gradient.addColorStop(1, tongue.colors[2]);
+        ctx.globalAlpha = tongue.alpha;
+        ctx.fillStyle = gradient;
+        ctx.shadowColor = 'rgba(255, 92, 16, 0.28)';
+        ctx.shadowBlur = 14;
+        ctx.fill(path);
+        ctx.shadowBlur = 0;
+      });
+
+      // A narrow hot core and a soft heat veil keep the flame volumetric.
+      ctx.globalAlpha = 0.9;
+      const corePath = new Path2D();
+      const coreSway = Math.sin(t * 2.7) * 3;
+      corePath.moveTo(cx - 21, base - 2);
+      corePath.bezierCurveTo(cx - 39, base - 38, cx - 10 + coreSway, base - 62, cx + coreSway, base - 116);
+      corePath.bezierCurveTo(cx + 26 + coreSway, base - 84, cx + 17, base - 44, cx + 26, base - 17);
+      corePath.bezierCurveTo(cx + 13, base - 3, cx - 8, base + 1, cx - 21, base - 2);
+      corePath.closePath();
+      const core = ctx.createLinearGradient(0, base, 0, base - 116);
+      core.addColorStop(0, 'rgba(255, 166, 49, 0.9)');
+      core.addColorStop(0.58, 'rgba(255, 222, 139, 0.96)');
+      core.addColorStop(1, 'rgba(255, 249, 222, 0.82)');
+      ctx.fillStyle = core;
+      ctx.fill(corePath);
+      ctx.globalAlpha = 1;
+
+      for (let i = 0; i < 11; i += 1) {
+        const phase = (t * (0.22 + (i % 4) * 0.035) + i * 0.173) % 1;
+        const x = cx + Math.sin(t * 0.9 + i * 2.4) * (14 + (i % 3) * 7);
+        const y = base - 12 - phase * 162;
+        const radius = (1.1 + (i % 3) * 0.45) * (1 - phase * 0.42);
+        const alpha = Math.sin(Math.PI * phase) * 0.68;
+        const spark = ctx.createRadialGradient(x, y, 0, x, y, radius * 3.2);
+        spark.addColorStop(0, `rgba(255, 241, 190, ${alpha})`);
+        spark.addColorStop(0.35, `rgba(255, 164, 55, ${alpha * 0.72})`);
+        spark.addColorStop(1, 'rgba(255, 120, 24, 0)');
+        ctx.fillStyle = spark;
+        ctx.beginPath();
+        ctx.arc(x, y, radius * 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (!reduceMotion) frame = window.requestAnimationFrame(draw);
+    };
+
+    draw(0);
+    return () => window.cancelAnimationFrame(frame);
+  }, [reduceMotion]);
 
   return (
     <motion.div
-      initial={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.72, y: 12 }}
+      initial={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.88, y: 8 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
-      transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-      className="relative mb-5 flex items-center justify-center"
+      transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+      className="relative mb-5 grid h-36 w-36 place-items-center rounded-full border border-amber-100/10 bg-[radial-gradient(circle_at_50%_68%,rgba(112,44,14,0.24),rgba(18,13,9,0.16)_58%,rgba(255,255,255,0.015)_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_18px_55px_rgba(0,0,0,0.2)] sm:h-40 sm:w-40"
     >
-      <motion.div
-        aria-hidden="true"
-        animate={
-          reduceMotion
-            ? undefined
-            : { opacity: [0.3, 0.52, 0.36], scale: [0.88, 1.06, 0.94] }
-        }
-        transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none absolute h-36 w-36 rounded-full bg-[radial-gradient(ellipse,rgba(255,155,50,0.28)_0%,rgba(155,56,14,0.16)_46%,transparent_74%)] blur-2xl"
-      />
-
-      <svg
-        viewBox="0 0 160 180"
-        className="relative z-10 h-28 w-28 overflow-visible sm:h-32 sm:w-32"
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id="flameOuter" x1="20%" y1="100%" x2="75%" y2="0%">
-            <stop offset="0%" stopColor="#59180d" />
-            <stop offset="35%" stopColor="#a83212" />
-            <stop offset="72%" stopColor="#ec681c" />
-            <stop offset="100%" stopColor="#ffd37b" />
-          </linearGradient>
-          <linearGradient id="flameTongue" x1="30%" y1="100%" x2="75%" y2="5%">
-            <stop offset="0%" stopColor="#d73a12" />
-            <stop offset="58%" stopColor="#ff8b22" />
-            <stop offset="100%" stopColor="#ffe6a0" />
-          </linearGradient>
-          <radialGradient id="flameCore" cx="50%" cy="80%" r="78%">
-            <stop offset="0%" stopColor="#fffdf0" />
-            <stop offset="45%" stopColor="#fff0b0" />
-            <stop offset="100%" stopColor="#ffb642" />
-          </radialGradient>
-          <filter id="flameSoftGlow" x="-55%" y="-45%" width="210%" height="210%">
-            <feGaussianBlur stdDeviation="4.5" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
-
-        <ellipse cx="80" cy="163" rx="32" ry="6" fill="#f97316" opacity="0.16" filter="url(#flameSoftGlow)" />
-        <g filter="url(#flameSoftGlow)">
-          <motion.path
-            d="M81 164 C57 165 38 154 31 137 C21 114 32 93 47 76 C55 67 59 59 60 48 C72 58 76 69 73 83 C86 73 91 55 92 34 C105 47 111 63 107 81 C120 74 127 61 128 48 C141 67 147 86 143 108 C139 139 117 160 94 164 C89 165 85 165 81 164 Z"
-            fill="url(#flameOuter)"
-            animate={
-              reduceMotion
-                ? undefined
-                : {
-                    scaleY: [1, 1.035, 0.975, 1.02, 1],
-                    scaleX: [1, 0.985, 1.018, 0.99, 1],
-                    rotate: [0, -1.2, 1.3, -0.5, 0],
-                  }
-            }
-            transition={{ duration: 2.1, repeat: Infinity, ease: 'easeInOut' }}
-            style={{ transformOrigin: '82px 160px' }}
-          />
-          <motion.path
-            d="M58 151 C43 140 41 122 49 105 C56 91 67 82 68 67 C79 80 80 95 75 109 C88 99 95 84 96 69 C109 84 116 101 112 120 C108 140 94 152 78 155 C70 155 63 154 58 151 Z"
-            fill="url(#flameTongue)"
-            opacity="0.96"
-            animate={
-              reduceMotion
-                ? undefined
-                : {
-                    scaleY: [1, 1.06, 0.96, 1.035, 1],
-                    scaleX: [1, 0.96, 1.04, 0.98, 1],
-                  }
-            }
-            transition={{ duration: 1.55, delay: 0.12, repeat: Infinity, ease: 'easeInOut' }}
-            style={{ transformOrigin: '80px 151px' }}
-          />
-          <motion.path
-            d="M80 152 C70 146 67 135 71 123 C74 114 80 107 82 97 C91 107 96 118 95 130 C94 141 89 149 80 152 Z"
-            fill="url(#flameCore)"
-            animate={
-              reduceMotion
-                ? undefined
-                : { opacity: [0.9, 1, 0.82, 0.98, 0.9], scaleY: [1, 1.04, 0.98, 1.02, 1] }
-            }
-            transition={{ duration: 1.2, delay: 0.08, repeat: Infinity, ease: 'easeInOut' }}
-            style={{ transformOrigin: '82px 150px' }}
-          />
-        </g>
-
-        <motion.path
-          d="M48 152 C61 160 99 161 112 150"
-          fill="none"
-          stroke="#ffc45b"
-          strokeWidth="1.4"
-          strokeLinecap="round"
-          animate={reduceMotion ? undefined : { opacity: [0.28, 0.72, 0.35] }}
-          transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-        />
-
-        {/* A few hot flecks lift from the flame tip like sparks carried by heat. */}
-        {[0, 1, 2, 3].map((spark) => (
-          <motion.circle
-            key={spark}
-            cx={62 + spark * 12}
-            cy={spark % 2 === 0 ? 120 : 132}
-            r={spark % 2 === 0 ? 1.35 : 0.9}
-            fill={spark % 2 === 0 ? '#ffe7a0' : '#ff9c37'}
-            initial={false}
-            animate={reduceMotion ? undefined : {
-              x: [0, (spark - 1.5) * 7, (spark - 1.5) * 11],
-              y: [0, -15 - (spark % 2) * 5, -30 - (spark % 2) * 8],
-              opacity: [0, 0.9, 0],
-              scale: [0.55, 1, 0.35],
-            }}
-            transition={{ duration: 1.7 + spark * 0.22, delay: spark * 0.38, repeat: Infinity, ease: 'easeOut' }}
-          />
-        ))}
-      </svg>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-2 rounded-full border border-amber-100/[0.06]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(ellipse_at_50%_72%,rgba(245,111,25,0.14),transparent_62%)] blur-xl" />
+      <canvas ref={canvasRef} aria-hidden="true" className="relative z-10 h-[90%] w-[82%]" />
     </motion.div>
   );
 }
-
 /**
  * Restrained, cinematic Fire & Ash particle canvas for the AARAMBH ignition opening.
  * Intentionally minimalistic: deep obsidian ground, gentle warm horizon glow,
@@ -446,3 +431,4 @@ export default function AarambhIgnitionIntro({ isOpen, onEnter }) {
     </AnimatePresence>
   );
 }
+
