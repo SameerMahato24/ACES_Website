@@ -18,8 +18,7 @@
     "pg": "^8.23.1",
     "qrcode": "^1.5.4",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "three": "^0.188.0"
+    "react-dom": "^19.1.0"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.72.3",

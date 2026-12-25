@@ -37,7 +37,6 @@ export default function RegistrationSuccessPage({
           registration={registration}
           passToken={passToken}
           mode="success"
-          presentation="lanyard"
           onRegisterAnother={onRegisterAnother}
           onDone={onBackHome}
           onOpenEPass={onOpenEPass}

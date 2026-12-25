@@ -11,7 +11,6 @@ import {
   Award,
 } from 'lucide-react';
 import AnimatedAcesLogo from './AnimatedAcesLogo';
-import Grainient from './Grainient';
 import GhostFibers from './GhostFibers';
 
 const ease = [0.22, 1, 0.36, 1];
@@ -110,20 +109,6 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
               WebkitMaskImage: 'radial-gradient(ellipse 110% 95% at 50% 100%, #000 34%, transparent 100%)',
             }}
           >
-            <div className="absolute -inset-8 overflow-hidden">
-              <Grainient
-                className="h-full w-full scale-105 blur-[24px]"
-                colors={['#120f17', '#3f0d1a', '#be123c', '#fb923c', '#fde68a']}
-                angle={150}
-                flow={0.8}
-                bands={1}
-                silk={0.4}
-                softness={1}
-                speed={0.22}
-                intro={false}
-                interactive={false}
-              />
-            </div>
             <GhostFibers
               className="absolute inset-0 opacity-55"
               glowColor="#c9971d"
@@ -147,7 +132,6 @@ export default function HeroSection({ events, onOpenEventPage, onQuickRegister, 
               intro
               mouseInteraction
             />
-            <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(10,10,12,0.38)_0%,rgba(10,10,12,0.18)_48%,transparent_100%)]" />
           </div>
         )}
         <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
