@@ -4,118 +4,45 @@ import { ArrowRight } from 'lucide-react';
 
 /** Layered flame with a hot core and restrained, natural flicker. */
 function FlameEmblem() {
-  const reduceMotion = useReducedMotion();
-  const canvasRef = useRef(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext('2d');
-    if (!canvas || !ctx) return undefined;
-
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    const width = 240;
-    const height = 280;
-    canvas.width = width * ratio;
-    canvas.height = height * ratio;
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-
-    let frame = 0;
-    const draw = (now) => {
-      const t = now / 1000;
-      const cx = width / 2;
-      const base = 226;
-      ctx.clearRect(0, 0, width, height);
-
-      const bed = ctx.createRadialGradient(cx, base - 10, 2, cx, base - 10, 86);
-      bed.addColorStop(0, 'rgba(255, 113, 24, 0.2)');
-      bed.addColorStop(0.52, 'rgba(174, 47, 11, 0.1)');
-      bed.addColorStop(1, 'rgba(174, 47, 11, 0)');
-      ctx.fillStyle = bed;
-      ctx.fillRect(0, 90, width, height - 90);
-
-      const tongues = [
-        { x: -31, w: 35, h: 92, phase: 0.3, alpha: 0.7, colors: ['#57180d', '#c44412', '#ff8a20'] },
-        { x: 34, w: 38, h: 120, phase: 2.1, alpha: 0.76, colors: ['#641b0c', '#db4a0d', '#ff9c26'] },
-        { x: -4, w: 68, h: 174, phase: 1.2, alpha: 0.94, colors: ['#76200a', '#ed5611', '#ffae38'] },
-      ];
-
-      tongues.forEach((tongue, index) => {
-        const sway = Math.sin(t * (1.25 + index * 0.17) + tongue.phase) * (5 + index * 1.5);
-        const pulse = 1 + Math.sin(t * (2.1 + index * 0.14) + tongue.phase) * 0.035;
-        const x = cx + tongue.x;
-        const w = tongue.w * pulse;
-        const h = tongue.h * (1 + Math.sin(t * 1.6 + tongue.phase) * 0.025);
-        const top = base - h;
-        const path = new Path2D();
-        path.moveTo(x - w * 0.48, base);
-        path.bezierCurveTo(x - w * 0.72, base - h * 0.2, x - w * 0.35 + sway, base - h * 0.46, x - w * 0.1 + sway, top + h * 0.28);
-        path.bezierCurveTo(x + sway * 0.1, top + h * 0.12, x - w * 0.02 - sway * 0.2, top + h * 0.06, x + sway * 0.08, top);
-        path.bezierCurveTo(x + w * 0.34 + sway, top + h * 0.24, x + w * 0.22 - sway, base - h * 0.28, x + w * 0.5, base);
-        path.closePath();
-
-        const gradient = ctx.createLinearGradient(0, base, 0, top);
-        gradient.addColorStop(0, tongue.colors[0]);
-        gradient.addColorStop(0.54, tongue.colors[1]);
-        gradient.addColorStop(1, tongue.colors[2]);
-        ctx.globalAlpha = tongue.alpha;
-        ctx.fillStyle = gradient;
-        ctx.shadowColor = 'rgba(255, 92, 16, 0.28)';
-        ctx.shadowBlur = 14;
-        ctx.fill(path);
-        ctx.shadowBlur = 0;
-      });
-
-      // A narrow hot core and a soft heat veil keep the flame volumetric.
-      ctx.globalAlpha = 0.9;
-      const corePath = new Path2D();
-      const coreSway = Math.sin(t * 2.7) * 3;
-      corePath.moveTo(cx - 21, base - 2);
-      corePath.bezierCurveTo(cx - 39, base - 38, cx - 10 + coreSway, base - 62, cx + coreSway, base - 116);
-      corePath.bezierCurveTo(cx + 26 + coreSway, base - 84, cx + 17, base - 44, cx + 26, base - 17);
-      corePath.bezierCurveTo(cx + 13, base - 3, cx - 8, base + 1, cx - 21, base - 2);
-      corePath.closePath();
-      const core = ctx.createLinearGradient(0, base, 0, base - 116);
-      core.addColorStop(0, 'rgba(255, 166, 49, 0.9)');
-      core.addColorStop(0.58, 'rgba(255, 222, 139, 0.96)');
-      core.addColorStop(1, 'rgba(255, 249, 222, 0.82)');
-      ctx.fillStyle = core;
-      ctx.fill(corePath);
-      ctx.globalAlpha = 1;
-
-      for (let i = 0; i < 11; i += 1) {
-        const phase = (t * (0.22 + (i % 4) * 0.035) + i * 0.173) % 1;
-        const x = cx + Math.sin(t * 0.9 + i * 2.4) * (14 + (i % 3) * 7);
-        const y = base - 12 - phase * 162;
-        const radius = (1.1 + (i % 3) * 0.45) * (1 - phase * 0.42);
-        const alpha = Math.sin(Math.PI * phase) * 0.68;
-        const spark = ctx.createRadialGradient(x, y, 0, x, y, radius * 3.2);
-        spark.addColorStop(0, `rgba(255, 241, 190, ${alpha})`);
-        spark.addColorStop(0.35, `rgba(255, 164, 55, ${alpha * 0.72})`);
-        spark.addColorStop(1, 'rgba(255, 120, 24, 0)');
-        ctx.fillStyle = spark;
-        ctx.beginPath();
-        ctx.arc(x, y, radius * 3.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      if (!reduceMotion) frame = window.requestAnimationFrame(draw);
-    };
-
-    draw(0);
-    return () => window.cancelAnimationFrame(frame);
-  }, [reduceMotion]);
-
   return (
-    <motion.div
-      initial={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.88, y: 8 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-      className="relative mb-5 grid h-36 w-36 place-items-center rounded-full border border-amber-100/10 bg-[radial-gradient(circle_at_50%_68%,rgba(112,44,14,0.24),rgba(18,13,9,0.16)_58%,rgba(255,255,255,0.015)_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_18px_55px_rgba(0,0,0,0.2)] sm:h-40 sm:w-40"
-    >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-2 rounded-full border border-amber-100/[0.06]" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(ellipse_at_50%_72%,rgba(245,111,25,0.14),transparent_62%)] blur-xl" />
-      <canvas ref={canvasRef} aria-hidden="true" className="relative z-10 h-[90%] w-[82%]" />
-    </motion.div>
+    <div className="relative mb-5 grid h-36 w-36 place-items-center rounded-full border border-amber-100/10 bg-[radial-gradient(circle_at_50%_68%,rgba(91,42,19,0.26),rgba(18,13,9,0.16)_58%,rgba(255,255,255,0.015)_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_18px_55px_rgba(0,0,0,0.2)] sm:h-40 sm:w-40">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-2 rounded-full border border-amber-100/[0.055]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(ellipse_at_50%_72%,rgba(194,86,29,0.09),transparent_64%)]" />
+      <svg viewBox="0 0 180 200" role="img" aria-label="AARAMBH flame emblem" className="relative z-10 h-[82%] w-[76%] overflow-visible">
+        <defs>
+          <linearGradient id="ignition-metal" x1="0.18" y1="0.95" x2="0.82" y2="0.08">
+            <stop offset="0" stopColor="#8b3d1f" />
+            <stop offset="0.48" stopColor="#d87832" />
+            <stop offset="1" stopColor="#f3d697" />
+          </linearGradient>
+          <linearGradient id="ignition-core" x1="0.38" y1="1" x2="0.65" y2="0">
+            <stop offset="0" stopColor="#d76a29" />
+            <stop offset="0.62" stopColor="#f3bd68" />
+            <stop offset="1" stopColor="#fff0c6" />
+          </linearGradient>
+          <radialGradient id="ignition-base" cx="50%" cy="84%" r="65%">
+            <stop offset="0" stopColor="#f5a14a" stopOpacity="0.42" />
+            <stop offset="1" stopColor="#f5a14a" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <ellipse cx="90" cy="163" rx="45" ry="18" fill="url(#ignition-base)" />
+        <path
+          d="M89 158 C65 157 47 143 43 122 C39 101 51 82 68 64 C68 76 73 84 82 89 C81 66 94 40 108 24 C116 43 119 59 115 75 C126 68 134 57 137 44 C149 63 154 81 151 101 C147 132 123 155 98 158 C95 159 92 159 89 158 Z"
+          fill="url(#ignition-metal)"
+          opacity="0.88"
+        />
+        <path
+          d="M90 149 C73 146 64 134 65 118 C66 105 74 94 84 83 C86 96 93 101 99 106 C101 91 107 78 113 67 C124 84 130 98 128 114 C126 133 111 147 94 149 Z"
+          fill="#180e09"
+          opacity="0.92"
+        />
+        <path
+          d="M91 143 C81 138 78 129 81 119 C84 110 90 104 95 95 C103 106 108 116 106 127 C105 136 100 142 91 143 Z"
+          fill="url(#ignition-core)"
+        />
+        <path d="M51 130 C59 147 73 155 89 157" fill="none" stroke="#f5d89b" strokeOpacity="0.3" strokeWidth="1.1" strokeLinecap="round" />
+      </svg>
+    </div>
   );
 }
 /**
@@ -431,4 +358,5 @@ export default function AarambhIgnitionIntro({ isOpen, onEnter }) {
     </AnimatePresence>
   );
 }
+
 
