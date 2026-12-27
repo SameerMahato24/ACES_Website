@@ -1,5 +1,6 @@
 
 import express from 'express';
+import { withEventVenue } from './eventVenues.js';
 import {
   pool,
   getEventsWithCounts,
@@ -198,7 +199,8 @@ export function createApiRouter({
     try {
       const rows = await getEventsWithCounts(database);
 
-      const events = rows.map(({ registered_count, ...event }) => {
+      const events = rows.map(({ registered_count, ...storedEvent }) => {
+        const event = withEventVenue(storedEvent);
         if (event.id === 'aces-aarambh') {
           const customFields = Array.isArray(event.custom_fields)
             ? event.custom_fields.map((field) => {
@@ -315,7 +317,7 @@ export function createApiRouter({
               [eventId]
             );
 
-            const targetEvent = eventResult.rows[0];
+            const targetEvent = withEventVenue(eventResult.rows[0]);
 
             if (!targetEvent) {
               const err = new Error('Selected event was not found.');
@@ -740,7 +742,7 @@ export function createApiRouter({
         [reg.event_id]
       );
 
-      const event = evRes.rows[0] || null;
+      const event = withEventVenue(evRes.rows[0] || null);
 
       const artifacts = await generatePassArtifacts(
         reg,
@@ -851,7 +853,7 @@ export function createApiRouter({
         [registration.event_id]
       );
 
-      const event = evRes.rows[0] || null;
+      const event = withEventVenue(evRes.rows[0] || null);
 
       const artifacts = await generatePassArtifacts(
         registration,
@@ -1028,7 +1030,7 @@ export function createApiRouter({
           [reg.event_id]
         );
 
-        const event = evRes.rows[0] || null;
+        const event = withEventVenue(evRes.rows[0] || null);
 
         const appOrigin = getRequestOrigin(req, env);
 
