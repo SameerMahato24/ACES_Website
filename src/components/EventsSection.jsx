@@ -112,7 +112,7 @@ export default function EventsSection({
               ))}
             </div>
           ) : (
-            <div className="mt-12 grid gap-7 lg:grid-cols-2">
+            <div className="mt-12 grid gap-7 pr-12 sm:pr-14 lg:grid-cols-2">
               {visibleEvents.map((event, idx) => {
                 const isDisco = event.accent === 'disco';
                 const isAarambh = event.id === 'aces-aarambh';
@@ -122,7 +122,7 @@ export default function EventsSection({
                 return (
                   <div
                     key={event.id}
-                    className="flex min-w-0 flex-col gap-3"
+                    className="relative flex min-w-0 flex-col"
                     onTouchStart={inSwitcher ? (e) => { touchStart.current = e.touches[0].clientX; } : undefined}
                     onTouchEnd={inSwitcher ? (e) => {
                       if (touchStart.current === null) return;
@@ -140,7 +140,7 @@ export default function EventsSection({
                     className={`group relative flex flex-1 flex-col justify-between overflow-hidden rounded-[1.75rem] border p-7 transition-all duration-400 hover:-translate-y-1.5 sm:p-9 ${isDisco
                         ? 'border-fuchsia-300/35 bg-[#1d1e1a] hover:border-fuchsia-300/55 hover:shadow-[0_24px_60px_rgba(217,70,239,0.12)]'
                         : isFarewell
-                        ? 'border-teal-300/35 bg-[#1b211e] hover:border-teal-300/65 hover:shadow-[0_24px_60px_rgba(45,212,191,0.12)]'
+                        ? 'border-rose-300/35 bg-[#2b1c22] hover:border-rose-300/65 hover:shadow-[0_24px_60px_rgba(190,90,115,0.12)]'
                         : 'border-[#c3a160]/35 bg-[#1d1e1a] hover:border-[#d7c090]/65 hover:shadow-[0_24px_60px_rgba(195,161,96,0.12)]'
                       }`}
                   >
@@ -149,7 +149,7 @@ export default function EventsSection({
                       aria-hidden="true"
                       className={`pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b ${isDisco
                           ? 'from-fuchsia-500/18 via-purple-500/5 to-transparent'
-                          : isFarewell ? 'from-teal-400/16 via-teal-500/5 to-transparent'
+                          : isFarewell ? 'from-rose-400/20 via-rose-500/5 to-transparent'
                           : 'from-[#c3a160]/16 via-[#c3a160]/4 to-transparent'
                         }`}
                     />
@@ -159,7 +159,7 @@ export default function EventsSection({
                         <span
                           className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-[11px] font-bold tracking-wider uppercase ${isDisco
                               ? 'border-fuchsia-400/40 bg-fuchsia-500/15 text-fuchsia-200'
-                              : isFarewell ? 'border-teal-300/40 bg-teal-400/15 text-teal-200'
+                              : isFarewell ? 'border-rose-300/40 bg-rose-400/15 text-rose-200'
                               : 'border-[#c3a160]/45 bg-[#c3a160]/15 text-[#f0dcb1]'
                             }`}
                         >
@@ -175,7 +175,7 @@ export default function EventsSection({
                         {event.title}
                       </h3>
                       <p
-                        className={`mt-1.5 font-[family-name:var(--font-serif-accent)] text-xl italic tracking-wide ${isDisco ? 'text-fuchsia-200' : isFarewell ? 'text-teal-200' : 'text-[#e2cc9c]'
+                        className={`mt-1.5 font-[family-name:var(--font-serif-accent)] text-xl italic tracking-wide ${isDisco ? 'text-fuchsia-200' : isFarewell ? 'text-rose-200' : 'text-[#e2cc9c]'
                           }`}
                       >
                         {event.tagline}
@@ -191,13 +191,13 @@ export default function EventsSection({
                           </div>
                         ) : (
                           <div className="flex items-center gap-2">
-                            <Clock className={`h-3.5 w-3.5 shrink-0 ${isFarewell ? 'text-teal-300' : 'text-fuchsia-300'}`} />
+                            <Clock className={`h-3.5 w-3.5 shrink-0 ${isFarewell ? 'text-rose-300' : 'text-fuchsia-300'}`} />
                             <span className="font-semibold text-white">{event.time_label}</span>
                           </div>
                         )}
                         <div className="flex items-center gap-2">
                           <MapPin
-                            className={`h-3.5 w-3.5 shrink-0 ${isDisco ? 'text-cyan-300' : isFarewell ? 'text-teal-300' : 'text-[#c3a160]'
+                            className={`h-3.5 w-3.5 shrink-0 ${isDisco ? 'text-cyan-300' : isFarewell ? 'text-rose-300' : 'text-[#c3a160]'
                               }`}
                           />
                           <span className="break-words">{event.venue}</span>
@@ -222,13 +222,13 @@ export default function EventsSection({
                         onClick={() => (onOpenEventPage ? onOpenEventPage(event) : onQuickRegister(event))}
                         className={`group/btn inline-flex w-full cursor-pointer items-center justify-between gap-3 rounded-full py-2 pr-2 pl-6 text-sm font-bold tracking-wide text-white transition ${isDisco
                             ? 'border border-fuchsia-400/45 bg-fuchsia-500/18 hover:border-fuchsia-300 hover:bg-fuchsia-500/30'
-                            : isFarewell ? 'border border-teal-300/45 bg-teal-400/15 hover:border-teal-200 hover:bg-teal-400/25'
+                            : isFarewell ? 'border border-rose-300/45 bg-rose-400/15 hover:border-rose-200 hover:bg-rose-400/25'
                             : 'border border-[#c3a160]/50 bg-[#c3a160]/18 hover:border-[#e5d1a4] hover:bg-[#c3a160]/30'
                           }`}
                       >
                         <span>{isFarewell ? 'View Farewell' : 'Register'}</span>
                         <span
-                          className={`flex h-9 w-9 items-center justify-center rounded-full text-white transition-transform duration-300 group-hover/btn:rotate-45 ${isDisco ? 'bg-fuchsia-500' : isFarewell ? 'bg-teal-700' : 'bg-[#c3a160]'
+                          className={`flex h-9 w-9 items-center justify-center rounded-full text-white transition-transform duration-300 group-hover/btn:rotate-45 ${isDisco ? 'bg-fuchsia-500' : isFarewell ? 'bg-rose-700' : 'bg-[#c3a160]'
                             }`}
                         >
                           <ArrowUpRight className="h-4 w-4" />
@@ -240,12 +240,10 @@ export default function EventsSection({
                     <button
                       type="button"
                       onClick={() => setShowFarewell((value) => !value)}
-                      className="inline-flex min-h-11 items-center justify-center gap-2 self-center rounded-full border border-[#c3a160]/40 bg-[#1d1e1a] px-5 py-2 text-sm font-semibold text-[#f0dcb1] transition hover:border-[#e2cc9c] hover:bg-[#292820]"
+                      className="absolute top-1/2 -right-12 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#c3a160]/50 bg-[#1d1e1a] text-[#f0dcb1] shadow-md transition hover:border-[#e2cc9c] hover:bg-[#292820] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c3a160] sm:-right-14"
                       aria-label={showFarewell ? 'Show AARAMBH' : 'Show Farewell'}
                     >
-                      {showFarewell ? <ArrowLeft className="h-4 w-4" /> : null}
-                      {showFarewell ? 'Swipe left · AARAMBH' : 'Swipe right · Farewell'}
-                      {!showFarewell ? <ArrowRight className="h-4 w-4" /> : null}
+                      {showFarewell ? <ArrowLeft className="h-5 w-5" /> : <ArrowRight className="h-5 w-5" />}
                     </button>
                   )}
                   </div>
