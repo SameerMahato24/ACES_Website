@@ -198,7 +198,10 @@ export default function App() {
     setAboutPageOpen(false);
     setActiveArenaId(null);
     window.history.replaceState({ acesPage: 'home', acesSection: '#top' }, '', window.location.pathname);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    });
   };
 
   const openAboutPage = () => {
@@ -296,10 +299,7 @@ export default function App() {
           events={events}
         />
       ) : activeEventPage?.id === farewellEvent.id ? (
-        <FarewellPage onBack={() => {
-          if (window.history.state?.acesEventId === farewellEvent.id) window.history.back();
-          else handleBackHome();
-        }} />
+        <FarewellPage onBack={handleBackHome} />
       ) : activeEventPage ? (
         <EventDetailPage
           event={activeEventPage}
