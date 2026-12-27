@@ -8,6 +8,7 @@ import {
   ArrowUpRight,
   Disc3,
   Trophy,
+  GraduationCap,
 } from 'lucide-react';
 
 const ease = [0.22, 1, 0.36, 1];
@@ -75,8 +76,8 @@ export default function EventsSection({
                 className={`mt-4 max-w-2xl text-sm leading-relaxed sm:text-base ${isDark ? 'text-slate-300' : 'text-slate-600'
                   }`}
               >
-                Explore our two flagship experiences for the 2026–27 session and reserve your
-                verified QR E-Pass directly.
+                Explore ACES events for the 2026–27 session, register for flagship experiences,
+                and stay tuned for the Farewell.
               </p>
             </div>
             <div
@@ -105,7 +106,8 @@ export default function EventsSection({
               {events.map((event, idx) => {
                 const isDisco = event.accent === 'disco';
                 const isAarambh = event.id === 'aces-aarambh';
-                const Icon = isDisco ? Disc3 : Trophy;
+                const isFarewell = event.id === 'aces-farewell-2027';
+                const Icon = isFarewell ? GraduationCap : isDisco ? Disc3 : Trophy;
                 return (
                   <motion.article
                     key={event.id}
@@ -197,7 +199,7 @@ export default function EventsSection({
                             : 'border border-[#c3a160]/50 bg-[#c3a160]/18 hover:border-[#e5d1a4] hover:bg-[#c3a160]/30'
                           }`}
                       >
-                        <span>Register</span>
+                        <span>{isFarewell ? 'View Farewell' : 'Register'}</span>
                         <span
                           className={`flex h-9 w-9 items-center justify-center rounded-full text-white transition-transform duration-300 group-hover/btn:rotate-45 ${isDisco ? 'bg-fuchsia-500' : 'bg-[#c3a160]'
                             }`}

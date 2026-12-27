@@ -43,7 +43,7 @@ const EXPERIENCES = [
     num: '06', title: 'Farewell', category: 'Tradition',
     desc: 'A warm send-off celebrating graduating seniors, shared milestones, memories, and lifelong ACES bonds. Happening soon.',
     icon: HeartHandshake,
-    action: 'soon',
+    action: 'farewell',
   },
   {
     num: '07', title: 'AARAMBH', category: 'Annual Conclave',
@@ -55,12 +55,8 @@ const EXPERIENCES = [
 
 export default function AboutPage({ onBack, onNavigateSection, onOpenEventPage, events }) {
   const openExperience = (item) => {
-    if (item.action === 'soon') {
-      window.alert('Farewell is happening soon. Stay tuned for updates!');
-      return;
-    }
-    if (item.action === 'freshers' || item.action === 'aarambh') {
-      const id = item.action === 'freshers' ? 'aces-freshers-party' : 'aces-aarambh';
+    if (['freshers', 'aarambh', 'farewell'].includes(item.action)) {
+      const id = { freshers: 'aces-freshers-party', aarambh: 'aces-aarambh', farewell: 'aces-farewell-2027' }[item.action];
       const event = events.find((candidate) => candidate.id === id);
       if (event) onOpenEventPage(event);
       return;

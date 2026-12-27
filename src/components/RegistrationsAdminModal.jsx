@@ -15,6 +15,17 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 
+const registrationDate = new Intl.DateTimeFormat('en-IN', {
+  day: '2-digit', month: 'short', year: 'numeric',
+  hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata',
+});
+
+function formatRegistrationDate(value) {
+  if (!value) return 'Unavailable';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? 'Unavailable' : `${registrationDate.format(date)} IST`;
+}
+
 function EmailStatusBadge({ status }) {
   const styles = {
     sent: 'border-emerald-400/35 bg-emerald-500/15 text-emerald-200',
@@ -464,6 +475,7 @@ export default function RegistrationsAdminModal({ isOpen, events, onClose, onCha
                         <th className="px-4 py-3">Pass ID</th>
                         <th className="px-4 py-3">Student</th>
                         <th className="px-4 py-3">Event</th>
+                        <th className="px-4 py-3">Registered on</th>
                         <th className="px-4 py-3">Roll / Branch</th>
                         <th className="px-4 py-3">Pass &amp; Email</th>
                         <th className="px-4 py-3">Preferences</th>
@@ -490,6 +502,9 @@ export default function RegistrationsAdminModal({ isOpen, events, onClose, onCha
                               </div>
                             </td>
                             <td className="px-4 py-3 text-slate-200">{row.event_title}</td>
+                            <td className="px-4 py-3 whitespace-nowrap text-slate-300">
+                              {formatRegistrationDate(row.created_at)}
+                            </td>
                             <td className="px-4 py-3">
                               <div className="font-mono text-slate-200">{row.roll_number}</div>
                               <div className="text-[11px] text-slate-400">

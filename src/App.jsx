@@ -10,6 +10,8 @@ import GallerySection from './components/GallerySection';
 import RepresentativesSection from './components/RepresentativesSection';
 import StatsSection from './components/StatsSection';
 import AboutPage from './components/AboutPage';
+import FarewellPage from './components/FarewellPage';
+import { farewellEvent } from './farewellEvent';
 import RegistrationModal from './components/RegistrationModal';
 import RegistrationsAdminModal from './components/RegistrationsAdminModal';
 import RegistrationSuccessPage from './components/RegistrationSuccessPage';
@@ -80,10 +82,11 @@ export default function App() {
       const res = await fetch('/api/events');
       const data = await res.json();
       if (data.events) {
-        setEvents(data.events);
+        setEvents([...data.events.filter((event) => event.id !== farewellEvent.id), farewellEvent]);
       }
     } catch (err) {
       console.error('Failed to load events:', err);
+      setEvents((current) => current.length ? current : [farewellEvent]);
     } finally {
       setLoadingEvents(false);
     }
@@ -158,7 +161,7 @@ export default function App() {
 
   const openQuickRegister = (eventItem) => {
     const target = eventItem || events[0] || null;
-    if (target?.id === 'aces-aarambh' || target?.id === 'aces-freshers-party') {
+    if (target?.id === 'aces-aarambh' || target?.id === 'aces-freshers-party' || target?.id === farewellEvent.id) {
       openEventPage(target);
       return;
     }
@@ -292,6 +295,11 @@ export default function App() {
           onOpenEventPage={openEventPage}
           events={events}
         />
+      ) : activeEventPage?.id === farewellEvent.id ? (
+        <FarewellPage onBack={() => {
+          if (window.history.state?.acesEventId === farewellEvent.id) window.history.back();
+          else handleBackHome();
+        }} />
       ) : activeEventPage ? (
         <EventDetailPage
           event={activeEventPage}
@@ -381,7 +389,7 @@ export default function App() {
 
       <RegistrationModal
         isOpen={registerModalOpen}
-        events={events}
+        events={events.filter((event) => event.id !== farewellEvent.id)}
         selectedEvent={selectedEventForModal}
         onClose={() => setRegisterModalOpen(false)}
         onRegistered={handleRegistrationSuccess}
