@@ -255,7 +255,7 @@ export default function App() {
             : 'theme-surface'
       }`}
     >
-      <CircuitCanvas darkMode={isDarkLocked || theme === 'dark'} />
+      {!isFreshersLocked && <CircuitCanvas darkMode={isDarkLocked || theme === 'dark'} />}
       <IntroOverlay show={showIntro} onFinish={() => setShowIntro(false)} />
 
       <Navbar

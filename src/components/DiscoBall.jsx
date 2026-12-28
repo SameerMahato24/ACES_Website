@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
 
-const LATITUDE_BANDS = 22;
-const LONGITUDE_TILES = 44;
+const LATITUDE_BANDS = 18;
+const LONGITUDE_TILES = 36;
 
 // Reflect a studio of rectangular light panels in each mirror tile.
 const PANELS = [
@@ -105,15 +105,7 @@ function drawBall(context, size, angle) {
       else context.lineTo(point.x, point.y);
     });
     context.closePath();
-    const tileSheen = context.createLinearGradient(
-      cell.points[0].x, cell.points[0].y, cell.points[2].x + 0.01, cell.points[2].y + 0.01
-    );
-    tileSheen.addColorStop(0, `rgba(255,255,255,${0.08 + cell.specular * 0.19})`);
-    tileSheen.addColorStop(0.48, `rgb(${cell.color})`);
-    tileSheen.addColorStop(1, `rgba(0,0,0,${0.22 + cell.variation * 0.13})`);
     context.fillStyle = `rgb(${cell.color})`;
-    context.fill();
-    context.fillStyle = tileSheen;
     context.fill();
     context.lineWidth = Math.max(0.7, size / 380);
     context.strokeStyle = 'rgba(4, 9, 16, 0.78)';
@@ -168,16 +160,17 @@ export default function DiscoBall({ className = '' }) {
     if (!canvas || !context) return undefined;
 
     const size = 360;
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
     canvas.width = size * pixelRatio;
     canvas.height = size * pixelRatio;
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
     let frameId;
     let lastFrame = -Infinity;
-    let visible = true;
+    let visible = false;
     const render = (time) => {
-      if (visible && time - lastFrame >= 33) {
+      if (!visible) return;
+      if (time - lastFrame >= 50) {
         const angle = reduceMotion ? 0 : time * 0.00042;
         drawBall(context, size, angle);
         lastFrame = time;
@@ -185,9 +178,16 @@ export default function DiscoBall({ className = '' }) {
       if (!reduceMotion) frameId = window.requestAnimationFrame(render);
     };
 
-    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      window.cancelAnimationFrame(frameId);
+      if (visible) {
+        lastFrame = -Infinity;
+        frameId = window.requestAnimationFrame(render);
+      }
+    });
     observer.observe(canvas);
-    render(0);
+    if (reduceMotion) drawBall(context, size, 0);
     return () => {
       observer.disconnect();
       window.cancelAnimationFrame(frameId);

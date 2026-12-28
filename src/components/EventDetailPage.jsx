@@ -255,19 +255,15 @@ function EventAtmosphere({ isAarambh }) {
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[1] overflow-hidden">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_72%_34%,rgba(217,70,239,0.13),transparent_35%),radial-gradient(ellipse_at_26%_62%,rgba(56,189,248,0.1),transparent_38%)]" />
-      <motion.div
-        className="absolute -top-[18vh] left-[18%] h-[135vh] w-[24vw] min-w-32 bg-gradient-to-b from-fuchsia-200/20 via-purple-400/8 to-transparent blur-xl"
+      <div
+        className="absolute -top-[18vh] left-[18%] h-[135vh] w-[24vw] min-w-32 bg-gradient-to-b from-fuchsia-200/12 via-purple-400/5 to-transparent"
         style={{ clipPath: 'polygon(42% 0, 58% 0, 100% 100%, 0 100%)', transformOrigin: 'top center' }}
-        animate={reduceMotion ? undefined : { rotate: [14, -12, 14], opacity: [0.12, 0.34, 0.12] }}
-        transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
       />
-      <motion.div
-        className="absolute -top-[14vh] right-[16%] h-[125vh] w-[20vw] min-w-28 bg-gradient-to-b from-cyan-100/20 via-sky-300/8 to-transparent blur-xl"
+      <div
+        className="absolute -top-[14vh] right-[16%] h-[125vh] w-[20vw] min-w-28 bg-gradient-to-b from-cyan-100/12 via-sky-300/5 to-transparent"
         style={{ clipPath: 'polygon(42% 0, 58% 0, 100% 100%, 0 100%)', transformOrigin: 'top center' }}
-        animate={reduceMotion ? undefined : { rotate: [-12, 15, -12], opacity: [0.1, 0.3, 0.1] }}
-        transition={{ duration: 8.5, repeat: Infinity, ease: 'easeInOut' }}
       />
-      {sparks.map((spark) => (
+      {sparks.slice(0, 8).map((spark) => (
         <motion.span
           key={spark}
           className={`absolute rounded-full blur-[1px] ${spark % 3 === 0 ? 'h-2 w-2 bg-fuchsia-200 shadow-[0_0_20px_rgba(232,121,249,0.95)]' : 'h-1 w-1 bg-cyan-100 shadow-[0_0_15px_rgba(103,232,249,0.9)]'}`}
@@ -367,29 +363,17 @@ function DiscoStageHeader({ event }) {
         <div className="flex flex-col items-center justify-center lg:col-span-4">
           <div className="h-12 w-[2px] bg-gradient-to-b from-slate-400 to-slate-100/70" />
           <div className="relative isolate">
-            <motion.div
+            <div
               aria-hidden="true"
               className="pointer-events-none absolute -inset-x-20 -top-24 -bottom-12 bg-[linear-gradient(155deg,rgba(220,240,255,0.24),rgba(125,211,252,0.07)_48%,transparent_75%)] blur-[3px] [clip-path:polygon(8%_0%,19%_0%,69%_73%,55%_77%)]"
-              animate={reduceMotion ? undefined : { rotate: [-5, 5, -5], opacity: [0.55, 1, 0.55] }}
-              transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
             />
-            <motion.div
+            <div
               aria-hidden="true"
               className="pointer-events-none absolute -inset-x-20 -top-16 -bottom-12 bg-[linear-gradient(205deg,rgba(251,207,232,0.23),rgba(244,114,182,0.06)_48%,transparent_75%)] blur-[4px] [clip-path:polygon(81%_0%,94%_0%,44%_77%,32%_73%)]"
-              animate={reduceMotion ? undefined : { rotate: [4, -4, 4], opacity: [0.6, 1, 0.6] }}
-              transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
             />
-            <motion.div
+            <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-[-48%] rounded-full bg-[conic-gradient(from_0deg,transparent_0deg,rgba(255,255,255,0.12)_18deg,transparent_42deg,rgba(244,114,182,0.16)_78deg,transparent_112deg,rgba(103,232,249,0.18)_158deg,transparent_198deg,rgba(255,255,255,0.12)_238deg,transparent_280deg,rgba(251,191,36,0.13)_318deg,transparent_350deg)] blur-2xl"
-              animate={reduceMotion ? undefined : { rotate: 360, opacity: [0.35, 0.8, 0.35] }}
-              transition={{ rotate: { duration: 24, repeat: Infinity, ease: 'linear' }, opacity: { duration: 4, repeat: Infinity, ease: 'easeInOut' } }}
-            />
-            <motion.div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-[-20%] rounded-full bg-cyan-100/20 blur-3xl"
-              animate={reduceMotion ? undefined : { opacity: [0.32, 0.72, 0.32], scale: [0.94, 1.08, 0.94] }}
-              transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+              className="pointer-events-none absolute inset-[-30%] rounded-full bg-[radial-gradient(ellipse,rgba(133,206,255,0.18),rgba(244,114,182,0.07)_48%,transparent_70%)]"
             />
             <DiscoBall />
             <div className="pointer-events-none absolute inset-[12%] z-10 overflow-hidden rounded-full">
