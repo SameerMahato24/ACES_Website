@@ -369,6 +369,18 @@ function DiscoStageHeader({ event }) {
           <div className="relative isolate">
             <motion.div
               aria-hidden="true"
+              className="pointer-events-none absolute -inset-x-20 -top-24 -bottom-12 bg-[linear-gradient(155deg,rgba(220,240,255,0.24),rgba(125,211,252,0.07)_48%,transparent_75%)] blur-[3px] [clip-path:polygon(8%_0%,19%_0%,69%_73%,55%_77%)]"
+              animate={reduceMotion ? undefined : { rotate: [-5, 5, -5], opacity: [0.55, 1, 0.55] }}
+              transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+            />
+            <motion.div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-x-20 -top-16 -bottom-12 bg-[linear-gradient(205deg,rgba(251,207,232,0.23),rgba(244,114,182,0.06)_48%,transparent_75%)] blur-[4px] [clip-path:polygon(81%_0%,94%_0%,44%_77%,32%_73%)]"
+              animate={reduceMotion ? undefined : { rotate: [4, -4, 4], opacity: [0.6, 1, 0.6] }}
+              transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+            />
+            <motion.div
+              aria-hidden="true"
               className="pointer-events-none absolute inset-[-48%] rounded-full bg-[conic-gradient(from_0deg,transparent_0deg,rgba(255,255,255,0.12)_18deg,transparent_42deg,rgba(244,114,182,0.16)_78deg,transparent_112deg,rgba(103,232,249,0.18)_158deg,transparent_198deg,rgba(255,255,255,0.12)_238deg,transparent_280deg,rgba(251,191,36,0.13)_318deg,transparent_350deg)] blur-2xl"
               animate={reduceMotion ? undefined : { rotate: 360, opacity: [0.35, 0.8, 0.35] }}
               transition={{ rotate: { duration: 24, repeat: Infinity, ease: 'linear' }, opacity: { duration: 4, repeat: Infinity, ease: 'easeInOut' } }}
